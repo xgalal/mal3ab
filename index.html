@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ملعب أكاديمية المحترف — حجز بالساعة</title>
+<meta name="description" content="جدول حجز ملعب أكاديمية المحترف بالساعة والكافيه — شوف الفاضي واحجز بالتليفون">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Changa:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-900: #041f12; --green-800: #07301c; --green-700: #0b4d2a; --green-600: #127a3d;
+    --gold: #f5b301; --gold-d: #d69400; --free: #22c55e; --booked: #ef4444;
+    --ink: #12211a; --muted: #5b6f63; --line: #dce6df; --card: #ffffff; --bg: #f2f6f3;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: "Cairo", system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; }
+  h1, h2, h3, .display { font-family: "Changa", "Cairo", sans-serif; }
+  button { font-family: inherit; cursor: pointer; }
+  input, select, textarea { font-family: inherit; font-size: 1rem; }
+  [hidden] { display: none !important; }
+
+  /* ===== Header ===== */
+  header { background: linear-gradient(135deg, var(--green-900), var(--green-700)); color: #fff; position: sticky; top: 0; z-index: 50; box-shadow: 0 4px 18px rgba(0,0,0,.25); }
+  .head-in { max-width: 960px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 200px; }
+  .brand img, .brand svg { width: 44px; height: 44px; border-radius: 12px; flex: 0 0 auto; }
+  .brand h1 { font-size: 1.35rem; line-height: 1.2; }
+  .brand small { display: block; font-family: "Cairo", sans-serif; font-size: .8rem; color: #cfe6d6; font-weight: 600; }
+  nav { display: flex; gap: 8px; flex-wrap: wrap; }
+  .nav-btn { background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.25); border-radius: 999px; padding: 8px 16px; font-weight: 700; font-size: .92rem; }
+  .nav-btn.active, .nav-btn:hover { background: var(--gold); color: #1a1a1a; border-color: var(--gold); }
+  .demo-badge { background: var(--gold); color: #1a1a1a; font-weight: 800; font-size: .75rem; border-radius: 999px; padding: 3px 10px; }
+
+  main { max-width: 960px; margin: 0 auto; padding: 20px 16px 60px; }
+  .card { background: var(--card); border-radius: 20px; box-shadow: 0 6px 24px rgba(4,31,18,.08); padding: 20px; margin-bottom: 20px; }
+  .card h2 { font-size: 1.3rem; margin-bottom: 4px; }
+  .card .sub { color: var(--muted); font-size: .92rem; margin-bottom: 14px; }
+  .gold-btn { background: var(--gold); color: #1a1a1a; border: 0; border-radius: 999px; padding: 13px 26px; font-weight: 800; font-size: 1.05rem; display: inline-block; text-decoration: none; text-align: center; }
+  .gold-btn:hover { background: #ffc531; }
+  .green-btn { background: var(--green-700); color: #fff; border: 0; border-radius: 999px; padding: 12px 24px; font-weight: 800; font-size: 1rem; }
+  .green-btn:hover { background: var(--green-600); }
+  .ghost-btn { background: #fff; color: var(--green-700); border: 2px solid var(--green-700); border-radius: 999px; padding: 10px 20px; font-weight: 800; }
+  .danger-btn { background: #fff; color: #b91c1c; border: 2px solid #fca5a5; border-radius: 999px; padding: 8px 16px; font-weight: 800; font-size: .9rem; }
+  .danger-btn:hover { background: #fef2f2; }
+  .small-btn { border-radius: 999px; padding: 6px 14px; font-weight: 700; font-size: .88rem; border: 2px solid var(--line); background: #fff; }
+  .small-btn:hover { border-color: var(--green-600); color: var(--green-700); }
+
+  /* ===== Day strip ===== */
+  .days { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; }
+  .day-chip { flex: 0 0 auto; min-width: 86px; border: 2px solid var(--line); background: #fff; border-radius: 16px; padding: 10px 8px; text-align: center; }
+  .day-chip .wd { font-weight: 800; font-size: .95rem; }
+  .day-chip .dn { font-size: .82rem; color: var(--muted); font-weight: 700; }
+  .day-chip.sel { border-color: var(--gold); background: #fff8e1; }
+  .day-chip.off { opacity: .45; }
+  .day-chip .off-tag { color: var(--booked); font-size: .75rem; font-weight: 800; }
+
+  /* ===== Schedule ===== */
+  .info-line { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; background: #eef4ef; border-radius: 999px; padding: 6px 14px; font-weight: 700; font-size: .9rem; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+  .dot.free { background: var(--free); } .dot.booked { background: var(--booked); } .dot.blocked { background: #94a3b8; }
+  .slots { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 560px) { .slots { grid-template-columns: 1fr; } }
+  .slot { border: 2px solid var(--line); border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 10px; background: #fff; }
+  .slot.free { border-color: #bbf7d0; background: #f0fdf4; }
+  .slot.booked { border-color: #fecaca; background: #fef2f2; }
+  .slot.blocked { border-color: #e2e8f0; background: #f8fafc; opacity: .75; }
+  .slot .time { font-weight: 800; font-size: 1.05rem; flex: 1; }
+  .slot .st { font-weight: 800; font-size: .9rem; border-radius: 999px; padding: 4px 12px; color: #fff; white-space: nowrap; }
+  .st.free { background: var(--free); } .st.booked { background: var(--booked); } .st.blocked { background: #94a3b8; }
+  .slot .who { font-size: .85rem; color: var(--muted); font-weight: 700; }
+  .slot .price { font-weight: 800; color: var(--green-700); white-space: nowrap; }
+  .slot-actions { display: flex; gap: 6px; }
+
+  /* ===== Menu ===== */
+  .menu-cat { font-weight: 800; color: var(--green-700); margin: 14px 0 8px; font-size: 1.05rem; }
+  .menu-item { display: flex; align-items: center; gap: 12px; padding: 10px 4px; border-bottom: 1px solid var(--line); }
+  .menu-item:last-child { border-bottom: 0; }
+  .menu-ico { width: 44px; height: 44px; border-radius: 50%; background: var(--green-700); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.2rem; flex: 0 0 auto; }
+  .menu-item .nm { flex: 1; font-weight: 800; }
+  .menu-item .pr { font-weight: 800; background: var(--green-700); color: #fff; border-radius: 999px; padding: 4px 14px; white-space: nowrap; }
+
+  /* ===== Forms ===== */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 560px) { .form-grid { grid-template-columns: 1fr; } }
+  label { display: block; font-weight: 700; font-size: .92rem; margin-bottom: 4px; }
+  input[type=text], input[type=tel], input[type=email], input[type=password], input[type=number], input[type=date], select, textarea { width: 100%; border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; background: #fff; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--green-600); }
+  .field { margin-bottom: 12px; }
+  .check-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .check-row label { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; border: 2px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+  .check-row input { accent-color: var(--green-700); }
+
+  /* ===== Admin ===== */
+  .tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 16px; padding-bottom: 4px; }
+  .tab-btn { flex: 0 0 auto; border: 2px solid var(--line); background: #fff; border-radius: 999px; padding: 9px 18px; font-weight: 800; }
+  .tab-btn.active { background: var(--green-700); color: #fff; border-color: var(--green-700); }
+  table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  th, td { text-align: right; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { color: var(--muted); font-size: .85rem; }
+  .table-wrap { overflow-x: auto; }
+  .stat-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+  @media (max-width: 560px) { .stat-cards { grid-template-columns: 1fr; } }
+  .stat { background: #fff; border-radius: 18px; padding: 16px; text-align: center; box-shadow: 0 6px 24px rgba(4,31,18,.08); }
+  .stat .num { font-size: 1.6rem; font-weight: 900; color: var(--green-700); font-family: "Changa", sans-serif; }
+  .stat .lab { color: var(--muted); font-weight: 700; font-size: .9rem; }
+  .pay-sel { border-radius: 999px; padding: 4px 10px; font-weight: 700; border: 2px solid var(--line); }
+  .pay-deposit { background: #fef3c7; } .pay-paid { background: #dcfce7; } .pay-cash { background: #f1f5f9; }
+  .empty { text-align: center; color: var(--muted); padding: 26px 10px; font-weight: 700; }
+
+  /* ===== Toast + footer ===== */
+  #toast { position: fixed; bottom: 22px; right: 50%; transform: translateX(50%); background: var(--green-900); color: #fff; padding: 12px 22px; border-radius: 999px; font-weight: 700; box-shadow: 0 8px 30px rgba(0,0,0,.3); opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 100; max-width: calc(100vw - 32px); text-align: center; }
+  #toast.show { opacity: 1; }
+  footer { text-align: center; color: var(--muted); font-size: .88rem; padding: 10px 16px 30px; font-weight: 600; }
+  footer b { color: var(--green-700); }
+</style>
+</head>
+<body>
+<header>
+  <div class="head-in">
+    <div class="brand">
+      <svg viewBox="0 0 100 100" width="44" height="44" role="img" aria-label="الملعب"><circle cx="50" cy="50" r="48" fill="#ffffff"/><polygon points="50,32 66,44 60,62 40,62 34,44" fill="#12211a"/><circle cx="50" cy="14" r="6" fill="#12211a"/><circle cx="82" cy="38" r="6" fill="#12211a"/><circle cx="70" cy="82" r="6" fill="#12211a"/><circle cx="30" cy="82" r="6" fill="#12211a"/><circle cx="18" cy="38" r="6" fill="#12211a"/></svg>
+      <div>
+        <h1 id="brandName">ملعب أكاديمية المحترف</h1>
+        <small>حجز بالساعة • كافيه • <span class="demo-badge">نسخة تجريبية</span></small>
+      </div>
+    </div>
+    <nav>
+      <button class="nav-btn active" data-nav="public" type="button">الجدول</button>
+      <button class="nav-btn" data-nav="cafe" type="button">الكافيه</button>
+      <button class="nav-btn" id="adminNavBtn" data-nav="login" type="button">دخول الأدمن</button>
+    </nav>
+  </div>
+</header>
+<main>
+  <!-- ===== Public schedule ===== -->
+  <section id="view-public">
+    <div class="card">
+      <h2>جدول الملعب</h2>
+      <p class="sub">شوف الساعات الفاضية والمحجوزة — والحجز بالتليفون مع صاحب الملعب.</p>
+      <div class="days" id="dayStrip"></div>
+      <div class="info-line" id="infoLine"></div>
+      <div class="slots" id="slots"></div>
+      <div style="text-align:center; margin-top: 18px;">
+        <a class="gold-btn" id="callBtn" href="tel:01000000000">اتصل للحجز</a>
+        <p style="color: var(--muted); font-weight: 700; font-size: .9rem; margin-top: 8px;" id="callNote">رن على رقم الملعب واحجز الساعة اللي تعجبك</p>
+      </div>
+    </div>
+    <div class="card" id="cafeCard">
+      <h2>منيو الكافيه</h2>
+      <p class="sub">أسعار الكافيه — والطلب في الكافيه نفسه أو بالتليفون.</p>
+      <div id="menuPublic"></div>
+    </div>
+  </section>
+
+  <!-- ===== Admin login ===== -->
+  <section id="view-login" hidden>
+    <div class="card" style="max-width: 480px; margin: 0 auto;">
+      <h2>دخول صاحب الملعب</h2>
+      <p class="sub">الدخول ده لصاحب الملعب بس — منه بيسجل الحجوزات ويدير الأسعار والمنيو.</p>
+      <div class="field"><label>الإيميل</label><input type="email" id="loginEmail" dir="ltr" style="text-align:right" placeholder="admin@mal3ab"></div>
+      <div class="field"><label>كلمة السر</label><input type="password" id="loginPass" dir="ltr" style="text-align:right" placeholder="••••••••"></div>
+      <button class="green-btn" id="loginBtn" type="button" style="width:100%">دخول لوحة التحكم</button>
+      <p style="margin-top: 14px; background: #fff8e1; border: 2px dashed var(--gold); border-radius: 12px; padding: 10px 14px; font-weight: 700; font-size: .9rem;">
+        بيانات الدخول التجريبية (النسخة دي تجريبية — هتتغير مع ربط Firebase):<br>
+        الإيميل: <span dir="ltr">admin@mal3ab</span><br>
+        كلمة السر: <span dir="ltr">admin123</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- ===== Admin panel ===== -->
+  <section id="view-admin" hidden>
+    <div class="card">
+      <h2>لوحة تحكم صاحب الملعب</h2>
+      <p class="sub">من هنا بتسجل الحجوزات اللي جاية بالتليفون، وتتحكم في كل القوائم: الأسعار، الساعات، المنيو.</p>
+      <div class="tabs" id="adminTabs">
+        <button class="tab-btn active" data-tab="bookings" type="button">الحجوزات</button>
+        <button class="tab-btn" data-tab="new" type="button">حجز جديد</button>
+        <button class="tab-btn" data-tab="schedule" type="button">الجدول والساعات</button>
+        <button class="tab-btn" data-tab="prices" type="button">الأسعار وساعات العمل</button>
+        <button class="tab-btn" data-tab="cafe" type="button">الكافيه</button>
+        <button class="tab-btn" data-tab="revenue" type="button">الإيرادات</button>
+        <button class="tab-btn" data-tab="settings" type="button">الإعدادات</button>
+      </div>
+      <div id="tab-bookings"></div>
+      <div id="tab-new" hidden></div>
+      <div id="tab-schedule" hidden></div>
+      <div id="tab-prices" hidden></div>
+      <div id="tab-cafe" hidden></div>
+      <div id="tab-revenue" hidden></div>
+      <div id="tab-settings" hidden></div>
+    </div>
+    <div style="text-align:center;"><button class="ghost-btn" id="logoutBtn" type="button">تسجيل الخروج</button></div>
+  </section>
+</main>
+<footer>
+  <b id="footName">ملعب أكاديمية المحترف</b> — حجز بالساعة والكافيه<br>
+  جميع الحقوق محفوظة © 2026
+</footer>
+<div id="toast"></div>
+
+<script>
+/* ===== ملعب أكاديمية المحترف — v1 تجريبية (localStorage) ===== */
+var DB_KEY = 'mal3ab-db-v1';
+var SES_KEY = 'mal3ab-session-v1';
+var DEMO_EMAIL = 'admin@mal3ab';
+var DEMO_PASS = 'admin123';
+
+/* ---------- utils ---------- */
+function $(s) { return document.querySelector(s); }
+function $all(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+function dayStr(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function parseDay(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function addDays(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
+function todayStr() { return dayStr(new Date()); }
+var WD = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+function fmtDay(s) { var d = parseDay(s); return WD[d.getDay()] + ' ' + d.getDate() + ' / ' + (d.getMonth() + 1); }
+function fmtHour(h) {
+  if (h === 0) return '12 صباحاً';
+  if (h < 12) return h + ' صباحاً';
+  if (h === 12) return '12 ظهراً';
+  if (h <= 17) return (h - 12) + ' عصراً';
+  if (h < 24) return (h - 12) + ' مساءً';
+  return '12 صباحاً';
+}
+function slotLabel(h) { return fmtHour(h) + ' - ' + fmtHour(h + 1); }
+function waPhone(p) { var d = String(p || '').replace(/\D/g, ''); if (d.indexOf('01') === 0) d = '20' + d.slice(1); return d; }
+var PAY = { cash: 'كاش عند الوصول', deposit: 'عربون مدفوع', paid: 'مدفوع بالكامل' };
+
+/* ---------- data ---------- */
+function seed() {
+  var t = todayStr(), t1 = dayStr(addDays(new Date(), 1)), t2 = dayStr(addDays(new Date(), 2));
+  return {
+    settings: {
+      fieldName: 'ملعب أكاديمية المحترف',
+      phone: '01000000000',
+      pricePerHour: 200,
+      peakPrice: 0, peakStart: 18, peakEnd: 24,
+      workStart: 16, workEnd: 24,
+      workDays: [0, 1, 2, 3, 4, 5, 6]
+    },
+    bookings: [
+      { id: 'b1', date: t, startHour: 18, hours: 1, name: 'أحمد محمد', phone: '01012345678', payment: 'deposit', note: '', createdAt: Date.now() },
+      { id: 'b2', date: t, startHour: 20, hours: 1, name: 'كريم علي', phone: '01098765432', payment: 'cash', note: '', createdAt: Date.now() },
+      { id: 'b3', date: t1, startHour: 19, hours: 2, name: 'محمود حسن', phone: '01111223344', payment: 'paid', note: '', createdAt: Date.now() },
+      { id: 'b4', date: t2, startHour: 17, hours: 1, name: 'فريق النجوم', phone: '01223456789', payment: 'cash', note: 'حجز أسبوعي', createdAt: Date.now() }
+    ],
+    blocked: [ { date: t, hour: 22, reason: 'صيانة' } ],
+    menu: [
+      { id: 'm1', name: 'شاي', price: 15, cat: 'مشروبات' },
+      { id: 'm2', name: 'قهوة', price: 25, cat: 'مشروبات' },
+      { id: 'm3', name: 'عصير مانجو', price: 30, cat: 'مشروبات' },
+      { id: 'm4', name: 'مياه معدنية', price: 10, cat: 'مشروبات' },
+      { id: 'm5', name: 'ساندوتش فراخ', price: 60, cat: 'ساندوتشات' },
+      { id: 'm6', name: 'ساندوتش جبنة', price: 35, cat: 'ساندوتشات' }
+    ]
+  };
+}
+var DB = null;
+function loadDB() {
+  try { var raw = localStorage.getItem(DB_KEY); if (raw) { DB = JSON.parse(raw); return; } } catch (e) {}
+  DB = seed(); saveDB();
+}
+function saveDB() { try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); } catch (e) {} }
+function uid(p) { return p + Date.now().toString(36) + Math.floor(Math.random() * 999); }
+
+function priceFor(h) {
+  var s = DB.settings;
+  if (s.peakPrice && s.peakPrice > 0 && h >= s.peakStart && h < s.peakEnd) return s.peakPrice;
+  return s.pricePerHour;
+}
+function bookingAt(date, hour) {
+  for (var i = 0; i < DB.bookings.length; i++) {
+    var b = DB.bookings[i];
+    if (b.date === date && hour >= b.startHour && hour < b.startHour + b.hours) return b;
+  }
+  return null;
+}
+function isBlocked(date, hour) {
+  for (var i = 0; i < DB.blocked.length; i++) {
+    if (DB.blocked[i].date === date && DB.blocked[i].hour === hour) return DB.blocked[i];
+  }
+  return null;
+}
+function isWorkDay(date) { return DB.settings.workDays.indexOf(parseDay(date).getDay()) !== -1; }
+function isLoggedIn() { try { return localStorage.getItem(SES_KEY) === '1'; } catch (e) { return false; } }
+
+/* ---------- toast ---------- */
+var toastTimer = null;
+function toast(msg) {
+  var t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('show'); }, 3200);
+}
+
+/* ---------- state ---------- */
+var selDate = todayStr();
+var adminTab = 'bookings';
+
+/* ---------- public view ---------- */
+function renderPublic() {
+  var s = DB.settings;
+  $('#brandName').textContent = s.fieldName;
+  $('#footName').textContent = s.fieldName;
+  document.title = s.fieldName + ' — حجز بالساعة';
+  $('#callBtn').href = 'tel:' + String(s.phone).replace(/\D/g, '');
+  $('#callBtn').textContent = 'اتصل للحجز — ' + s.phone;
+  // day strip: today + 6
+  var html = '';
+  for (var i = 0; i < 7; i++) {
+    var d = dayStr(addDays(new Date(), i));
+    var off = !isWorkDay(d);
+    html += '<button type="button" class="day-chip' + (d === selDate ? ' sel' : '') + (off ? ' off' : '') + '" data-day="' + d + '">' +
+      '<div class="wd">' + WD[parseDay(d).getDay()] + '</div>' +
+      '<div class="dn">' + parseDay(d).getDate() + ' / ' + (parseDay(d).getMonth() + 1) + '</div>' +
+      (off ? '<div class="off-tag">إجازة</div>' : '') + '</button>';
+  }
+  $('#dayStrip').innerHTML = html;
+  $all('#dayStrip .day-chip').forEach(function (c) {
+    c.addEventListener('click', function () { selDate = c.getAttribute('data-day'); renderPublic(); if (isLoggedIn()) renderAdminSchedule(); });
+  });
+  // info line
+  var peakTxt = (s.peakPrice && s.peakPrice > 0)
+    ? ' • سعر الذروة (' + fmtHour(s.peakStart) + ' - ' + fmtHour(s.peakEnd) + '): ' + s.peakPrice + ' جنيه'
+    : '';
+  $('#infoLine').innerHTML =
+    '<span class="pill"><span class="dot free"></span> فاضي</span>' +
+    '<span class="pill"><span class="dot booked"></span> محجوز</span>' +
+    '<span class="pill"><span class="dot blocked"></span> مقفول / صيانة</span>' +
+    '<span class="pill">سعر الساعة: ' + s.pricePerHour + ' جنيه' + peakTxt + '</span>' +
+    '<span class="pill">ساعات العمل: ' + fmtHour(s.workStart) + ' - ' + fmtHour(s.workEnd) + '</span>';
+  // slots
+  var out = '';
+  if (!isWorkDay(selDate)) {
+    out = '<div class="empty">اليوم ده إجازة — الملعب مقفول. اختار يوم تاني من فوق.</div>';
+  } else {
+    for (var h = s.workStart; h < s.workEnd; h++) {
+      var b = bookingAt(selDate, h), bl = isBlocked(selDate, h);
+      var cls = b ? 'booked' : (bl ? 'blocked' : 'free');
+      var st = b ? 'محجوز' : (bl ? 'صيانة' : 'فاضي');
+      out += '<div class="slot ' + cls + '">' +
+        '<span class="time">' + slotLabel(h) + '</span>' +
+        (b && isLoggedIn() ? '<span class="who">' + esc(b.name) + '</span>' : '') +
+        '<span class="price">' + priceFor(h) + ' ج</span>' +
+        '<span class="st ' + cls + '">' + st + '</span></div>';
+    }
+  }
+  $('#slots').innerHTML = out;
+  renderMenuPublic();
+}
+function renderMenuPublic() {
+  var cats = [];
+  DB.menu.forEach(function (m) { if (cats.indexOf(m.cat) === -1) cats.push(m.cat); });
+  var html = '';
+  if (!DB.menu.length) html = '<div class="empty">المنيو فاضي حالياً — صاحب الملعب يقدر يضيف أصناف من لوحة التحكم.</div>';
+  cats.forEach(function (c) {
+    html += '<div class="menu-cat">' + esc(c) + '</div>';
+    DB.menu.filter(function (m) { return m.cat === c; }).forEach(function (m) {
+      html += '<div class="menu-item"><div class="menu-ico">' + esc(m.name.trim().charAt(0)) + '</div>' +
+        '<div class="nm">' + esc(m.name) + '</div><div class="pr">' + m.price + ' جنيه</div></div>';
+    });
+  });
+  $('#menuPublic').innerHTML = html;
+}
+</script>
+
+<script>
+/* ---------- navigation ---------- */
+function showView(v) {
+  $('#view-public').hidden = v !== 'public';
+  $('#view-login').hidden = v !== 'login';
+  $('#view-admin').hidden = v !== 'admin';
+  $all('.nav-btn').forEach(function (b) { b.classList.remove('active'); });
+  var nav = v === 'admin' ? 'login' : v;
+  var btn = document.querySelector('.nav-btn[data-nav="' + nav + '"]');
+  if (btn) btn.classList.add('active');
+  $('#adminNavBtn').textContent = isLoggedIn() ? 'لوحة التحكم' : 'دخول الأدمن';
+  window.scrollTo(0, 0);
+}
+$all('.nav-btn').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var nav = b.getAttribute('data-nav');
+    if (nav === 'public') { showView('public'); renderPublic(); }
+    if (nav === 'cafe') { showView('public'); renderPublic(); setTimeout(function () { document.getElementById('cafeCard').scrollIntoView({ behavior: 'smooth' }); }, 60); }
+    if (nav === 'login') { if (isLoggedIn()) { showView('admin'); renderAdmin(); } else showView('login'); }
+  });
+});
+
+/* ---------- login ---------- */
+$('#loginBtn').addEventListener('click', function () {
+  var em = $('#loginEmail').value.trim(), pw = $('#loginPass').value;
+  if (em === DEMO_EMAIL && pw === DEMO_PASS) {
+    try { localStorage.setItem(SES_KEY, '1'); } catch (e) {}
+    toast('أهلاً بيك في لوحة التحكم');
+    showView('admin'); renderAdmin();
+  } else {
+    toast('بيانات الدخول غلط — جرّب بيانات النسخة التجريبية اللي تحت');
+  }
+});
+$('#logoutBtn').addEventListener('click', function () {
+  try { localStorage.removeItem(SES_KEY); } catch (e) {}
+  toast('تم تسجيل الخروج');
+  showView('public'); renderPublic();
+});
+
+/* ---------- admin tabs ---------- */
+$all('#adminTabs .tab-btn').forEach(function (b) {
+  b.addEventListener('click', function () {
+    adminTab = b.getAttribute('data-tab');
+    $all('#adminTabs .tab-btn').forEach(function (x) { x.classList.remove('active'); });
+    b.classList.add('active');
+    renderAdmin();
+  });
+});
+function renderAdmin() {
+  ['bookings', 'new', 'schedule', 'prices', 'cafe', 'revenue', 'settings'].forEach(function (t) {
+    $('#tab-' + t).hidden = t !== adminTab;
+  });
+  if (adminTab === 'bookings') renderAdminBookings();
+  if (adminTab === 'new') renderAdminNew();
+  if (adminTab === 'schedule') renderAdminSchedule();
+  if (adminTab === 'prices') renderAdminPrices();
+  if (adminTab === 'cafe') renderAdminCafe();
+  if (adminTab === 'revenue') renderAdminRevenue();
+  if (adminTab === 'settings') renderAdminSettings();
+}
+function refreshAll() { saveDB(); renderPublic(); if (isLoggedIn()) renderAdmin(); }
+
+/* ---------- bookings tab ---------- */
+function renderAdminBookings() {
+  var list = DB.bookings.slice().sort(function (a, b) {
+    return (a.date + pad(a.startHour)).localeCompare(b.date + pad(b.startHour));
+  });
+  var html = '';
+  if (!list.length) { $('#tab-bookings').innerHTML = '<div class="empty">لسه مفيش حجوزات — سجل أول حجز من تبويب "حجز جديد".</div>'; return; }
+  html += '<div class="table-wrap"><table><tr><th>اليوم</th><th>الساعة</th><th>العميل</th><th>الموبايل</th><th>الدفع</th><th></th></tr>';
+  list.forEach(function (b) {
+    var total = 0; for (var h = b.startHour; h < b.startHour + b.hours; h++) total += priceFor(h);
+    var msg = 'حجز ' + DB.settings.fieldName + ': يوم ' + fmtDay(b.date) + '، الساعة ' + slotLabel(b.startHour) +
+      (b.hours > 1 ? ' (' + b.hours + ' ساعات)' : '') + '، الاسم: ' + b.name + '، الإجمالي: ' + total + ' جنيه، الدفع: ' + PAY[b.payment];
+    html += '<tr><td>' + fmtDay(b.date) + '</td><td>' + slotLabel(b.startHour) + (b.hours > 1 ? ' ×' + b.hours : '') + '</td>' +
+      '<td><b>' + esc(b.name) + '</b>' + (b.note ? '<br><span style="color:var(--muted);font-size:.85rem">' + esc(b.note) + '</span>' : '') + '</td>' +
+      '<td dir="ltr" style="text-align:right">' + esc(b.phone) + '</td>' +
+      '<td><select class="pay-sel pay-' + b.payment + '" data-pay="' + b.id + '">' +
+      Object.keys(PAY).map(function (k) { return '<option value="' + k + '"' + (b.payment === k ? ' selected' : '') + '>' + PAY[k] + '</option>'; }).join('') +
+      '</select></td>' +
+      '<td style="white-space:nowrap"><a class="small-btn" style="text-decoration:none;color:inherit" target="_blank" href="https://wa.me/' + waPhone(b.phone) + '?text=' + encodeURIComponent(msg) + '">واتساب</a> ' +
+      '<button class="danger-btn" data-cancel="' + b.id + '" type="button">إلغاء</button></td></tr>';
+  });
+  html += '</table></div>';
+  $('#tab-bookings').innerHTML = html;
+  $all('#tab-bookings [data-pay]').forEach(function (sel) {
+    sel.addEventListener('change', function () {
+      var b = DB.bookings.find(function (x) { return x.id === sel.getAttribute('data-pay'); });
+      if (b) { b.payment = sel.value; refreshAll(); toast('تم تحديث حالة الدفع'); }
+    });
+  });
+  $all('#tab-bookings [data-cancel]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var id = btn.getAttribute('data-cancel');
+      DB.bookings = DB.bookings.filter(function (x) { return x.id !== id; });
+      refreshAll(); toast('تم إلغاء الحجز');
+    });
+  });
+}
+
+/* ---------- new booking ---------- */
+var newPrefill = null;
+function renderAdminNew() {
+  var s = DB.settings;
+  var hourOpts = '';
+  for (var h = s.workStart; h < s.workEnd; h++) hourOpts += '<option value="' + h + '"' + (newPrefill && newPrefill.hour === h ? ' selected' : '') + '>' + slotLabel(h) + '</option>';
+  $('#tab-new').innerHTML =
+    '<div class="form-grid">' +
+    '<div class="field"><label>اليوم</label><input type="date" id="nbDate" value="' + (newPrefill ? newPrefill.date : selDate) + '"></div>' +
+    '<div class="field"><label>الساعة</label><select id="nbHour">' + hourOpts + '</select></div>' +
+    '<div class="field"><label>عدد الساعات</label><select id="nbHours"><option value="1">ساعة واحدة</option><option value="2">ساعتين ورا بعض</option></select></div>' +
+    '<div class="field"><label>الدفع</label><select id="nbPay"><option value="cash">كاش عند الوصول</option><option value="deposit">عربون مدفوع</option><option value="paid">مدفوع بالكامل</option></select></div>' +
+    '<div class="field"><label>اسم العميل</label><input type="text" id="nbName" placeholder="اسم اللي حجز بالتليفون"></div>' +
+    '<div class="field"><label>موبايل العميل</label><input type="tel" id="nbPhone" dir="ltr" style="text-align:right" placeholder="01xxxxxxxxx"></div>' +
+    '</div>' +
+    '<div class="field"><label>ملاحظة (اختياري)</label><input type="text" id="nbNote" placeholder="مثال: حجز أسبوعي ثابت"></div>' +
+    '<div class="field"><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="nbRepeat" style="accent-color:var(--green-700);width:18px;height:18px"> تكرار أسبوعي (نفس اليوم والساعة كل أسبوع)</label>' +
+    '<select id="nbWeeks" style="max-width:220px"><option value="4">لمدة 4 أسابيع</option><option value="8">لمدة 8 أسابيع</option><option value="12">لمدة 12 أسبوع</option></select></div>' +
+    '<button class="green-btn" id="nbSave" type="button">حفظ الحجز</button>';
+  newPrefill = null;
+  $('#nbSave').addEventListener('click', function () {
+    var date = $('#nbDate').value, hour = +$('#nbHour').value, hours = +$('#nbHours').value;
+    var name = $('#nbName').value.trim(), phone = $('#nbPhone').value.trim();
+    var pay = $('#nbPay').value, note = $('#nbNote').value.trim();
+    var repeat = $('#nbRepeat').checked, weeks = +$('#nbWeeks').value;
+    if (!date) return toast('اختار اليوم الأول');
+    if (!name) return toast('اكتب اسم العميل');
+    if (!phone) return toast('اكتب موبايل العميل');
+    if (!isWorkDay(date)) return toast('اليوم ده إجازة في إعدادات الملعب');
+    if (hour + hours > DB.settings.workEnd) return toast('الساعات دي برّه ساعات العمل');
+    var made = 0, skipped = 0;
+    var n = repeat ? weeks : 1;
+    for (var w = 0; w < n; w++) {
+      var d = dayStr(addDays(parseDay(date), w * 7));
+      var clash = false;
+      for (var hh = hour; hh < hour + hours; hh++) {
+        if (bookingAt(d, hh) || isBlocked(d, hh)) { clash = true; break; }
+      }
+      if (clash) { skipped++; continue; }
+      DB.bookings.push({ id: uid('b'), date: d, startHour: hour, hours: hours, name: name, phone: phone, payment: pay, note: note, createdAt: Date.now() });
+      made++;
+    }
+    if (!made) return toast('الساعة دي محجوزة أو مقفولة في كل الأسابيع دي');
+    selDate = date; refreshAll();
+    toast('تم تسجيل الحجز' + (made > 1 ? ' (' + made + ' حجوزات)' : '') + (skipped ? ' — ' + skipped + ' أسبوع كان محجوز فاتخطى' : ''));
+    adminTab = 'bookings';
+    $all('#adminTabs .tab-btn').forEach(function (x) { x.classList.toggle('active', x.getAttribute('data-tab') === 'bookings'); });
+    renderAdmin();
+  });
+}
+
+/* ---------- admin schedule ---------- */
+function renderAdminSchedule() {
+  var s = DB.settings;
+  var html = '<div class="days" id="admDays"></div><div class="slots" id="admSlots"></div>' +
+    '<p style="color:var(--muted);font-weight:700;font-size:.9rem;margin-top:12px">دوس "احجز" على أي ساعة فاضية عشان تسجلها، و"إلغاء" على المحجوزة، و"اقفلها" عشان تقفل ساعة للصيانة.</p>';
+  $('#tab-schedule').innerHTML = html;
+  var dh = '';
+  for (var i = 0; i < 7; i++) {
+    var d = dayStr(addDays(new Date(), i));
+    dh += '<button type="button" class="day-chip' + (d === selDate ? ' sel' : '') + '" data-day="' + d + '"><div class="wd">' + WD[parseDay(d).getDay()] + '</div><div class="dn">' + parseDay(d).getDate() + ' / ' + (parseDay(d).getMonth() + 1) + '</div></button>';
+  }
+  $('#admDays').innerHTML = dh;
+  $all('#admDays .day-chip').forEach(function (c) {
+    c.addEventListener('click', function () { selDate = c.getAttribute('data-day'); renderPublic(); renderAdminSchedule(); });
+  });
+  var out = '';
+  if (!isWorkDay(selDate)) out = '<div class="empty">اليوم ده إجازة — فعّله من تبويب "الأسعار وساعات العمل".</div>';
+  else {
+    for (var h = s.workStart; h < s.workEnd; h++) {
+      var b = bookingAt(selDate, h), bl = isBlocked(selDate, h);
+      var cls = b ? 'booked' : (bl ? 'blocked' : 'free');
+      out += '<div class="slot ' + cls + '"><span class="time">' + slotLabel(h) + '</span>' +
+        (b ? '<span class="who">' + esc(b.name) + '</span>' : '') +
+        '<span class="slot-actions">' +
+        (b ? '<button class="danger-btn" data-adm-cancel="' + b.id + '" type="button">إلغاء</button>'
+           : bl ? '<button class="small-btn" data-adm-unblock="' + selDate + '|' + h + '" type="button">فك القفل</button>'
+                : '<button class="small-btn" data-adm-book="' + selDate + '|' + h + '" type="button">احجز</button>' +
+                  '<button class="small-btn" data-adm-block="' + selDate + '|' + h + '" type="button">اقفلها</button>') +
+        '</span></div>';
+    }
+  }
+  $('#admSlots').innerHTML = out;
+  $all('#admSlots [data-adm-book]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var p = btn.getAttribute('data-adm-book').split('|');
+      newPrefill = { date: p[0], hour: +p[1] }; selDate = p[0];
+      adminTab = 'new';
+      $all('#adminTabs .tab-btn').forEach(function (x) { x.classList.toggle('active', x.getAttribute('data-tab') === 'new'); });
+      renderAdmin();
+    });
+  });
+  $all('#admSlots [data-adm-cancel]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var id = btn.getAttribute('data-adm-cancel');
+      DB.bookings = DB.bookings.filter(function (x) { return x.id !== id; });
+      refreshAll(); toast('تم إلغاء الحجز');
+    });
+  });
+  $all('#admSlots [data-adm-block]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var p = btn.getAttribute('data-adm-block').split('|');
+      DB.blocked.push({ date: p[0], hour: +p[1], reason: 'صيانة' });
+      refreshAll(); toast('تم قفل الساعة');
+    });
+  });
+  $all('#admSlots [data-adm-unblock]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var p = btn.getAttribute('data-adm-unblock').split('|');
+      DB.blocked = DB.blocked.filter(function (x) { return !(x.date === p[0] && x.hour === +p[1]); });
+      refreshAll(); toast('تم فك قفل الساعة');
+    });
+  });
+}
+
+/* ---------- prices & hours ---------- */
+function renderAdminPrices() {
+  var s = DB.settings;
+  var daysHtml = '';
+  for (var i = 0; i < 7; i++) {
+    daysHtml += '<label><input type="checkbox" class="wd-check" value="' + i + '"' + (s.workDays.indexOf(i) !== -1 ? ' checked' : '') + '> ' + WD[i] + '</label>';
+  }
+  var hourOpts = function (sel) { var o = ''; for (var h = 0; h <= 24; h++) o += '<option value="' + h + '"' + (h === sel ? ' selected' : '') + '>' + (h === 24 ? '12 صباحاً' : fmtHour(h)) + '</option>'; return o; };
+  $('#tab-prices').innerHTML =
+    '<div class="form-grid">' +
+    '<div class="field"><label>سعر الساعة (جنيه)</label><input type="number" id="prPrice" min="0" value="' + s.pricePerHour + '"></div>' +
+    '<div class="field"><label>سعر ساعة الذروة (جنيه) — سيبه 0 لو مفيش ذروة</label><input type="number" id="prPeak" min="0" value="' + s.peakPrice + '"></div>' +
+    '<div class="field"><label>الذروة من الساعة</label><select id="prPeakStart">' + hourOpts(s.peakStart) + '</select></div>' +
+    '<div class="field"><label>الذروة لحد الساعة</label><select id="prPeakEnd">' + hourOpts(s.peakEnd) + '</select></div>' +
+    '<div class="field"><label>ساعات العمل من</label><select id="prStart">' + hourOpts(s.workStart) + '</select></div>' +
+    '<div class="field"><label>ساعات العمل لحد</label><select id="prEnd">' + hourOpts(s.workEnd) + '</select></div>' +
+    '</div>' +
+    '<div class="field"><label>أيام العمل</label><div class="check-row">' + daysHtml + '</div></div>' +
+    '<button class="green-btn" id="prSave" type="button">حفظ الأسعار والساعات</button>';
+  $('#prSave').addEventListener('click', function () {
+    var ws = +$('#prStart').value, we = +$('#prEnd').value;
+    if (we <= ws) return toast('ساعة النهاية لازم تبقى بعد ساعة البداية');
+    s.pricePerHour = Math.max(0, +$('#prPrice').value || 0);
+    s.peakPrice = Math.max(0, +$('#prPeak').value || 0);
+    s.peakStart = +$('#prPeakStart').value; s.peakEnd = +$('#prPeakEnd').value;
+    s.workStart = ws; s.workEnd = we;
+    s.workDays = $all('.wd-check:checked').map(function (c) { return +c.value; });
+    if (!s.workDays.length) return toast('اختار يوم شغل واحد على الأقل');
+    refreshAll(); toast('تم حفظ الأسعار وساعات العمل');
+  });
+}
+
+/* ---------- cafe admin ---------- */
+var editMenuId = null;
+function renderAdminCafe() {
+  var cats = [];
+  DB.menu.forEach(function (m) { if (cats.indexOf(m.cat) === -1) cats.push(m.cat); });
+  var catOpts = cats.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('') +
+    '<option>مشروبات</option><option>ساندوتشات</option><option>حلويات</option><option>أخرى</option>';
+  var editing = editMenuId ? DB.menu.find(function (m) { return m.id === editMenuId; }) : null;
+  var html = '<div class="form-grid">' +
+    '<div class="field"><label>اسم الصنف</label><input type="text" id="cfName" value="' + (editing ? esc(editing.name) : '') + '" placeholder="مثال: شاي"></div>' +
+    '<div class="field"><label>السعر (جنيه)</label><input type="number" id="cfPrice" min="0" value="' + (editing ? editing.price : '') + '" placeholder="15"></div>' +
+    '<div class="field"><label>القسم</label><select id="cfCat">' + catOpts + '</select></div>' +
+    '<div class="field" style="display:flex;align-items:flex-end"><button class="green-btn" id="cfSave" type="button" style="width:100%">' + (editing ? 'حفظ التعديل' : 'إضافة صنف') + '</button></div>' +
+    '</div>' +
+    (editing ? '<button class="ghost-btn" id="cfCancelEdit" type="button">إلغاء التعديل</button>' : '') +
+    '<div style="margin-top:16px">' +
+    (DB.menu.length ? '' : '<div class="empty">المنيو فاضي — ضيف أول صنف من فوق.</div>');
+  DB.menu.forEach(function (m) {
+    html += '<div class="menu-item"><div class="menu-ico">' + esc(m.name.trim().charAt(0)) + '</div>' +
+      '<div class="nm">' + esc(m.name) + ' <span style="color:var(--muted);font-weight:700;font-size:.85rem">(' + esc(m.cat) + ')</span></div>' +
+      '<div class="pr">' + m.price + ' جنيه</div>' +
+      '<button class="small-btn" data-menu-edit="' + m.id + '" type="button">تعديل</button> ' +
+      '<button class="danger-btn" data-menu-del="' + m.id + '" type="button">حذف</button></div>';
+  });
+  html += '</div>';
+  $('#tab-cafe').innerHTML = html;
+  if (editing) { var sel = $('#cfCat'); sel.value = editing.cat; }
+  $('#cfSave').addEventListener('click', function () {
+    var name = $('#cfName').value.trim(), price = +$('#cfPrice').value, cat = $('#cfCat').value;
+    if (!name) return toast('اكتب اسم الصنف');
+    if (!price || price <= 0) return toast('اكتب سعر صحيح');
+    if (editing) { editing.name = name; editing.price = price; editing.cat = cat; toast('تم تعديل الصنف'); }
+    else { DB.menu.push({ id: uid('m'), name: name, price: price, cat: cat }); toast('تمت إضافة الصنف'); }
+    editMenuId = null; refreshAll();
+  });
+  var ce = $('#cfCancelEdit');
+  if (ce) ce.addEventListener('click', function () { editMenuId = null; renderAdmin(); });
+  $all('#tab-cafe [data-menu-del]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      DB.menu = DB.menu.filter(function (m) { return m.id !== btn.getAttribute('data-menu-del'); });
+      refreshAll(); toast('تم حذف الصنف');
+    });
+  });
+  $all('#tab-cafe [data-menu-edit]').forEach(function (btn) {
+    btn.addEventListener('click', function () { editMenuId = btn.getAttribute('data-menu-edit'); renderAdmin(); });
+  });
+}
+
+/* ---------- revenue ---------- */
+function revenueBetween(from, to) {
+  var total = 0, count = 0, byPay = { cash: 0, deposit: 0, paid: 0 };
+  DB.bookings.forEach(function (b) {
+    if (b.date < from || b.date > to) return;
+    var t = 0; for (var h = b.startHour; h < b.startHour + b.hours; h++) t += priceFor(h);
+    total += t; count++; byPay[b.payment] += t;
+  });
+  return { total: total, count: count, byPay: byPay };
+}
+function renderAdminRevenue() {
+  var t = todayStr();
+  var d0 = parseDay(t); d0.setDate(d0.getDate() - d0.getDay()); // week start (Sunday)
+  var weekStart = dayStr(d0);
+  var monthStart = t.slice(0, 8) + '01';
+  var rT = revenueBetween(t, t), rW = revenueBetween(weekStart, t), rM = revenueBetween(monthStart, t);
+  $('#tab-revenue').innerHTML =
+    '<div class="stat-cards">' +
+    '<div class="stat"><div class="num">' + rT.total + ' ج</div><div class="lab">إيراد النهاردة (' + rT.count + ' حجوزات)</div></div>' +
+    '<div class="stat"><div class="num">' + rW.total + ' ج</div><div class="lab">إيراد الأسبوع ده (' + rW.count + ' حجوزات)</div></div>' +
+    '<div class="stat"><div class="num">' + rM.total + ' ج</div><div class="lab">إيراد الشهر ده (' + rM.count + ' حجوزات)</div></div>' +
+    '</div>' +
+    '<div class="card" style="box-shadow:none;border:2px solid var(--line)"><h3>تفصيلة النهاردة حسب الدفع</h3>' +
+    '<p>كاش عند الوصول: <b>' + rT.byPay.cash + ' جنيه</b> &nbsp;•&nbsp; عربون: <b>' + rT.byPay.deposit + ' جنيه</b> &nbsp;•&nbsp; مدفوع بالكامل: <b>' + rT.byPay.paid + ' جنيه</b></p>' +
+    '<p style="color:var(--muted);font-size:.9rem">الإيراد بيتحسب من سعر الساعة وقت الحجز × عدد الساعات.</p></div>';
+}
+
+/* ---------- settings ---------- */
+function renderAdminSettings() {
+  var s = DB.settings;
+  $('#tab-settings').innerHTML =
+    '<div class="form-grid">' +
+    '<div class="field"><label>اسم الملعب</label><input type="text" id="stName" value="' + esc(s.fieldName) + '"></div>' +
+    '<div class="field"><label>رقم التليفون (لزرار "اتصل للحجز")</label><input type="tel" id="stPhone" dir="ltr" style="text-align:right" value="' + esc(s.phone) + '"></div>' +
+    '</div>' +
+    '<button class="green-btn" id="stSave" type="button">حفظ الإعدادات</button> ' +
+    '<button class="danger-btn" id="stReset" type="button">إعادة البيانات التجريبية</button>' +
+    '<p style="margin-top:16px;background:#fff8e1;border:2px dashed var(--gold);border-radius:12px;padding:12px 14px;font-weight:700;font-size:.92rem">' +
+    'النسخة دي تجريبية: البيانات محفوظة في المتصفح بس. الخطوة الجاية ربط Firebase — قاعدة بيانات مشتركة وتسجيل دخول حقيقي لصاحب الملعب، والجدول يبقى واحد لكل الناس.</p>';
+  $('#stSave').addEventListener('click', function () {
+    var nm = $('#stName').value.trim(), ph = $('#stPhone').value.trim();
+    if (!nm) return toast('اكتب اسم الملعب');
+    if (!ph) return toast('اكتب رقم التليفون');
+    s.fieldName = nm; s.phone = ph; refreshAll(); toast('تم حفظ الإعدادات');
+  });
+  $('#stReset').addEventListener('click', function () {
+    if (!confirm('هترجع كل البيانات التجريبية زي الأول (الحجوزات والمنيو والأسعار)؟')) return;
+    DB = seed(); refreshAll(); toast('تمت إعادة البيانات التجريبية');
+  });
+}
+
+/* ---------- init ---------- */
+loadDB();
+renderPublic();
+if (isLoggedIn()) { $('#adminNavBtn').textContent = 'لوحة التحكم'; }
+</script>
+</body>
+</html>
