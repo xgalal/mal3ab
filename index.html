@@ -273,6 +273,29 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
 .team-card:nth-child(3){animation-delay:.16s;}
 .team-card:nth-child(4){animation-delay:.24s;}
 .team-card:nth-child(n+5){animation-delay:.3s;}
+/* ===== نافذة منبثقة لعضو فريق العمل — بتتفتح لما تدوس على الاسم في «تعرف علينا» ===== */
+.team-card{cursor:pointer; transition:transform .15s ease;}
+.team-card:active{transform:scale(.98);}
+.member-modal{position:fixed; inset:0; z-index:150; display:flex; align-items:center; justify-content:center; padding:20px;}
+.member-modal[hidden]{display:none;}
+.member-modal-backdrop{position:absolute; inset:0; background:rgba(10,10,15,.55); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); animation:modalFade .3s ease both;}
+.member-modal-card{position:relative; width:100%; max-width:340px; background:#fff; border-radius:28px; padding:28px 22px 26px; text-align:center; box-shadow:0 24px 60px rgba(0,0,0,.35); animation:modalPop .45s cubic-bezier(.34,1.56,.64,1) both;}
+@keyframes modalFade{from{opacity:0;} to{opacity:1;}}
+@keyframes modalPop{from{opacity:0; transform:scale(.8) translateY(24px);} to{opacity:1; transform:scale(1) translateY(0);}}
+.member-modal-photo{width:128px; height:128px; margin:0 auto 16px; animation:modalPhoto .5s cubic-bezier(.34,1.56,.64,1) .08s both;}
+.member-modal-photo img{width:100%; height:100%; border-radius:50%; object-fit:cover; border:3px solid var(--red); box-shadow:0 10px 28px rgba(227,6,19,.3);}
+.member-modal-avatar{width:100%; height:100%; border-radius:50%; background:linear-gradient(160deg,#17171C,#000); color:#fff; display:flex; align-items:center; justify-content:center; font-size:52px; font-weight:800; border:3px solid var(--red); box-shadow:0 10px 28px rgba(227,6,19,.3);}
+@keyframes modalPhoto{from{opacity:0; transform:scale(.5) rotate(-8deg);} to{opacity:1; transform:scale(1) rotate(0);}}
+.member-modal-name{font-size:24px; font-weight:800; color:#1a1a1a; line-height:1.5; animation:modalText .4s ease .18s both;}
+.member-modal-role{font-size:15px; color:var(--muted); margin-top:2px; animation:modalText .4s ease .26s both;}
+@keyframes modalText{from{opacity:0; transform:translateY(12px);} to{opacity:1; transform:translateY(0);}}
+.member-modal-close{position:absolute; top:12px; inset-inline-start:12px; width:36px; height:36px; border-radius:50%; border:none; background:#F4F4F6; color:#333; font-size:16px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center;}
+.member-modal-close:active{transform:scale(.92);}
+/* القفل: النافذة بتصغّر وتختفي بسلاسة */
+.member-modal.closing .member-modal-backdrop{animation:modalFadeOut .24s ease both;}
+.member-modal.closing .member-modal-card{animation:modalPopOut .24s ease both;}
+@keyframes modalFadeOut{from{opacity:1;} to{opacity:0;}}
+@keyframes modalPopOut{from{opacity:1; transform:scale(1) translateY(0);} to{opacity:0; transform:scale(.9) translateY(16px);}}
 @keyframes teamIn{from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:translateY(0);}}
 /* لمعة على شريط تحميل شاشة البداية */
 .splash-bar span{position:relative; overflow:hidden;}
@@ -384,6 +407,7 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
   <section id="view-about" class="view">
     <h2 class="section-title">تعرف علينا <span>القائمون على ملعب المحترف</span></h2>
     <p style="font-size:14.5px; color:#444; margin:4px 2px 0;">الناس اللي بتدير الملعب وبتستقبلك في أي وقت.</p>
+    <p style="font-size:13px; color:var(--muted); margin:2px 2px 0;">دوس على أي اسم عشان تشوف صورته في نافذة منبثقة.</p>
     <div class="team-list" id="team-list"></div>
     <a class="btn-grey" href="#/">⬅ رجوع للجدول العام</a>
     <footer>
@@ -507,6 +531,17 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
     </div>
   </section>
 </main>
+
+<!-- نافذة منبثقة لعضو فريق العمل — بتتفتح لما تدوس على الاسم في «تعرف علينا» -->
+<div class="member-modal" id="member-modal" hidden>
+  <div class="member-modal-backdrop" id="member-modal-backdrop"></div>
+  <div class="member-modal-card" role="dialog" aria-modal="true" aria-labelledby="member-modal-name">
+    <button type="button" class="member-modal-close" id="member-modal-close" aria-label="إغلاق">✕</button>
+    <div class="member-modal-photo" id="member-modal-photo"></div>
+    <div class="member-modal-name" id="member-modal-name"></div>
+    <div class="member-modal-role" id="member-modal-role"></div>
+  </div>
+</div>
 
 <script src="./firebase-config.js"></script>
 <script>
@@ -922,18 +957,47 @@ function renderAbout(){
     return;
   }
   var html = '';
-  team.forEach(function(m){
+  team.forEach(function(m, i){
     var letter = (m.name || '?').trim().charAt(0);
     var avatar = m.photo
       ? '<img class="team-photo" src="' + escapeHtml(m.photo) + '" alt="">'
       : '<div class="team-avatar">' + escapeHtml(letter) + '</div>';
-    html += '<div class="team-card">'
+    html += '<div class="team-card" data-i="' + i + '">'
       + avatar
       + '<div class="who"><b>' + escapeHtml(m.name || '') + '</b><span>' + escapeHtml(m.role || '') + '</span></div>'
       + '</div>';
   });
   list.innerHTML = html;
+  list.querySelectorAll('.team-card').forEach(function(card){
+    card.addEventListener('click', function(){ openMemberModal(parseInt(card.dataset.i, 10)); });
+  });
 }
+/* --- نافذة منبثقة لعضو فريق العمل: دوس على الاسم في «تعرف علينا» --- */
+function openMemberModal(i){
+  var m = getTeam()[i]; if(!m) return;
+  var photo = document.getElementById('member-modal-photo');
+  var letter = (m.name || '?').trim().charAt(0);
+  photo.innerHTML = m.photo
+    ? '<img src="' + escapeHtml(m.photo) + '" alt="">'
+    : '<div class="member-modal-avatar">' + escapeHtml(letter) + '</div>';
+  document.getElementById('member-modal-name').textContent = m.name || '';
+  document.getElementById('member-modal-role').textContent = m.role || '';
+  var modal = document.getElementById('member-modal');
+  modal.classList.remove('closing');
+  modal.hidden = false;
+  void modal.offsetWidth; // إعادة تشغيل الأنيميشن لو اتفتحت تاني ورا بعض
+  document.body.style.overflow = 'hidden';
+}
+function closeMemberModal(){
+  var modal = document.getElementById('member-modal');
+  if(!modal || modal.hidden) return;
+  modal.classList.add('closing');
+  document.body.style.overflow = '';
+  setTimeout(function(){ modal.hidden = true; modal.classList.remove('closing'); }, 240);
+}
+document.getElementById('member-modal-close').addEventListener('click', closeMemberModal);
+document.getElementById('member-modal-backdrop').addEventListener('click', closeMemberModal);
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeMemberModal(); });
 /* --- إدارة فريق العمل من لوحة التحكم --- */
 function renderTeamAdmin(){
   var box = document.getElementById('team-admin-list');
