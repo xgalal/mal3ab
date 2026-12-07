@@ -254,7 +254,7 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
 @keyframes dayPop{0%{transform:translateY(-2px) scale(.94);} 60%{transform:translateY(-2px) scale(1.05);} 100%{transform:translateY(-2px) scale(1);}}
 /* دخول الساعات بالتدريج — بس لما تغيّر اليوم أو أول مرة تفتح.
    حركة بطيئة وسلسة (سلو موشن) من غير ما تطوّل. */
-.slot-list.enter .slot{animation:slotIn .6s cubic-bezier(.22,.9,.3,1) backwards;}
+.slot-list.enter .slot{animation:slotIn .7s cubic-bezier(.22,.9,.3,1) backwards;}
 @keyframes slotIn{from{opacity:0; transform:translateY(18px) scale(.98);} to{opacity:1; transform:translateY(0) scale(1);}}
 /* لمعة خفيفة بتعدّي على الساعات الفاضية */
 .slot{position:relative; overflow:hidden;}
@@ -678,6 +678,7 @@ function renderDays(el, selected, onPick, pop){
 function renderPublic(){
   var date = addDays(new Date(), selectedDayOffset);
   renderDays(document.getElementById('days'), selectedDayOffset, function(off){
+    if(off === selectedDayOffset) return; // الضغط تاني على نفس اليوم ما يعيدش الرسم (كان بيخلي الضباب يرعش)
     selectedDayOffset = off; publicSelected = null; animateSlots = true; animateDay = true; renderPublic();
   }, animateDay);
   animateDay = false;
@@ -699,7 +700,9 @@ function renderPublic(){
         entries.forEach(function(en){
           daysEl.classList.toggle('scrollable', en.intersectionRatio < 1);
         });
-      }, {root: daysEl, threshold: 1});
+      }, {root: daysEl, threshold: 1, rootMargin: '0px 6px 0px 6px'});
+      /* هامش 6 بكسل عشان أنيميشن النطّة بتاعة زر اليوم (بيكبّر شوية)
+         ما يخليش المراقب يفتكر إن آخر زر اتقصّ ويشغّل الضباب ويرعش. */
       daysEndObserver.observe(lastDayBtn);
     } else {
       daysEl.classList.toggle('scrollable', scrollable);
@@ -715,7 +718,7 @@ function renderPublic(){
        والتلميح بس للفاضية: المحجوزة اللي من غير اسم فرقة ما يبانش فيها
        «دوس للحجز» عشان ما تضللش حد. */
     var midHtml = s.status === 'free' ? '<span class="slot-hint">دوس للحجز</span>' : teamLine;
-    var enterStyle = animateSlots ? ' style="animation-delay:'+(i*75)+'ms"' : '';
+    var enterStyle = animateSlots ? ' style="animation-delay:'+(i*100)+'ms"' : '';
     html += '<button type="button" class="slot '+s.status+(publicSelected && publicSelected.hour===h && publicSelected.dateKey===dateKey(date)?' sel':'')+'" data-hour="'+h+'"'+enterStyle+'>'
       + '<span class="time">'+hourLabel(h)+'</span>'
       + '<span class="info">'+midHtml+'</span>'
@@ -765,6 +768,7 @@ function isAdmin(){ try{ return sessionStorage.getItem('mal3ab_admin')==='1'; }c
 function renderAdmin(){
   var date = addDays(new Date(), selectedAdminDay);
   renderDays(document.getElementById('admin-days'), selectedAdminDay, function(off){
+    if(off === selectedAdminDay) return; // الضغط تاني على نفس اليوم ما يعيدش الرسم
     selectedAdminDay = off; selectedSlot = null; renderAdmin();
   });
   var list = document.getElementById('admin-slots');
