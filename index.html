@@ -753,7 +753,7 @@ function renderPublic(){
     callHtml = '<div class="empty">الساعة دي محجوزة — دوّر على ساعة فاضية تانية.</div>';
   }
   det.innerHTML = '<div class="detail"><h2>تفاصيل الساعة</h2>'+rows+callHtml
-    + '<a class="btn-grey" href="#/" onclick="document.getElementById(\'public-detail\').innerHTML=\'\';return false;">رجوع للجدول</a></div>';
+    + '<a class="btn-grey" href="#/" onclick="document.getElementById(\'public-detail\').innerHTML=\'\';scrollToEl(document.getElementById(\'slots\'));return false;">رجوع للجدول</a></div>';
 }
 
 function escapeHtml(s){
