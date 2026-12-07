@@ -153,7 +153,9 @@ export async function initFirebase(config) {
      دلوقتي: بنمسح بس اللي اتشال فعلًا، وبنكتب بس اللي اتغير فعلًا،
      فمفيش لحظة فاضية في النص خالص. */
   async function saveAll(state) {
-    await setDoc(doc(db, 'settings', 'main'), state.settings);
+    // الإعدادات (بدمج الحقول — عشان حقل زي بصمة الرقم السري ما يتمسحش
+    // لو جهاز تاني كان محمّل نسخة قديمة من الإعدادات وحفظ بعدها)
+    await setDoc(doc(db, 'settings', 'main'), state.settings, { merge: true });
 
     // الساعات الفردية: حذف اللي اتشال بس، وكتابة اللي اتغير بس
     var existing = await getDocs(collection(db, 'slots'));

@@ -166,6 +166,16 @@ header .t2{font-size:13.5px; color:#D8D8DE; line-height:1.7; margin-top:2px;}
 .save-btn:hover{filter:brightness(1.12);}
 .save-btn:active{transform:scale(.98); background:#333;}
 .save-btn.red{background:linear-gradient(135deg,#FF2A3C,#C00510); box-shadow:var(--shadow-red);}
+.save-btn.grey{background:linear-gradient(160deg,#8A8F98,#5B6068); box-shadow:none;}
+/* قفل الرقم السري + صورة عضو الفريق */
+.pin-lock{width:64px; height:64px; margin:6px auto 12px; border-radius:50%; background:linear-gradient(160deg,#FFD166,#B8860B); display:flex; align-items:center; justify-content:center; box-shadow:0 8px 20px rgba(255,209,102,.4);}
+.pin-lock svg{width:32px; height:32px; fill:#17171C;}
+.team-photo{flex:none; width:62px; height:62px; border-radius:50%; object-fit:cover; border:2px solid var(--red);}
+.team-edit{flex:none; background:#fff; color:#1a1a1a; border:1.5px solid #D8D8DE; border-radius:10px; padding:7px 12px; font-weight:700; font-size:13.5px;}
+.photo-row{display:flex; align-items:center; gap:10px;}
+.team-photo-preview{width:72px; height:72px; border-radius:50%; object-fit:cover; border:2px solid var(--line); flex:none;}
+.photo-pick{display:inline-block; padding:10px 16px; border-radius:12px; background:#F0F0F3; border:1.5px solid var(--line); font-weight:700; font-size:14px; cursor:pointer;}
+.photo-remove{background:none; border:none; color:var(--red); font-weight:700; font-size:13.5px; cursor:pointer; padding:8px;}
 .msg{border-radius:12px; padding:12px 14px; font-size:14px; font-weight:600; margin-top:10px; line-height:1.7; display:none;}
 .msg.ok{display:block; background:#E7F6EC; color:#14632C; border:1px solid #B7E2C3;}
 .msg.err{display:block; background:#FDECEC; color:#8F0E0E; border:1px solid #F5C2C2;}
@@ -443,10 +453,36 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
       <div class="field"><label for="team-role">دوره في الملعب</label>
         <input type="text" id="team-role" placeholder="مثال: المشرف العام">
       </div>
+      <div class="field"><label>صورة الشخص</label>
+        <div class="photo-row">
+          <img id="team-photo-preview" class="team-photo-preview" alt="" style="display:none">
+          <label class="photo-pick" for="team-photo-input">اختار صورة</label>
+          <button type="button" class="photo-remove" id="team-photo-remove" style="display:none">إزالة الصورة</button>
+        </div>
+        <input type="file" id="team-photo-input" accept="image/*" style="display:none">
+        <div class="hint">الصورة بتتصغّر تلقائيًا عشان تتحفظ مع البيانات، وبتظهر في صفحة «تعرف علينا» بدل الحرف.</div>
+      </div>
       <button class="save-btn" type="button" id="team-add-btn">إضافة للفريق</button>
+      <button class="save-btn grey" type="button" id="team-cancel-edit-btn" style="display:none; margin-top:10px">إلغاء التعديل</button>
       <div class="msg ok" id="team-msg">تم الحفظ — ظهر في صفحة «تعرف علينا» فورًا.</div>
     </div>
     <footer><p>إعدادات لوحة تحكم المهندس جلال — التعديلات بتظهر فورًا.</p></footer>
+  </section>
+
+  <section id="view-pin" class="view">
+    <div class="top-actions">
+      <a href="#/admin">⬅ رجوع لجدول المشرف</a>
+    </div>
+    <h2 class="section-title">إعدادات لوحة تحكم المهندس جلال</h2>
+    <div class="panel-card" style="text-align:center">
+      <div class="pin-lock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg></div>
+      <p class="hint" style="text-align:center">المنطقة دي خاصة بالمهندس جلال — أدخل الرقم السري عشان تكمل.</p>
+      <div class="field" style="text-align:right"><label for="pin-input">الرقم السري</label>
+        <input type="password" id="pin-input" inputmode="numeric" autocomplete="off" dir="ltr" style="text-align:center; letter-spacing:6px; font-size:22px">
+      </div>
+      <button class="save-btn red" type="button" id="pin-submit-btn">دخول</button>
+      <div class="msg err" id="pin-msg"></div>
+    </div>
   </section>
 </main>
 
@@ -809,8 +845,11 @@ function renderAbout(){
   var html = '';
   team.forEach(function(m){
     var letter = (m.name || '?').trim().charAt(0);
+    var avatar = m.photo
+      ? '<img class="team-photo" src="' + escapeHtml(m.photo) + '" alt="">'
+      : '<div class="team-avatar">' + escapeHtml(letter) + '</div>';
     html += '<div class="team-card">'
-      + '<div class="team-avatar">' + escapeHtml(letter) + '</div>'
+      + avatar
       + '<div class="who"><b>' + escapeHtml(m.name || '') + '</b><span>' + escapeHtml(m.role || '') + '</span></div>'
       + '</div>';
   });
@@ -825,19 +864,122 @@ function renderTeamAdmin(){
   var html = '';
   team.forEach(function(m, i){
     html += '<div class="team-row"><b>' + escapeHtml(m.name || '') + '</b><span>' + escapeHtml(m.role || '') + '</span>'
+      + '<button type="button" class="team-edit" data-i="' + i + '">تعديل</button>'
       + '<button type="button" class="team-del" data-i="' + i + '">حذف</button></div>';
   });
   box.innerHTML = html;
+  box.querySelectorAll('.team-edit').forEach(function(b){
+    b.addEventListener('click', function(){ startTeamEdit(parseInt(b.dataset.i, 10)); });
+  });
   box.querySelectorAll('.team-del').forEach(function(b){
     b.addEventListener('click', function(){
       var team2 = getTeam();
       team2.splice(parseInt(b.dataset.i, 10), 1);
       state.settings.team = team2;
+      if(editingTeamIndex >= 0) cancelTeamEdit();
       pruneExpired();
       DB.save(state);
       renderTeamAdmin();
     });
   });
+}
+
+/* --- تعديل عضو في فريق العمل + رفع صورته --- */
+var editingTeamIndex = -1;
+var teamPhotoData = '';
+function setTeamPhoto(dataUrl){
+  teamPhotoData = dataUrl || '';
+  var prev = document.getElementById('team-photo-preview');
+  var rm = document.getElementById('team-photo-remove');
+  if(teamPhotoData){ prev.src = teamPhotoData; prev.style.display = 'block'; rm.style.display = 'inline-block'; }
+  else { prev.removeAttribute('src'); prev.style.display = 'none'; rm.style.display = 'none'; }
+}
+function processTeamPhotoFile(file){
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    var img = new Image();
+    img.onload = function(){
+      try{
+        // تصغير الصورة لـ 256px كحد أقصى عشان تتحفظ مع البيانات من غير ما تكبّرها
+        var max = 256, s = Math.min(1, max / Math.max(img.width, img.height));
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * s));
+        c.height = Math.max(1, Math.round(img.height * s));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        setTeamPhoto(c.toDataURL('image/jpeg', 0.8));
+      }catch(e){ setTeamPhoto(reader.result); }
+    };
+    img.onerror = function(){ setTeamPhoto(reader.result); };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+function startTeamEdit(i){
+  var m = getTeam()[i]; if(!m) return;
+  editingTeamIndex = i;
+  document.getElementById('team-name').value = m.name || '';
+  document.getElementById('team-role').value = m.role || '';
+  setTeamPhoto(m.photo || '');
+  document.getElementById('team-add-btn').textContent = 'حفظ التعديل';
+  document.getElementById('team-cancel-edit-btn').style.display = 'block';
+  scrollToEl(document.getElementById('team-name'));
+}
+function cancelTeamEdit(){
+  editingTeamIndex = -1;
+  document.getElementById('team-name').value = '';
+  document.getElementById('team-role').value = '';
+  setTeamPhoto('');
+  document.getElementById('team-add-btn').textContent = 'إضافة للفريق';
+  document.getElementById('team-cancel-edit-btn').style.display = 'none';
+}
+
+/* --- الرقم السري لإعدادات لوحة تحكم المهندس جلال ---
+   الرقم نفسه مش موجود في الكود خالص: المتخزن في قاعدة البيانات هو بصمة
+   (هاش) الرقم بس، والتطبيق بيحوّل اللي بتكتبه لنفس البصمة وبيقارن.
+   لو حد فتح الكود مش هيلاقي الرقم. */
+var ENGINEER_PIN_SALT = 'mal3ab-engineer-pin-v1';
+var ENGINEER_PIN_ROUNDS = 5000;
+async function hashEngineerPin(pin){
+  var data = new TextEncoder().encode(ENGINEER_PIN_SALT + ':' + pin);
+  var buf = await crypto.subtle.digest('SHA-256', data);
+  for(var i = 0; i < ENGINEER_PIN_ROUNDS; i++){
+    buf = await crypto.subtle.digest('SHA-256', buf);
+  }
+  return Array.from(new Uint8Array(buf)).map(function(b){ return b.toString(16).padStart(2, '0'); }).join('');
+}
+function isEngineerUnlocked(){
+  try{ return sessionStorage.getItem('mal3ab_engineer') === '1'; }catch(e){ return false; }
+}
+async function submitEngineerPin(){
+  var msg = document.getElementById('pin-msg');
+  var btn = document.getElementById('pin-submit-btn');
+  var pinVal = document.getElementById('pin-input').value;
+  msg.style.display = 'none';
+  if(!window.crypto || !crypto.subtle){
+    msg.textContent = 'المتصفح ده مش بيدعم التحقق الآمن — افتح من متصفح حديث.';
+    msg.style.display = 'block'; return;
+  }
+  if(!state.settings.pinHash){
+    msg.textContent = 'الرقم السري لسه ما اتظبطش — كلم المهندس جلال.';
+    msg.style.display = 'block'; return;
+  }
+  btn.disabled = true; btn.textContent = 'جارٍ التحقق...';
+  try{
+    var h = await hashEngineerPin(pinVal);
+    if(h === state.settings.pinHash){
+      try{ sessionStorage.setItem('mal3ab_engineer', '1'); }catch(e){}
+      location.hash = '#/admin/settings'; router();
+    } else {
+      msg.textContent = 'الرقم السري غلط — جرّب تاني.';
+      msg.style.display = 'block';
+      document.getElementById('pin-input').value = '';
+    }
+  }catch(e){
+    msg.textContent = 'حصلت مشكلة في التحقق — جرّب تاني.';
+    msg.style.display = 'block';
+  }
+  btn.disabled = false; btn.textContent = 'دخول';
 }
 
 /* --- التوجيه: لينك واحد، واجهات (عامة + تعرف علينا + مشرف + إعدادات المشرف) --- */
@@ -847,10 +989,18 @@ function router(){
   var log = document.getElementById('view-login');
   var adm = document.getElementById('view-admin');
   var admSet = document.getElementById('view-admin-settings');
+  var pin = document.getElementById('view-pin');
   var abt = document.getElementById('view-about');
-  pub.classList.remove('active'); log.classList.remove('active'); adm.classList.remove('active'); admSet.classList.remove('active'); abt.classList.remove('active');
+  pub.classList.remove('active'); log.classList.remove('active'); adm.classList.remove('active'); admSet.classList.remove('active'); pin.classList.remove('active'); abt.classList.remove('active');
   if(hash.indexOf('#/admin/settings')===0){
-    if(isAdmin()){ admSet.classList.add('active'); renderAdminSettings(); }
+    if(isAdmin()){
+      if(isEngineerUnlocked()){ admSet.classList.add('active'); renderAdminSettings(); }
+      else {
+        pin.classList.add('active');
+        document.getElementById('pin-msg').style.display = 'none';
+        document.getElementById('pin-input').value = '';
+      }
+    }
     else { log.classList.add('active'); document.getElementById('login-msg').style.display='none'; }
   } else if(hash.indexOf('#/admin')===0){
     if(isAdmin()){ adm.classList.add('active'); renderAdmin(); }
@@ -873,6 +1023,8 @@ window.addEventListener('hashchange', router);
 window.addEventListener('storage', function(e){ if(e.key===STORE_KEY){ renderAll(); } });
 
 document.getElementById('st-free').addEventListener('click', function(){ editorStatus='free'; syncEditorUI(); });
+document.getElementById('pin-submit-btn').addEventListener('click', submitEngineerPin);
+document.getElementById('pin-input').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ submitEngineerPin(); } });
 document.getElementById('st-booked').addEventListener('click', function(){ editorStatus='booked'; syncEditorUI(); });
 document.getElementById('save-slot-btn').addEventListener('click', saveSlot);
 document.getElementById('save-settings-btn').addEventListener('click', function(){
@@ -887,15 +1039,23 @@ document.getElementById('team-add-btn').addEventListener('click', function(){
   var role = document.getElementById('team-role').value.trim();
   if(!name || !role){ alert('اكتب الاسم والدور الأول.'); return; }
   var team = getTeam();
-  team.push({name: name, role: role});
+  var rec = {name: name, role: role};
+  if(teamPhotoData) rec.photo = teamPhotoData;
+  if(editingTeamIndex >= 0){ team[editingTeamIndex] = rec; }
+  else { team.push(rec); }
   state.settings.team = team;
   pruneExpired();
   DB.save(state);
-  document.getElementById('team-name').value = '';
-  document.getElementById('team-role').value = '';
+  cancelTeamEdit();
   renderTeamAdmin();
   var m = document.getElementById('team-msg'); m.style.display='block';
   setTimeout(function(){ m.style.display='none'; }, 3000);
+});
+document.getElementById('team-cancel-edit-btn').addEventListener('click', cancelTeamEdit);
+document.getElementById('team-photo-input').addEventListener('change', function(){ processTeamPhotoFile(this.files && this.files[0]); });
+document.getElementById('team-photo-remove').addEventListener('click', function(){
+  setTeamPhoto('');
+  document.getElementById('team-photo-input').value = '';
 });
 document.getElementById('login-form').addEventListener('submit', function(e){
   e.preventDefault();
@@ -924,7 +1084,7 @@ document.getElementById('login-form').addEventListener('submit', function(e){
   });
 });
 function doLogout(){
-  try{ sessionStorage.removeItem('mal3ab_admin'); }catch(e){}
+  try{ sessionStorage.removeItem('mal3ab_admin'); sessionStorage.removeItem('mal3ab_engineer'); }catch(e){}
   if(DB && DB.signOutAdmin){ DB.signOutAdmin().catch(function(){}); }
   location.hash = '#/'; router();
 }
