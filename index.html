@@ -856,8 +856,9 @@ document.getElementById('login-form').addEventListener('submit', function(e){
     var txt = 'بيانات الدخول غلط — اتأكد من اسم المستخدم وكلمة السر.';
     if(code === 'auth/too-many-requests') txt = 'محاولات دخول كتير ورا بعض — الدخول مقفول مؤقتًا من Firebase. استنى شوية وجرّب تاني.';
     else if(code === 'auth/network-request-failed') txt = 'مفيش اتصال بالإنترنت — اتأكد من النت وجرّب تاني.';
+    else if(code === 'auth/permission-denied-on-the-service') txt = 'الدخول مرفوض من إعدادات Firebase — بلّغ المهندس جلال بالكود اللي تحت.';
     else if(code === 'no auth') txt = 'التطبيق لسه بيجهز الاتصال — استنى ثواني وجرّب تاني.';
-    msg.textContent = txt;
+    msg.innerHTML = txt + (code ? '<br><span style="font-size:11px;opacity:.75">(' + code + ')</span>' : '');
     msg.style.display = 'block';
   });
 });
