@@ -181,22 +181,27 @@ footer .admin-link{display:inline-block; margin-top:12px; color:#fff; background
 .view{display:none;}
 .view.active{display:block;}
 .empty{color:var(--muted); text-align:center; padding:18px; font-size:14px;}
-/* ===== شاشة البداية — زي ألواني: اللوجو وشريط تحميل ثانيتين ===== */
+/* ===== شاشة البداية — زي ألواني: اللوجو وشريط تحميل ثانية ونص ===== */
 .splash{position:fixed; inset:0; z-index:100; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; text-align:center; color:#111; background:radial-gradient(120% 150% at 86% -10%, rgba(227,6,19,.10), transparent 55%), radial-gradient(110% 150% at 8% 112%, rgba(227,6,19,.07), transparent 50%), linear-gradient(180deg,#FFFFFF 0%, #F4F4F6 100%); transition:opacity .3s ease; padding:20px;}
 .splash.hide{opacity:0; pointer-events:none;}
-.splash-logo{width:128px; height:128px; object-fit:contain; filter:drop-shadow(0 10px 24px rgba(227,6,19,.20)); animation:splashIn .6s ease both;}
+.splash-logo{width:128px; height:128px; object-fit:contain; filter:drop-shadow(0 10px 24px rgba(227,6,19,.20)); animation:splashIn .6s ease both, logoFloat 3s ease-in-out .6s infinite;}
 @keyframes splashIn{from{transform:scale(.82); opacity:0;} to{transform:scale(1); opacity:1;}}
-.splash-title{font-size:34px; font-weight:800; line-height:1.4; margin-top:6px;}
+.splash-title{font-size:34px; font-weight:800; line-height:1.4; margin-top:6px; animation:splashText .7s ease .15s both;}
 .splash-title span{color:#E30613;}
-.splash-sub{font-size:14px; color:#666;}
+.splash-sub{font-size:14px; color:#666; animation:splashText .7s ease .3s both;}
 .splash-bar{width:min(220px, 64vw); height:7px; border-radius:999px; background:rgba(0,0,0,.12); overflow:hidden; margin-top:14px;}
-.splash-bar span{display:block; height:100%; width:0; border-radius:999px; background:linear-gradient(90deg,#FF2A3C,#FF7A85); animation:loadbar 1s linear forwards;}
+.splash-bar span{display:block; height:100%; width:0; border-radius:999px; background:linear-gradient(90deg,#FF2A3C,#FF7A85); animation:loadbar 1.5s linear forwards;}
 @keyframes loadbar{from{width:0;} to{width:100%;}}
+@keyframes splashText{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);}}
+/* توهج أحمر بيتنفس ورا اللوجو في شاشة البداية */
+.splash::before{content:""; position:absolute; inset:0; background:radial-gradient(45% 32% at 50% 38%, rgba(227,6,19,.16), transparent 70%); animation:glowPulse 1.5s ease-in-out infinite alternate; pointer-events:none;}
+@keyframes glowPulse{from{opacity:.45;} to{opacity:1;}}
+.splash > *{position:relative; z-index:1;}
 /* ===== شاشة مفيش إنترنت — التطبيق ما يفتحش من غير نت ===== */
 .offline-screen{position:fixed; inset:0; z-index:200; display:none; flex-direction:column; align-items:center; justify-content:center; gap:12px; text-align:center; background:#fff; color:#111; padding:24px;}
 .offline-screen .no-net{width:72px; height:72px; border-radius:50%; background:linear-gradient(135deg,#FF2A3C,#C00510); color:#fff; font-size:38px; font-weight:800; display:flex; align-items:center; justify-content:center; box-shadow:0 10px 26px rgba(227,6,19,.35);}
 .offline-screen h2{font-size:22px; font-weight:800; margin:6px 0 0;}
-.splash-credit{margin-top:16px; font-size:13px; color:#777; line-height:1.9;}
+.splash-credit{margin-top:16px; font-size:13px; color:#777; line-height:1.9; animation:splashText .7s ease .45s both;}
 .splash-credit b{font-family:'Aref Ruqaa', serif; font-size:22px; font-weight:700; color:#111; line-height:1.6;}
 
 /* ===== حركات إضافية — عشان الموقع يبقى مميز وحي (CSS بس، من غير مكتبات خارجية) ===== */
@@ -877,7 +882,7 @@ window.addEventListener('appinstalled', function(){
   if(hint) hint.addEventListener('click', function(){ hint.style.display = 'none'; });
 })();
 
-/* --- شاشة البداية: ثانية واحدة بس وبعدين تختفي ---
+/* --- شاشة البداية: ثانية ونص وبعدين تختفي ---
    (مش بتستنى تحميل أي حاجة — العداد بيشتغل أول ما الصفحة تتفتح،
    عشان الدخول للتطبيق يبقى سريع وخفيف) --- */
 (function(){
@@ -890,7 +895,7 @@ window.addEventListener('appinstalled', function(){
     s.classList.add('hide');
     setTimeout(function(){ if(s.parentNode) s.parentNode.removeChild(s); }, 350);
   }
-  setTimeout(hideSplash, 1000);
+  setTimeout(hideSplash, 1500);
 })();
 
 /* --- مفيش نت = التطبيق ما يفتحش ---
