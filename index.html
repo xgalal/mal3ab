@@ -198,6 +198,48 @@ footer .admin-link{display:inline-block; margin-top:12px; color:#fff; background
 .offline-screen h2{font-size:22px; font-weight:800; margin:6px 0 0;}
 .splash-credit{margin-top:16px; font-size:13px; color:#777; line-height:1.9;}
 .splash-credit b{font-family:'Aref Ruqaa', serif; font-size:22px; font-weight:700; color:#111; line-height:1.6;}
+
+/* ===== حركات إضافية — عشان الموقع يبقى مميز وحي (CSS بس، من غير مكتبات خارجية) ===== */
+/* كشافات الملعب: شعاع ضوء بيعدّي على الهيرو ببطء */
+header::before{content:""; position:absolute; top:-30%; bottom:-30%; left:0; width:45%; background:linear-gradient(90deg, transparent, rgba(255,255,255,.08), transparent); transform:translateX(-140%) skewX(-18deg); animation:beam 8s ease-in-out infinite; pointer-events:none;}
+@keyframes beam{0%{transform:translateX(-140%) skewX(-18deg);} 55%,100%{transform:translateX(340%) skewX(-18deg);}}
+/* اللوجو بيطفو بهدوء */
+header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
+@keyframes logoFloat{0%,100%{transform:translateY(0);} 50%{transform:translateY(-5px);}}
+/* زر التثبيت بينبض بخفة عشان يلفت النظر */
+.install-btn{animation:installPulse 2.4s ease-in-out infinite;}
+@keyframes installPulse{0%,100%{box-shadow:0 8px 22px rgba(227,6,19,.45);} 50%{box-shadow:0 8px 26px rgba(227,6,19,.65), 0 0 0 5px rgba(227,6,19,.14);}}
+/* يوم اليوم المختار بينط لما تدوس عليه */
+.day-btn.pop{animation:dayPop .35s ease;}
+@keyframes dayPop{0%{transform:translateY(-2px) scale(.94);} 60%{transform:translateY(-2px) scale(1.05);} 100%{transform:translateY(-2px) scale(1);}}
+/* دخول الساعات بالتدريج — بس لما تغيّر اليوم أو أول مرة تفتح */
+.slot-list.enter .slot{animation:slotIn .45s cubic-bezier(.22,1,.36,1) backwards;}
+@keyframes slotIn{from{opacity:0; transform:translateY(14px) scale(.98);} to{opacity:1; transform:translateY(0) scale(1);}}
+/* لمعة خفيفة بتعدّي على الساعات الفاضية */
+.slot{position:relative; overflow:hidden;}
+.slot.free::after{content:""; position:absolute; inset:0; background:linear-gradient(105deg, transparent 40%, rgba(34,197,94,.10) 50%, transparent 60%); transform:translateX(-130%); animation:shimmer 3.6s ease-in-out infinite; pointer-events:none;}
+.slot.free:nth-child(3n+2)::after{animation-delay:1.2s;}
+.slot.free:nth-child(3n)::after{animation-delay:2.4s;}
+@keyframes shimmer{0%{transform:translateX(-130%);} 55%,100%{transform:translateX(130%);}}
+/* دخول ناعم لما تتنقل بين الصفحات */
+.view.active{animation:viewIn .4s ease;}
+@keyframes viewIn{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);}}
+/* كروت الفريق بتدخل بالتدريج */
+.team-card{animation:teamIn .5s cubic-bezier(.22,1,.36,1) backwards;}
+.team-card:nth-child(2){animation-delay:.08s;}
+.team-card:nth-child(3){animation-delay:.16s;}
+.team-card:nth-child(4){animation-delay:.24s;}
+.team-card:nth-child(n+5){animation-delay:.3s;}
+@keyframes teamIn{from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:translateY(0);}}
+/* لمعة على شريط تحميل شاشة البداية */
+.splash-bar span{position:relative; overflow:hidden;}
+.splash-bar span::after{content:""; position:absolute; top:0; bottom:0; width:40%; background:linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); transform:translateX(-120%); animation:barShine 1s linear infinite;}
+@keyframes barShine{from{transform:translateX(-120%);} to{transform:translateX(320%);}}
+/* اللي جهازه مضبوط على تقليل الحركة: كل الحركات دي تتقفل */
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{animation:none !important; transition:none !important;}
+  .splash-bar span{width:100%;}
+}
 /* ===== زر تثبيت التطبيق — عائم على الشمال، باين أول ما تدخل ===== */
 .install-btn{flex:none; margin-inline-start:auto; display:flex; align-items:center; gap:8px; background:linear-gradient(135deg,#FF2A3C,#C00510); color:#fff; border:none; border-radius:999px; padding:12px 20px; font-size:15.5px; font-weight:800; line-height:1.4; box-shadow:0 8px 22px rgba(227,6,19,.45); transition:transform .15s ease, box-shadow .15s ease, filter .15s ease;}
 .install-btn:hover{filter:brightness(1.08); transform:translateY(-2px); box-shadow:0 14px 30px rgba(227,6,19,.5);}
@@ -433,6 +475,8 @@ if (window.MAL3AB_FIREBASE_CONFIG && window.MAL3AB_FIREBASE_CONFIG.apiKey) {
 
 var state = DB.load();
 var selectedDayOffset = 0;      // اليوم المختار في الواجهة العامة (0 = النهارده)
+var animateSlots = true;      // حركة دخول الساعات: بس عند أول تحميل أو تغيير اليوم
+var animateDay = false;       // نطة زرار اليوم: بس لما العميل يدوس على يوم
 var daysEndObserver = null;     // مراقب وصول شريط الأيام للنهاية (لإخفاء الضباب)
 var selectedAdminDay = 0;
 var selectedSlot = null;        // {dateKey, hour} في لوحة التحكم
@@ -481,11 +525,11 @@ function statusText(st){
 }
 
 /* --- بناء شريط الأيام --- */
-function renderDays(el, selected, onPick){
+function renderDays(el, selected, onPick, pop){
   var html = '';
   for(var i=0;i<7;i++){
     var d = addDays(new Date(), i);
-    html += '<button type="button" class="day-btn'+(i===selected?' on':'')+(i===0?' today':'')+'" data-off="'+i+'" role="tab" aria-selected="'+(i===selected)+'">'
+    html += '<button type="button" class="day-btn'+(i===selected?' on':'')+(i===selected&&pop?' pop':'')+(i===0?' today':'')+'" data-off="'+i+'" role="tab" aria-selected="'+(i===selected)+'">'
       + '<div class="dow">'+DOW_AR[d.getDay()]+(i===0?' (النهارده)':'')+'</div>'
       + '<div class="dnum">'+d.getDate()+'</div>'
       + '<div class="dmon">'+MONTH_AR[d.getMonth()]+'</div></button>';
@@ -500,8 +544,9 @@ function renderDays(el, selected, onPick){
 function renderPublic(){
   var date = addDays(new Date(), selectedDayOffset);
   renderDays(document.getElementById('days'), selectedDayOffset, function(off){
-    selectedDayOffset = off; publicSelected = null; renderPublic();
-  });
+    selectedDayOffset = off; publicSelected = null; animateSlots = true; animateDay = true; renderPublic();
+  }, animateDay);
+  animateDay = false;
   // تلميح سحب الأيام: ثابت على طول، يظهر لو الشريط فعلًا بيتسحب
   var daysEl = document.getElementById('days');
   var daysHint = document.getElementById('days-hint');
@@ -528,15 +573,17 @@ function renderPublic(){
   }
   var list = document.getElementById('slots');
   var html = '';
-  HOURS.forEach(function(h){
+  HOURS.forEach(function(h, i){
     var s = slotStatus(date, h);
     var teamLine = s.team ? '<div><b>'+escapeHtml(s.team)+'</b></div>' : '';
-    html += '<button type="button" class="slot '+s.status+(publicSelected && publicSelected.hour===h && publicSelected.dateKey===dateKey(date)?' sel':'')+'" data-hour="'+h+'">'
+    var enterStyle = animateSlots ? ' style="animation-delay:'+(i*45)+'ms"' : '';
+    html += '<button type="button" class="slot '+s.status+(publicSelected && publicSelected.hour===h && publicSelected.dateKey===dateKey(date)?' sel':'')+'" data-hour="'+h+'"'+enterStyle+'>'
       + '<span class="time">'+hourLabel(h)+'</span>'
       + '<span class="info">'+teamLine+'<span>'+statusText(s.status)+'</span></span>'
       + statusChip(s.status) + '</button>';
   });
   list.innerHTML = html;
+  list.classList.toggle('enter', animateSlots); animateSlots = false;
   list.querySelectorAll('.slot').forEach(function(b){
     b.addEventListener('click', function(){
       publicSelected = {dateKey: dateKey(date), hour: parseInt(b.dataset.hour,10)};
