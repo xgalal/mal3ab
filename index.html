@@ -639,7 +639,7 @@ function renderPublic(){
     var enterStyle = animateSlots ? ' style="animation-delay:'+(i*45)+'ms"' : '';
     html += '<button type="button" class="slot '+s.status+(publicSelected && publicSelected.hour===h && publicSelected.dateKey===dateKey(date)?' sel':'')+'" data-hour="'+h+'"'+enterStyle+'>'
       + '<span class="time">'+hourLabel(h)+'</span>'
-      + '<span class="info">'+teamLine+'<span>'+statusText(s.status)+'</span></span>'
+      + '<span class="info">'+teamLine+'</span>'
       + statusChip(s.status) + '</button>';
   });
   list.innerHTML = html;
@@ -694,7 +694,7 @@ function renderAdmin(){
     var s = slotStatus(date, h);
     html += '<button type="button" class="slot '+s.status+(selectedSlot && selectedSlot.hour===h && selectedSlot.dateKey===dateKey(date)?' sel':'')+'" data-hour="'+h+'">'
       + '<span class="time">'+hourLabel(h)+'</span>'
-      + '<span class="info">'+(s.team?'<div><b>'+escapeHtml(s.team)+'</b></div>':'')+'<span>'+statusText(s.status)+'</span></span>'
+      + '<span class="info">'+(s.team?'<div><b>'+escapeHtml(s.team)+'</b></div>':'')+'</span>'
       + statusChip(s.status) + '</button>';
   });
   list.innerHTML = html;
