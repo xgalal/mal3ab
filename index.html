@@ -258,7 +258,11 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
 .install-btn{flex:none; margin-inline-start:auto; display:flex; align-items:center; gap:8px; background:linear-gradient(135deg,#FF2A3C,#C00510); color:#fff; border:none; border-radius:999px; padding:12px 20px; font-size:15.5px; font-weight:800; line-height:1.4; box-shadow:0 8px 22px rgba(227,6,19,.45); transition:transform .15s ease, box-shadow .15s ease, filter .15s ease;}
 .install-btn:hover{filter:brightness(1.08); transform:translateY(-2px); box-shadow:0 14px 30px rgba(227,6,19,.5);}
 .install-btn:active{transform:scale(.96);}
-.install-btn .dl{color:#fff; font-size:19px; line-height:1;}
+.install-btn .dl{display:inline-block; color:#fff; font-size:19px; line-height:1; animation:arrowBounce .9s cubic-bezier(.34,1.56,.64,1) infinite;}
+@keyframes arrowBounce{0%,100%{transform:translateY(0);} 35%{transform:translateY(5px);} 70%{transform:translateY(-2px);}}
+.install-btn .device-icon{display:inline-flex;}
+.install-btn .device-icon svg{height:20px; width:auto; display:block; animation:ringShake 1.2s ease-in-out infinite;}
+.install-btn .device-icon[hidden]{display:none;}
 /* --- ورقة خطوات التثبيت (بتتفتح لما زر التثبيت ما يقدرش يثبّت مباشرة) --- */
 .install-sheet{position:fixed; inset:0; z-index:70; background:rgba(10,10,12,.55); display:flex; align-items:flex-end; justify-content:center;}
 .install-sheet[hidden]{display:none;}
@@ -302,7 +306,7 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
       <div class="t2">شوف الفاضي واحجز بالتليفون</div>
       <span class="hero-badge"><span class="live-dot"></span> تحديث لحظي • حجز بالتليفون</span>
     </div>
-    <button type="button" id="install-btn" class="install-btn"><span class="dl">⬇</span><span class="install-label">تثبيت التطبيق</span></button>
+    <button type="button" id="install-btn" class="install-btn"><span class="dl">⬇</span><span class="install-label">تثبيت التطبيق</span><span class="device-icon" id="device-icon"></span></button>
   </div>
 </header>
 <div id="install-sheet" class="install-sheet" hidden>
@@ -329,7 +333,7 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
       <a class="about-link" href="#/about">تعرف علينا</a><br>
       <p>برمجة وتصميم المهندس</p>
       <p class="credit-name">جلال مسعد</p>
-      <p class="credit-social"><a class="credit-phone" href="https://wa.me/201026829385?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85" target="_blank" rel="noopener"><span class="wa-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#25D366"/><circle cx="12" cy="11" r="7.2" fill="#fff"/><path fill="#fff" d="M7.2 16.8 L4.8 20.6 L10.2 17.9 Z"/><g transform="translate(12,11) scale(0.55) translate(-12,-12)" fill="#25D366"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></g></svg></span><span dir="ltr">01026829385</span></a><a class="credit-fb" href="https://www.facebook.com/share/1JhmmsuXPC/" target="_blank" rel="noopener"><span class="fb-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><g transform="translate(12,12) scale(0.62) translate(-12,-12)" fill="#fff"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></g></svg></span>فيسبوك</a></p>
+      <p class="credit-social"><a class="credit-phone" href="https://wa.me/201026829385?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85" target="_blank" rel="noopener"><span class="wa-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#25D366" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></span><span dir="ltr">01026829385</span></a><a class="credit-fb" aria-label="فيسبوك" href="https://www.facebook.com/share/1JhmmsuXPC/" target="_blank" rel="noopener"><span class="fb-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><g transform="translate(12,12) scale(0.62) translate(-12,-12)" fill="#fff"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></g></svg></span></a></p>
       <p>© 2026 ملعب المحترف — جميع الحقوق محفوظة</p>
     </footer>
   </section>
@@ -343,7 +347,7 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
     <footer>
       <p>برمجة وتصميم المهندس</p>
       <p class="credit-name">جلال مسعد</p>
-      <p class="credit-social"><a class="credit-phone" href="https://wa.me/201026829385?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85" target="_blank" rel="noopener"><span class="wa-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#25D366"/><circle cx="12" cy="11" r="7.2" fill="#fff"/><path fill="#fff" d="M7.2 16.8 L4.8 20.6 L10.2 17.9 Z"/><g transform="translate(12,11) scale(0.55) translate(-12,-12)" fill="#25D366"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></g></svg></span><span dir="ltr">01026829385</span></a><a class="credit-fb" href="https://www.facebook.com/share/1JhmmsuXPC/" target="_blank" rel="noopener"><span class="fb-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><g transform="translate(12,12) scale(0.62) translate(-12,-12)" fill="#fff"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></g></svg></span>فيسبوك</a></p>
+      <p class="credit-social"><a class="credit-phone" href="https://wa.me/201026829385?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85" target="_blank" rel="noopener"><span class="wa-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#25D366" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></span><span dir="ltr">01026829385</span></a><a class="credit-fb" aria-label="فيسبوك" href="https://www.facebook.com/share/1JhmmsuXPC/" target="_blank" rel="noopener"><span class="fb-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><g transform="translate(12,12) scale(0.62) translate(-12,-12)" fill="#fff"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></g></svg></span></a></p>
       <p>© 2026 ملعب المحترف — جميع الحقوق محفوظة</p>
     </footer>
   </section>
@@ -901,10 +905,13 @@ window.addEventListener('appinstalled', function(){
   if(!btn) return;
   if(isStandalone()) btn.style.display = 'none';
   var platform = installPlatform();
-  var label = btn.querySelector('.install-label');
-  if(label){
-    if(platform === 'ios') label.textContent = 'تثبيت التطبيق على آيفون';
-    else if(platform === 'android') label.textContent = 'تثبيت التطبيق على أندرويد';
+  var deviceIcon = document.getElementById('device-icon');
+  var ANDROID_SVG = '<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24c-2.86-1.21-6.08-1.21-8.94 0L5.65 5.67c-.19-.29-.58-.38-.87-.2-.28.18-.37.54-.22.83L6.4 9.48C3.3 11.25 1 14.38 1 18h22c0-3.62-2.3-6.75-5.4-8.52zM7 15.25c-.69 0-1.25-.56-1.25-1.25s.56-1.25 1.25-1.25 1.25.56 1.25 1.25-.56 1.25-1.25 1.25zm10 0c-.69 0-1.25-.56-1.25-1.25s.56-1.25 1.25-1.25 1.25.56 1.25 1.25-.56 1.25-1.25 1.25z"/></svg>';
+  var APPLE_SVG = '<svg viewBox="0 0 384 512" fill="#fff" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>';
+  if(deviceIcon){
+    if(platform === 'ios') deviceIcon.innerHTML = APPLE_SVG;
+    else if(platform === 'android') deviceIcon.innerHTML = ANDROID_SVG;
+    else deviceIcon.hidden = true;
   }
   function openSheet(title, steps){
     if(!sheet) return;
