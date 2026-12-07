@@ -406,6 +406,7 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
       </div>
       <button class="save-btn" type="button" id="save-slot-btn">حفظ — يظهر فورًا للكل</button>
       <div class="msg ok" id="save-msg">تم الحفظ — الساعة اتحدثت في الجدول العام فورًا.</div>
+      <div class="msg err" id="save-err"></div>
     </div>
 
     <a href="#/admin/settings" class="secure-settings-btn" id="admin-settings-btn">
@@ -743,14 +744,20 @@ function syncEditorUI(){
   f.className = editorStatus==='free' ? 'on-free' : '';
   b.className = editorStatus==='booked' ? 'on-booked' : '';
 }
+/* رسالة خطأ جوه المحرر نفسه (بدل تنبيه المتصفح اللي ممكن ما يبانش) */
+function showSaveErr(t){
+  var e = document.getElementById('save-err');
+  e.textContent = t; e.style.display = 'block';
+  setTimeout(function(){ e.style.display = 'none'; }, 4000);
+}
 function saveSlot(){
-  if(!selectedSlot){ alert('اختار ساعة من الجدول الأول.'); return; }
+  if(!selectedSlot){ showSaveErr('اختار ساعة من الجدول الأول.'); return; }
   var date = addDays(new Date(), selectedAdminDay);
   /* الساعة الفردية اللي خلص وقتها ما تتحجزش: الحفظ كان بيسجّلها وبعدين
      التنظيف التلقائي يمسحها في صمت، فالمشرف يفتكرها اتحجزت وهي فاضية.
      (الثابتة الأسبوعية مستثناة — بتتكرر الأسبوع الجاي حتى لو ساعة النهارده خلصت.) */
   if(!document.getElementById('fixed-switch').checked && editorStatus==='booked' && slotExpired(date, selectedSlot.hour)){
-    alert('الساعة دي خلص وقتها — اختار ساعة لسه جاية.');
+    showSaveErr('الساعة دي خلص وقتها — اختار ساعة لسه جاية.');
     return;
   }
   var team = document.getElementById('team-input').value.trim();
@@ -773,6 +780,7 @@ function saveSlot(){
   pruneExpired();
   var r = DB.save(state);
   if(r && r.catch){ r.catch(function(){ alert('ما اتحفظتش — جرّب تاني.'); }); }
+  document.getElementById('save-err').style.display = 'none';
   var m = document.getElementById('save-msg'); m.style.display='block';
   setTimeout(function(){ m.style.display='none'; }, 3000);
   renderAll();
