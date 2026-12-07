@@ -92,14 +92,16 @@ header .t2{font-size:13.5px; color:#D8D8DE; line-height:1.7; margin-top:2px;}
 .slot:hover{transform:translateY(-2px); box-shadow:0 14px 30px rgba(15,15,20,.1);}
 .slot:active{transform:scale(.985);}
 /* الساعة بقت زر داكن زي شارة الحالة، وشارة الحالة بقت أكبر عشان تملى البطاقة بدل الفراغ الأبيض */
-.slot .time{flex:none; background:linear-gradient(160deg,#17171C,#000000); color:#fff; border-radius:999px; padding:10px 18px; font-size:16px; font-weight:800; line-height:1.4; white-space:nowrap; box-shadow:0 6px 16px rgba(0,0,0,.22);}
+.slot .time{flex:none; background:linear-gradient(160deg,#17171C,#000000); color:#fff; border-radius:999px; padding:10px 20px; font-size:16px; font-weight:800; line-height:1.4; white-space:nowrap; box-shadow:0 6px 16px rgba(0,0,0,.22);}
 .slot .info{flex:1; font-size:14px; color:#444; line-height:1.65;}
+/* تلميح صغير في نص البطاقة الفاضية عشان الفراغ الأبيض يتملي */
+.slot-hint{color:var(--muted); font-size:13.5px; font-weight:600;}
 .slot .info b{color:#1a1a1a;}
 .slot.free{border-right-color:var(--green);}
 .slot.booked{border-right-color:var(--red);}
 .slot.fixed{border-right-color:var(--grey);}
 .slot.sel{outline:3px solid var(--red); outline-offset:2px; box-shadow:0 0 0 5px rgba(227,6,19,.12), 0 12px 28px rgba(15,15,20,.1);}
-.chip{display:inline-block; padding:11px 22px; border-radius:999px; font-weight:800; font-size:16px; color:#fff; white-space:nowrap; flex:none; box-shadow:0 6px 16px rgba(15,15,20,.18);}
+.chip{display:inline-block; padding:11px 26px; border-radius:999px; font-weight:800; font-size:16px; color:#fff; white-space:nowrap; flex:none; box-shadow:0 6px 16px rgba(15,15,20,.18);}
 .chip.free{background:linear-gradient(135deg,#22B45A,#0E7A34);} .chip.booked{background:linear-gradient(135deg,#FF2A3C,#B0050F);} .chip.fixed{background:linear-gradient(135deg,#8A8F98,#5B6068);}
 /* ===== بطاقة التفاصيل + زر الاتصال ===== */
 .detail{background:var(--card); border:1.5px solid var(--line); border-radius:20px; padding:20px; margin-top:16px; box-shadow:var(--shadow); position:relative; overflow:hidden;}
@@ -674,10 +676,13 @@ function renderPublic(){
   HOURS.forEach(function(h, i){
     var s = slotStatus(date, h);
     var teamLine = s.team ? '<div><b>'+escapeHtml(s.team)+'</b></div>' : '';
+    /* الساعة الفاضية مفيهاش اسم فرقة، فالنص بيبقى فاضي — كلمة «دوس للحجز»
+       بتملى الفراغ وبتعرف اللي داخل إن البطاقة بتتداس عشان يحجز. */
+    var midHtml = s.team ? teamLine : '<span class="slot-hint">دوس للحجز</span>';
     var enterStyle = animateSlots ? ' style="animation-delay:'+(i*45)+'ms"' : '';
     html += '<button type="button" class="slot '+s.status+(publicSelected && publicSelected.hour===h && publicSelected.dateKey===dateKey(date)?' sel':'')+'" data-hour="'+h+'"'+enterStyle+'>'
       + '<span class="time">'+hourLabel(h)+'</span>'
-      + '<span class="info">'+teamLine+'</span>'
+      + '<span class="info">'+midHtml+'</span>'
       + statusChip(s.status) + '</button>';
   });
   list.innerHTML = html;
@@ -732,7 +737,7 @@ function renderAdmin(){
     var s = slotStatus(date, h);
     html += '<button type="button" class="slot '+s.status+(selectedSlot && selectedSlot.hour===h && selectedSlot.dateKey===dateKey(date)?' sel':'')+'" data-hour="'+h+'">'
       + '<span class="time">'+hourLabel(h)+'</span>'
-      + '<span class="info">'+(s.team?'<div><b>'+escapeHtml(s.team)+'</b></div>':'')+'</span>'
+      + '<span class="info">'+(s.team?'<div><b>'+escapeHtml(s.team)+'</b></div>':'<span class="slot-hint">دوس للتعديل</span>')+'</span>'
       + statusChip(s.status) + '</button>';
   });
   list.innerHTML = html;
