@@ -680,6 +680,10 @@ var DB = LocalStore;
 if (window.MAL3AB_FIREBASE_CONFIG && window.MAL3AB_FIREBASE_CONFIG.apiKey) {
   // فيه إعداد Firebase حقيقي: جرّب تحميل محول Firestore، ولو فشل كمّل local.
   import('./firebase-adapter.js').then(function(m){
+    // عداد الزوار بدري: بيشتغل بالتوازي مع تحميل الجدول عشان الحبة تظهر بسرعة
+    if(m.countVisitEarly){
+      m.countVisitEarly(window.MAL3AB_FIREBASE_CONFIG).then(showVisits).catch(function(){});
+    }
     return m.initFirebase(window.MAL3AB_FIREBASE_CONFIG);
   }).then(function(adapter){
     if(adapter){
@@ -702,16 +706,17 @@ if (window.MAL3AB_FIREBASE_CONFIG && window.MAL3AB_FIREBASE_CONFIG.apiKey) {
 
 /* عداد الزوار في الهيدر: بيعدّ مرة واحدة في الجلسة، وبيظهر العدد الحالي.
    لو مفيش Firebase أو القواعد لسه ما اتحدثتش، الحبة بتفضل مخفية. */
+function showVisits(n){
+  if(n === null || n === undefined) return;
+  var el = document.getElementById('visits-count');
+  var pill = document.getElementById('visits-pill');
+  if(el) el.textContent = Number(n).toLocaleString('en-US');
+  if(pill) pill.hidden = false;
+}
 function renderVisits(){
   try{
     if(!DB.countVisit) return;
-    DB.countVisit().then(function(n){
-      if(n === null || n === undefined) return;
-      var el = document.getElementById('visits-count');
-      var pill = document.getElementById('visits-pill');
-      if(el) el.textContent = Number(n).toLocaleString('en-US');
-      if(pill) pill.hidden = false;
-    }).catch(function(){});
+    DB.countVisit().then(showVisits).catch(function(){});
   }catch(e){}
 }
 

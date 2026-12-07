@@ -16,7 +16,7 @@
      القراءة مفتوحة للكل (الجدول العام)، والكتابة للمشرف اللي داخل
      بحساب Firebase Auth بس — مفيش كلمة سر في الكود خالص.
    ===================================================================== */
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {
   getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc,
   onSnapshot, increment
@@ -48,24 +48,44 @@ export function onAdminAuthChange(fn) {
   return onAuthStateChanged(auth, fn);
 }
 
-/* عداد الزوار: يزود العدد مرة واحدة في كل جلسة (sessionStorage)،
-   ويرجع العدد الحالي عشان يتعرض في الفوتر. لو القواعد لسه ما اتحدثتش
-   أو مفيش نت، بيرجع null من غير ما يعمل حاجة — والعداد بيختفي. */
-export async function countVisit() {
-  if (!db) return null;
-  try {
-    var ref = doc(db, 'stats', 'visits');
+/* قاعدة البيانات المشتركة: لو التطبيق اتهيّأ قبل كده (من عداد الزوار البدري)،
+   نعيد استخدامه بدل ما نهيّأه تاني — initializeApp مرتين بنفس الاسم بيرمي خطأ. */
+function getDb(config){
+  var app = getApps().length ? getApp() : initializeApp(config);
+  if(!db) db = getFirestore(app);
+  if(!auth) auth = getAuth(app);
+  return db;
+}
+
+/* منطق العداد المشترك: قراءة العدد، وزيادة مرة واحدة في الجلسة.
+   علامة الجلسة بتتحط قبل الكتابة عشان لو اتنده مرتين ورا بعض (البدري + العادي)
+   ما يزودش العدد مرتين. لو القواعد لسه ما اتحدثتش أو مفيش نت، بيرجع null. */
+async function doCountVisit(d){
+  try{
+    var ref = doc(d, 'stats', 'visits');
     var snap = await getDoc(ref);
     var count = snap.exists() ? (snap.data().count || 0) : 0;
     var counted = false;
-    try { counted = sessionStorage.getItem('mal3ab_counted') === '1'; } catch (e) {}
-    if (!counted) {
+    try{ counted = sessionStorage.getItem('mal3ab_counted') === '1'; }catch(e){}
+    if(!counted){
+      try{ sessionStorage.setItem('mal3ab_counted', '1'); }catch(e){}
       await setDoc(ref, { count: increment(1) }, { merge: true });
-      try { sessionStorage.setItem('mal3ab_counted', '1'); } catch (e) {}
       count = count + 1;
     }
     return count;
-  } catch (e) { return null; }
+  }catch(e){ return null; }
+}
+export async function countVisit(){
+  if(!db) return null;
+  return doCountVisit(db);
+}
+/* عداد بدري: بيشتغل لوحده من غير ما يستنى تحميل الساعات والإعدادات،
+   عشان حبة العداد في الهيدر تظهر بسرعة. */
+export async function countVisitEarly(config){
+  try{
+    var d = getDb(config);
+    return await doCountVisit(d);
+  }catch(e){ return null; }
 }
 
 function notify() { listeners.forEach(function (fn) { try { fn(); } catch (e) {} }); }
@@ -77,9 +97,7 @@ function toState(slots, fixed, settings) {
 }
 
 export async function initFirebase(config) {
-  var app = initializeApp(config);
-  db = getFirestore(app);
-  auth = getAuth(app);
+  getDb(config);
 
   var settingsSnap = await getDoc(doc(db, 'settings', 'main'));
   var settings = settingsSnap.exists() ? settingsSnap.data() : {
