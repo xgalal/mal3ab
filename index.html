@@ -849,7 +849,15 @@ document.getElementById('login-form').addEventListener('submit', function(e){
   attempt.then(function(){
     try{ sessionStorage.setItem('mal3ab_admin','1'); }catch(err){}
     location.hash = '#/admin'; router();
-  }).catch(function(){
+  }).catch(function(err){
+    // رسالة الخطأ الحقيقية بدل رسالة عامة واحدة — عشان المشرف يعرف السبب:
+    // كلمة سر غلط، ولا محاولات كتير فقفل مؤقت، ولا مفيش نت، ولا التطبيق لسه بيجهز.
+    var code = (err && err.code) || (err && err.message) || '';
+    var txt = 'بيانات الدخول غلط — اتأكد من اسم المستخدم وكلمة السر.';
+    if(code === 'auth/too-many-requests') txt = 'محاولات دخول كتير ورا بعض — الدخول مقفول مؤقتًا من Firebase. استنى شوية وجرّب تاني.';
+    else if(code === 'auth/network-request-failed') txt = 'مفيش اتصال بالإنترنت — اتأكد من النت وجرّب تاني.';
+    else if(code === 'no auth') txt = 'التطبيق لسه بيجهز الاتصال — استنى ثواني وجرّب تاني.';
+    msg.textContent = txt;
     msg.style.display = 'block';
   });
 });
