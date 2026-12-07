@@ -70,11 +70,12 @@ header .t2{font-size:13.5px; color:#D8D8DE; line-height:1.7; margin-top:2px;}
 .section-title span{font-size:12.5px; color:var(--muted); font-weight:400; font-family:'Noto Sans Arabic','Segoe UI',Tahoma,sans-serif;}
 /* ===== شريط الأيام — حبوب ===== */
 .days{display:flex; gap:10px; overflow-x:auto; padding:14px 2px 8px; scrollbar-width:thin;}
-.day-btn{flex:1 0 70px; min-width:70px; border:1.5px solid var(--line); background:#fff; border-radius:16px; padding:10px 4px; text-align:center; line-height:1.5; white-space:nowrap; box-shadow:0 4px 14px rgba(15,15,20,.05); transition:transform .18s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease;}
+.day-btn{flex:1 0 88px; min-width:88px; border:1.5px solid var(--line); background:#fff; border-radius:16px; padding:12px 4px; text-align:center; line-height:1.5; box-shadow:0 4px 14px rgba(15,15,20,.05); transition:transform .18s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease;}
 .day-btn:hover{transform:translateY(-2px); box-shadow:0 8px 20px rgba(15,15,20,.09);}
-/* اسم اليوم هو العنوان الواضح، ورقم التاريخ صغير تحته — ومن غير اسم الشهر خالص */
-.day-btn .dow{font-size:16px; color:var(--text); font-weight:800;}
-.day-btn .dow .today-tag{font-size:11px; font-weight:700; color:var(--muted);}
+/* اسم اليوم هو العنوان الواضح، ورقم التاريخ صغير تحته — ومن غير اسم الشهر خالص.
+   الزر واسع عشان اسم اليوم يفضل جوه المربع، و«النهارده» في سطر لوحدها تحته. */
+.day-btn .dow{font-size:15px; color:var(--text); font-weight:800;}
+.day-btn .dow .today-tag{display:block; font-size:10.5px; font-weight:700; color:var(--red);}
 .day-btn .dnum{font-size:12.5px; color:var(--muted); font-weight:700; line-height:1.3;}
 .day-btn.on{background:linear-gradient(160deg,#FF2A3C,#C00510); border-color:transparent; color:#fff; box-shadow:0 12px 26px rgba(227,6,19,.38); transform:translateY(-2px);}
 .day-btn.on .dow{color:#fff;}
@@ -87,18 +88,18 @@ header .t2{font-size:13.5px; color:#D8D8DE; line-height:1.7; margin-top:2px;}
 .lg-free i{background:var(--green);} .lg-booked i{background:var(--red);} .lg-fixed i{background:var(--grey);}
 /* ===== بطاقات الساعات — بطاقات حجز حقيقية ===== */
 .slot-list{display:flex; flex-direction:column; gap:12px; margin-top:12px;}
-.slot{display:flex; align-items:center; gap:12px; width:100%; text-align:right; background:var(--card); border:1.5px solid var(--line); border-right-width:6px; border-radius:20px; padding:16px; min-height:72px; box-shadow:0 8px 22px rgba(15,15,20,.06); transition:transform .18s ease, box-shadow .18s ease;}
+.slot{display:flex; align-items:center; gap:12px; width:100%; text-align:right; background:var(--card); border:1.5px solid var(--line); border-right-width:6px; border-radius:20px; padding:16px 18px; min-height:76px; box-shadow:0 8px 22px rgba(15,15,20,.06); transition:transform .18s ease, box-shadow .18s ease;}
 .slot:hover{transform:translateY(-2px); box-shadow:0 14px 30px rgba(15,15,20,.1);}
 .slot:active{transform:scale(.985);}
-.slot .time{font-size:20px; font-weight:800; line-height:1.4; flex:none; min-width:92px;}
-.slot .time small{display:block; font-size:12px; color:var(--muted); font-weight:400;}
+/* الساعة بقت زر داكن زي شارة الحالة، وشارة الحالة بقت أكبر عشان تملى البطاقة بدل الفراغ الأبيض */
+.slot .time{flex:none; background:linear-gradient(160deg,#17171C,#000000); color:#fff; border-radius:999px; padding:10px 18px; font-size:16px; font-weight:800; line-height:1.4; white-space:nowrap; box-shadow:0 6px 16px rgba(0,0,0,.22);}
 .slot .info{flex:1; font-size:14px; color:#444; line-height:1.65;}
 .slot .info b{color:#1a1a1a;}
 .slot.free{border-right-color:var(--green);}
 .slot.booked{border-right-color:var(--red);}
 .slot.fixed{border-right-color:var(--grey);}
 .slot.sel{outline:3px solid var(--red); outline-offset:2px; box-shadow:0 0 0 5px rgba(227,6,19,.12), 0 12px 28px rgba(15,15,20,.1);}
-.chip{display:inline-block; padding:5px 14px; border-radius:999px; font-weight:700; font-size:13px; color:#fff; white-space:nowrap; flex:none; box-shadow:0 4px 12px rgba(15,15,20,.14);}
+.chip{display:inline-block; padding:11px 22px; border-radius:999px; font-weight:800; font-size:16px; color:#fff; white-space:nowrap; flex:none; box-shadow:0 6px 16px rgba(15,15,20,.18);}
 .chip.free{background:linear-gradient(135deg,#22B45A,#0E7A34);} .chip.booked{background:linear-gradient(135deg,#FF2A3C,#B0050F);} .chip.fixed{background:linear-gradient(135deg,#8A8F98,#5B6068);}
 /* ===== بطاقة التفاصيل + زر الاتصال ===== */
 .detail{background:var(--card); border:1.5px solid var(--line); border-radius:20px; padding:20px; margin-top:16px; box-shadow:var(--shadow); position:relative; overflow:hidden;}
@@ -298,8 +299,9 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
 @media (max-width:400px){
   header .t1{font-size:26px;}
   header img.logo{width:76px; height:76px;}
-  .slot .time{min-width:76px; font-size:17px;}
-  .day-btn{flex-basis:58px; min-width:58px;}
+  .slot .time{padding:9px 14px; font-size:15px;}
+  .chip{padding:10px 18px; font-size:15px;}
+  .day-btn{flex-basis:82px; min-width:82px;}
 }
 @media (prefers-reduced-motion: reduce){
   *{transition:none !important; animation:none !important;}
