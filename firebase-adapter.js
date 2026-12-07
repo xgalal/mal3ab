@@ -19,7 +19,7 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {
   getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc,
-  onSnapshot
+  onSnapshot, increment
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import {
   getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
@@ -46,6 +46,26 @@ export function signOutAdmin() {
 export function onAdminAuthChange(fn) {
   if (!auth) return function(){};
   return onAuthStateChanged(auth, fn);
+}
+
+/* عداد الزوار: يزود العدد مرة واحدة في كل جلسة (sessionStorage)،
+   ويرجع العدد الحالي عشان يتعرض في الفوتر. لو القواعد لسه ما اتحدثتش
+   أو مفيش نت، بيرجع null من غير ما يعمل حاجة — والعداد بيختفي. */
+export async function countVisit() {
+  if (!db) return null;
+  try {
+    var ref = doc(db, 'stats', 'visits');
+    var snap = await getDoc(ref);
+    var count = snap.exists() ? (snap.data().count || 0) : 0;
+    var counted = false;
+    try { counted = sessionStorage.getItem('mal3ab_counted') === '1'; } catch (e) {}
+    if (!counted) {
+      await setDoc(ref, { count: increment(1) }, { merge: true });
+      try { sessionStorage.setItem('mal3ab_counted', '1'); } catch (e) {}
+      count = count + 1;
+    }
+    return count;
+  } catch (e) { return null; }
 }
 
 function notify() { listeners.forEach(function (fn) { try { fn(); } catch (e) {} }); }
@@ -109,7 +129,8 @@ export async function initFirebase(config) {
     onChange: function (fn) { listeners.push(fn); },
     signInSupervisor: signInSupervisor,
     onAdminAuthChange: onAdminAuthChange,
-    signOutAdmin: signOutAdmin
+    signOutAdmin: signOutAdmin,
+    countVisit: countVisit
   };
 
   var refreshTimer = null;
