@@ -296,6 +296,21 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
 .member-modal.closing .member-modal-card{animation:modalPopOut .24s ease both;}
 @keyframes modalFadeOut{from{opacity:1;} to{opacity:0;}}
 @keyframes modalPopOut{from{opacity:1; transform:scale(1) translateY(0);} to{opacity:0; transform:scale(.9) translateY(16px);}}
+/* ===== محرر قص صورة عضو فريق العمل — سحب وتكبير جوه الدايرة ===== */
+.crop-modal{position:fixed; inset:0; z-index:160; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(10,10,15,.6); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);}
+.crop-modal[hidden]{display:none;}
+.crop-modal-card{width:100%; max-width:360px; background:#fff; border-radius:24px; padding:22px 20px; text-align:center; box-shadow:0 24px 60px rgba(0,0,0,.35); animation:modalPop .35s cubic-bezier(.34,1.56,.64,1) both;}
+.crop-modal-card h2{font-size:20px; font-weight:800; margin-bottom:6px;}
+.crop-hint{font-size:13.5px; color:var(--muted); line-height:1.8; margin-bottom:14px;}
+.crop-box{position:relative; width:280px; height:280px; margin:0 auto 14px; border-radius:18px; overflow:hidden; background:#111; touch-action:none; cursor:grab;}
+.crop-box:active{cursor:grabbing;}
+.crop-box canvas{display:block; width:280px; height:280px;}
+.crop-circle{position:absolute; inset:0; border-radius:50%; border:3px solid var(--red); box-shadow:0 0 0 9999px rgba(0,0,0,.5); pointer-events:none;}
+.crop-zoom{display:flex; align-items:center; gap:12px; margin-bottom:16px;}
+.crop-zoom span{font-size:20px; font-weight:800; color:#333; flex:none;}
+.crop-zoom input{flex:1; accent-color:var(--red);}
+.crop-actions{display:flex; gap:10px;}
+.crop-actions .save-btn{flex:1;}
 @keyframes teamIn{from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:translateY(0);}}
 /* لمعة على شريط تحميل شاشة البداية */
 .splash-bar span{position:relative; overflow:hidden;}
@@ -506,7 +521,7 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
           <button type="button" class="photo-remove" id="team-photo-remove" style="display:none">إزالة الصورة</button>
         </div>
         <input type="file" id="team-photo-input" accept="image/*" style="display:none">
-        <div class="hint">الصورة بتتصغّر تلقائيًا عشان تتحفظ مع البيانات، وبتظهر في صفحة «تعرف علينا» بدل الحرف.</div>
+        <div class="hint">لما تختار صورة هتقدر تقصّها وتظبط الوش جوه الدايرة قبل ما تتحفظ، وبتتخزن بجودة عالية (512px) عشان ما تبكسلش في «تعرف علينا».</div>
       </div>
       <button class="save-btn" type="button" id="team-add-btn">إضافة للفريق</button>
       <button class="save-btn grey" type="button" id="team-cancel-edit-btn" style="display:none; margin-top:10px">إلغاء التعديل</button>
@@ -540,6 +555,27 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
     <div class="member-modal-photo" id="member-modal-photo"></div>
     <div class="member-modal-name" id="member-modal-name"></div>
     <div class="member-modal-role" id="member-modal-role"></div>
+  </div>
+</div>
+
+<!-- محرر قص صورة عضو فريق العمل — بيتفتح لما تختار صورة جديدة -->
+<div class="crop-modal" id="crop-modal" hidden>
+  <div class="crop-modal-card">
+    <h2>قصّ الصورة</h2>
+    <p class="crop-hint">اسحب الصورة عشان تظبط الوش جوه الدايرة، وكبّر أو صغّر بالسلايدر — اللي جوه الدايرة هو اللي هيظهر.</p>
+    <div class="crop-box" id="crop-box">
+      <canvas id="crop-canvas" width="280" height="280"></canvas>
+      <div class="crop-circle"></div>
+    </div>
+    <div class="crop-zoom">
+      <span>−</span>
+      <input type="range" id="crop-zoom" min="1" max="3" step="0.01" value="1" aria-label="تكبير الصورة">
+      <span>+</span>
+    </div>
+    <div class="crop-actions">
+      <button class="save-btn" type="button" id="crop-confirm-btn">تأكيد القص</button>
+      <button class="save-btn grey" type="button" id="crop-cancel-btn">إلغاء</button>
+    </div>
   </div>
 </div>
 
@@ -1037,22 +1073,102 @@ function setTeamPhoto(dataUrl){
   if(teamPhotoData){ prev.src = teamPhotoData; prev.style.display = 'block'; rm.style.display = 'inline-block'; }
   else { prev.removeAttribute('src'); prev.style.display = 'none'; rm.style.display = 'none'; }
 }
+/* --- محرر قص صورة عضو فريق العمل ---
+   الصورة بتتخزن مربعة 512px بجودة عالية (بدل 256px) عشان ما تبكسلش
+   لما تكبّر في النافذة المنبثقة، والقص بيتظبط بالسحب والتكبير جوه الدايرة. */
+var photoCrop = {img: null, original: '', scale: 1, base: 1, ox: 0, oy: 0, zoom: 1};
+var CROP_BOX = 280, CROP_OUT = 512;
+function cropFitScale(imgW, imgH, box){
+  return box / Math.min(imgW, imgH);
+}
+function cropClampOffset(v, box, drawn){
+  return Math.max(box - drawn, Math.min(0, v));
+}
+function cropDraw(){
+  var cv = document.getElementById('crop-canvas');
+  var ctx = cv ? cv.getContext('2d') : null;
+  if(!ctx || !photoCrop.img) return;
+  ctx.clearRect(0, 0, CROP_BOX, CROP_BOX);
+  ctx.drawImage(photoCrop.img, photoCrop.ox, photoCrop.oy, photoCrop.img.naturalWidth * photoCrop.scale, photoCrop.img.naturalHeight * photoCrop.scale);
+}
+function cropLayout(keepCenter){
+  if(!photoCrop.img) return;
+  var oldScale = photoCrop.scale;
+  photoCrop.base = cropFitScale(photoCrop.img.naturalWidth, photoCrop.img.naturalHeight, CROP_BOX);
+  photoCrop.scale = photoCrop.base * photoCrop.zoom;
+  var dw = photoCrop.img.naturalWidth * photoCrop.scale, dh = photoCrop.img.naturalHeight * photoCrop.scale;
+  if(keepCenter && oldScale){
+    // التكبير بيبقى حوالين نص الصورة اللي باينة دلوقتي (مش بيرجّع للنص)
+    var cx = (CROP_BOX / 2 - photoCrop.ox) / oldScale;
+    var cy = (CROP_BOX / 2 - photoCrop.oy) / oldScale;
+    photoCrop.ox = cropClampOffset(CROP_BOX / 2 - cx * photoCrop.scale, CROP_BOX, dw);
+    photoCrop.oy = cropClampOffset(CROP_BOX / 2 - cy * photoCrop.scale, CROP_BOX, dh);
+  } else {
+    photoCrop.ox = cropClampOffset((CROP_BOX - dw) / 2, CROP_BOX, dw);
+    photoCrop.oy = cropClampOffset((CROP_BOX - dh) / 2, CROP_BOX, dh);
+  }
+  cropDraw();
+}
+function openCropEditor(img, originalDataUrl){
+  photoCrop.img = img; photoCrop.original = originalDataUrl || '';
+  photoCrop.zoom = 1;
+  var slider = document.getElementById('crop-zoom');
+  if(slider) slider.value = '1';
+  cropLayout(false);
+  document.getElementById('crop-modal').hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+function closeCropEditor(){
+  document.getElementById('crop-modal').hidden = true;
+  document.body.style.overflow = '';
+  photoCrop.img = null;
+}
+function confirmCrop(){
+  if(!photoCrop.img){ closeCropEditor(); return; }
+  try{
+    var out = document.createElement('canvas');
+    out.width = CROP_OUT; out.height = CROP_OUT;
+    var ctx = out.getContext('2d');
+    if(!ctx) throw new Error('no canvas');
+    var k = CROP_OUT / CROP_BOX;
+    ctx.drawImage(photoCrop.img, photoCrop.ox * k, photoCrop.oy * k, photoCrop.img.naturalWidth * photoCrop.scale * k, photoCrop.img.naturalHeight * photoCrop.scale * k);
+    setTeamPhoto(out.toDataURL('image/jpeg', 0.92));
+  }catch(e){ setTeamPhoto(photoCrop.original); }
+  closeCropEditor();
+}
+(function(){
+  var box = document.getElementById('crop-box');
+  if(!box) return;
+  var dragging = false, startX = 0, startY = 0, startOX = 0, startOY = 0;
+  box.addEventListener('pointerdown', function(e){
+    if(!photoCrop.img) return;
+    dragging = true; startX = e.clientX; startY = e.clientY; startOX = photoCrop.ox; startOY = photoCrop.oy;
+    try{ box.setPointerCapture(e.pointerId); }catch(err){}
+  });
+  box.addEventListener('pointermove', function(e){
+    if(!dragging || !photoCrop.img) return;
+    var dw = photoCrop.img.naturalWidth * photoCrop.scale, dh = photoCrop.img.naturalHeight * photoCrop.scale;
+    photoCrop.ox = cropClampOffset(startOX + (e.clientX - startX), CROP_BOX, dw);
+    photoCrop.oy = cropClampOffset(startOY + (e.clientY - startY), CROP_BOX, dh);
+    cropDraw();
+  });
+  function endDrag(){ dragging = false; }
+  box.addEventListener('pointerup', endDrag);
+  box.addEventListener('pointercancel', endDrag);
+  var slider = document.getElementById('crop-zoom');
+  if(slider) slider.addEventListener('input', function(){
+    photoCrop.zoom = parseFloat(slider.value) || 1;
+    cropLayout(true);
+  });
+  document.getElementById('crop-confirm-btn').addEventListener('click', confirmCrop);
+  document.getElementById('crop-cancel-btn').addEventListener('click', closeCropEditor);
+})();
 function processTeamPhotoFile(file){
   if(!file) return;
   var reader = new FileReader();
   reader.onload = function(){
     var img = new Image();
-    img.onload = function(){
-      try{
-        // تصغير الصورة لـ 256px كحد أقصى عشان تتحفظ مع البيانات من غير ما تكبّرها
-        var max = 256, s = Math.min(1, max / Math.max(img.width, img.height));
-        var c = document.createElement('canvas');
-        c.width = Math.max(1, Math.round(img.width * s));
-        c.height = Math.max(1, Math.round(img.height * s));
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        setTeamPhoto(c.toDataURL('image/jpeg', 0.8));
-      }catch(e){ setTeamPhoto(reader.result); }
-    };
+    img.onload = function(){ openCropEditor(img, reader.result); };
     img.onerror = function(){ setTeamPhoto(reader.result); };
     img.src = reader.result;
   };
