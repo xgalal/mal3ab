@@ -418,6 +418,7 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
     </div>
     <h2 class="section-title">جدول المشرف <span>دوس على الساعة عشان تعدّلها</span></h2>
     <div class="days" id="admin-days" role="tablist" aria-label="أيام الأسبوع"></div>
+    <div class="days-hint" id="admin-days-hint"><span class="hint-arrow r">→</span> اسحب يمين أو شمال لعرض باقي أيام الأسبوع <span class="hint-arrow l">←</span></div>
     <div class="slot-list" id="admin-slots"></div>
 
     <div class="panel-card" id="editor">
@@ -637,7 +638,8 @@ var state = DB.load();
 var selectedDayOffset = 0;      // اليوم المختار في الواجهة العامة (0 = النهارده)
 var animateSlots = true;      // حركة دخول الساعات: بس عند أول تحميل أو تغيير اليوم
 var animateDay = false;       // نطة زرار اليوم: بس لما العميل يدوس على يوم
-var daysEndObserver = null;     // مراقب وصول شريط الأيام للنهاية (لإخفاء الضباب)
+var animateAdminSlots = true; // نفس الحركتين في جدول المشرف
+var animateAdminDay = false;
 var selectedAdminDay = 0;
 var selectedSlot = null;        // {dateKey, hour} في لوحة التحكم
 var publicSelected = null;      // {dateKey, hour} في الواجهة العامة
@@ -703,6 +705,28 @@ function renderDays(el, selected, onPick, pop){
   });
 }
 
+/* --- الضباب وتلميح السحب لشريط الأيام (عام ومشرف — نفس الشغل) ---
+   الضباب يفضل موجود طول ما فيه أيام لسه مش باينة، ولما توصل للنهاية
+   (آخر زر باين كامل) الضباب يروح. وهامش 6 بكسل عشان نطّة زر اليوم
+   (بيكبّر شوية) ما تخليش المراقب يفتكر إن آخر زر اتقصّ ويشغّل الضباب ويرعش. */
+function setupDaysStrip(daysEl, hintEl){
+  if(!daysEl) return;
+  var scrollable = daysEl.scrollWidth > daysEl.clientWidth + 4;
+  if(hintEl) hintEl.style.display = scrollable ? 'flex' : 'none';
+  var lastDayBtn = daysEl.querySelector('.day-btn:last-child');
+  if(lastDayBtn && 'IntersectionObserver' in window){
+    if(daysEl._endObserver) daysEl._endObserver.disconnect();
+    daysEl._endObserver = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        daysEl.classList.toggle('scrollable', en.intersectionRatio < 1);
+      });
+    }, {root: daysEl, threshold: 1, rootMargin: '0px 6px 0px 6px'});
+    daysEl._endObserver.observe(lastDayBtn);
+  } else {
+    daysEl.classList.toggle('scrollable', scrollable);
+  }
+}
+
 /* --- الواجهة العامة --- */
 function renderPublic(){
   var date = addDays(new Date(), selectedDayOffset);
@@ -711,32 +735,7 @@ function renderPublic(){
     selectedDayOffset = off; publicSelected = null; animateSlots = true; animateDay = true; renderPublic();
   }, animateDay);
   animateDay = false;
-  // تلميح سحب الأيام: ثابت على طول، يظهر لو الشريط فعلًا بيتسحب
-  var daysEl = document.getElementById('days');
-  var daysHint = document.getElementById('days-hint');
-  var scrollable = false;
-  if(daysEl && daysHint){
-    scrollable = daysEl.scrollWidth > daysEl.clientWidth + 4;
-    daysHint.style.display = scrollable ? 'flex' : 'none';
-  }
-  // الضباب على طرف الشريط: يفضل موجود طول ما فيه أيام لسه مش باينة،
-  // ولما العميل يوصل للنهاية (بطاقة السبت باينة كاملة) الضباب يروح
-  if(daysEl){
-    var lastDayBtn = daysEl.querySelector('.day-btn:last-child');
-    if(lastDayBtn && 'IntersectionObserver' in window){
-      if(daysEndObserver) daysEndObserver.disconnect();
-      daysEndObserver = new IntersectionObserver(function(entries){
-        entries.forEach(function(en){
-          daysEl.classList.toggle('scrollable', en.intersectionRatio < 1);
-        });
-      }, {root: daysEl, threshold: 1, rootMargin: '0px 6px 0px 6px'});
-      /* هامش 6 بكسل عشان أنيميشن النطّة بتاعة زر اليوم (بيكبّر شوية)
-         ما يخليش المراقب يفتكر إن آخر زر اتقصّ ويشغّل الضباب ويرعش. */
-      daysEndObserver.observe(lastDayBtn);
-    } else {
-      daysEl.classList.toggle('scrollable', scrollable);
-    }
-  }
+  setupDaysStrip(document.getElementById('days'), document.getElementById('days-hint'));
   var list = document.getElementById('slots');
   var html = '';
   HOURS.forEach(function(h, i){
@@ -798,18 +797,22 @@ function renderAdmin(){
   var date = addDays(new Date(), selectedAdminDay);
   renderDays(document.getElementById('admin-days'), selectedAdminDay, function(off){
     if(off === selectedAdminDay) return; // الضغط تاني على نفس اليوم ما يعيدش الرسم
-    selectedAdminDay = off; selectedSlot = null; renderAdmin();
-  });
+    selectedAdminDay = off; selectedSlot = null; animateAdminSlots = true; animateAdminDay = true; renderAdmin();
+  }, animateAdminDay);
+  animateAdminDay = false;
+  setupDaysStrip(document.getElementById('admin-days'), document.getElementById('admin-days-hint'));
   var list = document.getElementById('admin-slots');
   var html = '';
-  HOURS.forEach(function(h){
+  HOURS.forEach(function(h, i){
     var s = slotStatus(date, h);
-    html += '<button type="button" class="slot '+s.status+(selectedSlot && selectedSlot.hour===h && selectedSlot.dateKey===dateKey(date)?' sel':'')+'" data-hour="'+h+'">'
+    var enterStyle = animateAdminSlots ? ' style="animation-delay:'+(i*100)+'ms"' : '';
+    html += '<button type="button" class="slot '+s.status+(selectedSlot && selectedSlot.hour===h && selectedSlot.dateKey===dateKey(date)?' sel':'')+'" data-hour="'+h+'"'+enterStyle+'>'
       + '<span class="time">'+hourLabel(h)+'</span>'
       + '<span class="info">'+(s.status==='free'?'<span class="slot-hint">دوس للتعديل</span>':(s.team?'<div><b>'+escapeHtml(s.team)+'</b></div>':''))+'</span>'
       + statusChip(s.status) + '</button>';
   });
   list.innerHTML = html;
+  list.classList.toggle('enter', animateAdminSlots); animateAdminSlots = false;
   list.querySelectorAll('.slot').forEach(function(b){
     b.addEventListener('click', function(){
       selectedSlot = {dateKey: dateKey(date), hour: parseInt(b.dataset.hour,10)};
