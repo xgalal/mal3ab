@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111111">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="المحترف">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="ملعب المحترف — نظام حجز الساعات: جدول حي، والحجز بالاتصال بالمشرف.">
 <title>ملعب المحترف — حجز الساعات</title>
 <link rel="manifest" href="./manifest.json">
@@ -250,8 +254,17 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
 .install-btn:hover{filter:brightness(1.08); transform:translateY(-2px); box-shadow:0 14px 30px rgba(227,6,19,.5);}
 .install-btn:active{transform:scale(.96);}
 .install-btn .dl{color:#fff; font-size:19px; line-height:1;}
-.install-hint{position:fixed; bottom:76px; left:16px; right:16px; z-index:60; display:none; background:#111; color:#fff; border-radius:14px; padding:13px 15px; font-size:13.5px; line-height:1.9; box-shadow:0 14px 32px rgba(0,0,0,.35);}
-.install-hint b{color:#FFD9D9;}
+/* --- ورقة خطوات التثبيت (بتتفتح لما زر التثبيت ما يقدرش يثبّت مباشرة) --- */
+.install-sheet{position:fixed; inset:0; z-index:70; background:rgba(10,10,12,.55); display:flex; align-items:flex-end; justify-content:center;}
+.install-sheet[hidden]{display:none;}
+.install-sheet-card{background:#fff; border-radius:22px 22px 0 0; width:100%; max-width:520px; padding:20px 18px calc(20px + env(safe-area-inset-bottom)); box-shadow:0 -10px 40px rgba(0,0,0,.3); animation:sheetUp .3s ease both;}
+@keyframes sheetUp{from{opacity:0; transform:translateY(30px);} to{opacity:1; transform:translateY(0);}}
+.install-sheet-title{font-size:18px; font-weight:800; margin-bottom:14px;}
+.install-steps{list-style:none; display:flex; flex-direction:column; gap:13px; margin-bottom:18px;}
+.install-steps li{display:flex; gap:10px; align-items:flex-start; font-size:14.5px; line-height:1.8; color:#222;}
+.install-steps .n{flex:none; width:26px; height:26px; border-radius:50%; background:#E30613; color:#fff; font-weight:800; font-size:14px; display:flex; align-items:center; justify-content:center; margin-top:2px;}
+.install-steps svg{vertical-align:-3px;}
+.install-sheet-close{width:100%; border:none; border-radius:999px; padding:13px; font-size:16px; font-weight:800; color:#fff; background:linear-gradient(135deg,#FF2A3C,#C00510); box-shadow:0 8px 22px rgba(227,6,19,.4); cursor:pointer;}
 @media (max-width:400px){
   header .t1{font-size:26px;}
   header img.logo{width:76px; height:76px;}
@@ -284,10 +297,16 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
       <div class="t2">شوف الفاضي واحجز بالتليفون</div>
       <span class="hero-badge"><span class="live-dot"></span> تحديث لحظي • حجز بالتليفون</span>
     </div>
-    <button type="button" id="install-btn" class="install-btn"><span class="dl">⬇</span> تثبيت التطبيق</button>
+    <button type="button" id="install-btn" class="install-btn"><span class="dl">⬇</span><span class="install-label">تثبيت التطبيق</span></button>
   </div>
 </header>
-<div id="install-hint" class="install-hint"><b>تثبيت التطبيق على جهازك:</b><br>على أندرويد (كروم): دوس على قائمة النقاط واختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».<br>على آيفون: دوس زر المشاركة واختار «إضافة إلى الشاشة الرئيسية».<br><span style="color:#B9B9C2">دوس هنا عشان تقفل الرسالة.</span></div>
+<div id="install-sheet" class="install-sheet" hidden>
+  <div class="install-sheet-card">
+    <div class="install-sheet-title" id="install-sheet-title">تثبيت التطبيق</div>
+    <ol class="install-steps" id="install-steps"></ol>
+    <button type="button" class="install-sheet-close" id="install-sheet-close">فهمت</button>
+  </div>
+</div>
 <main class="wrap">
   <!-- ===== الواجهة العامة ===== -->
   <section id="view-public" class="view">
@@ -842,13 +861,22 @@ setInterval(function(){
   try{ if(typeof window.scrollTo === 'function') window.scrollTo(0, y); }catch(e){}
 }, 30000);
 
-/* --- زر تثبيت التطبيق (PWA): باين على الشمال أول ما تدخل ---
-   بيظهر في الواجهة العامة بس، وبيختفي لو التطبيق متثبت أصلًا. --- */
+/* --- زر تثبيت التطبيق (PWA): زر مخصص لكل نظام ---
+   أندرويد: الزر بيفتح نافذة التثبيت الرسمية بتاعة كروم بضغطة واحدة.
+   آيفون: آبل ما بتسمحش لاي موقع يثبّت بضغطة واحدة، فالزر بيفتح ورقة
+   خطوات بالترتيب (مشاركة ← إضافة إلى الشاشة الرئيسية) — دي الطريقة
+   الرسمية من آبل. والزر بيختفي لو التطبيق متثبت أصلًا. --- */
 var deferredPrompt = null;
 function isStandalone(){
   try{
     return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
   }catch(e){ return false; }
+}
+function installPlatform(){
+  var ua = navigator.userAgent || '';
+  if(/iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'ios';
+  if(/Android/i.test(ua)) return 'android';
+  return 'other';
 }
 window.addEventListener('beforeinstallprompt', function(e){
   e.preventDefault();
@@ -861,10 +889,40 @@ window.addEventListener('appinstalled', function(){
 });
 (function(){
   var btn = document.getElementById('install-btn');
-  var hint = document.getElementById('install-hint');
+  var sheet = document.getElementById('install-sheet');
+  var sheetTitle = document.getElementById('install-sheet-title');
+  var sheetSteps = document.getElementById('install-steps');
+  var sheetClose = document.getElementById('install-sheet-close');
   if(!btn) return;
   if(isStandalone()) btn.style.display = 'none';
+  var platform = installPlatform();
+  var label = btn.querySelector('.install-label');
+  if(label){
+    if(platform === 'ios') label.textContent = 'تثبيت التطبيق على آيفون';
+    else if(platform === 'android') label.textContent = 'تثبيت التطبيق على أندرويد';
+  }
+  function openSheet(title, steps){
+    if(!sheet) return;
+    if(sheetTitle) sheetTitle.textContent = title;
+    if(sheetSteps){
+      sheetSteps.innerHTML = steps.map(function(s){
+        return '<li><span class="n">' + s.n + '</span><span>' + s.t + '</span></li>';
+      }).join('');
+    }
+    sheet.hidden = false;
+  }
+  function closeSheet(){ if(sheet) sheet.hidden = true; }
+  var SHARE_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E30613" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
   btn.addEventListener('click', function(){
+    if(platform === 'ios'){
+      openSheet('تثبيت التطبيق على آيفون', [
+        {n:1, t:'افتح التطبيق من متصفح <b>سفاري</b> على آيفونك.'},
+        {n:2, t:'دوس زر المشاركة ' + SHARE_SVG + ' (المربع اللي طالع منه سهم) اللي تحت في سفاري.'},
+        {n:3, t:'اختار «إضافة إلى الشاشة الرئيسية» من القائمة.'},
+        {n:4, t:'دوس «إضافة» — هتلاقي أيقونة «المحترف» على شاشتك، وافتح منها على طول.'}
+      ]);
+      return;
+    }
     if(deferredPrompt){
       deferredPrompt.prompt();
       if(deferredPrompt.userChoice){
@@ -875,11 +933,23 @@ window.addEventListener('appinstalled', function(){
       } else {
         deferredPrompt = null;
       }
-    } else if(hint){
-      hint.style.display = 'block';
+      return;
+    }
+    if(platform === 'android'){
+      openSheet('تثبيت التطبيق على أندرويد', [
+        {n:1, t:'افتح التطبيق من متصفح <b>كروم</b> على موبايلك.'},
+        {n:2, t:'دوس قائمة النقاط <b>⋮</b> اللي فوق على الشمال.'},
+        {n:3, t:'اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».'}
+      ]);
+    } else {
+      openSheet('تثبيت التطبيق', [
+        {n:1, t:'من متصفح كروم على الكمبيوتر: دوس أيقونة التثبيت اللي في شريط العنوان.'},
+        {n:2, t:'أو من قائمة المتصفح اختار «تثبيت التطبيق».'}
+      ]);
     }
   });
-  if(hint) hint.addEventListener('click', function(){ hint.style.display = 'none'; });
+  if(sheetClose) sheetClose.addEventListener('click', closeSheet);
+  if(sheet) sheet.addEventListener('click', function(e){ if(e.target === sheet) closeSheet(); });
 })();
 
 /* --- شاشة البداية: ثانية ونص وبعدين تختفي ---
