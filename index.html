@@ -515,6 +515,7 @@ var selectedAdminDay = 0;
 var selectedSlot = null;        // {dateKey, hour} في لوحة التحكم
 var publicSelected = null;      // {dateKey, hour} في الواجهة العامة
 var editorStatus = 'free';
+var editorLoadedKey = null;     // مفتاح الساعة اللي المحرر محمّل بياناتها دلوقتي
 
 function isFixed(date, hour){
   for(var i=0;i<state.fixedWeekly.length;i++){
@@ -677,8 +678,9 @@ function renderAdmin(){
     });
   });
   loadEditor();
-  // الإعدادات: رقم تليفون المشرف بس
-  document.getElementById('set-phone').value = state.settings.supervisorPhone || '';
+  // الإعدادات: رقم تليفون المشرف بس — وما تمسحش الرقم وهو بيتكتب لو حصل تحديث لحظي
+  var phoneInput = document.getElementById('set-phone');
+  if(document.activeElement !== phoneInput) phoneInput.value = state.settings.supervisorPhone || '';
   renderTeamAdmin();
 }
 function loadEditor(){
@@ -687,8 +689,17 @@ function loadEditor(){
   if(!selectedSlot){
     title.textContent = 'تعديل الساعة — اختار ساعة من الجدول فوق';
     document.getElementById('team-input').value = '';
-    editorStatus = 'free'; syncEditorUI(); return;
+    editorStatus = 'free'; syncEditorUI(); editorLoadedKey = null; return;
   }
+  /* لو دي نفس الساعة اللي بتتعدل دلوقتي، ما تمسحش اللي المشرف كاتبه:
+     أي إعادة رسم (صدى التحديث اللحظي بعد حفظ ساعة تانية، أو تحديث من
+     جهاز تاني) كانت بترجّع المحرر للحالة المحفوظة وبتمسح اسم الفريق
+     وزرار «محجوزة» قبل ما يدوس حفظ — فالحفظ كان بيحرّر الساعة بدل
+     ما يحجزها، والمشرف يفتكرها ما اتحجزتش. المحرر بيتحدّث بس لما
+     يختار ساعة تانية. */
+  var k = selectedSlot.dateKey + '|' + selectedSlot.hour;
+  if(k === editorLoadedKey) return;
+  editorLoadedKey = k;
   var s = slotStatus(date, selectedSlot.hour);
   title.textContent = 'تعديل الساعة — ' + DOW_AR[date.getDay()] + ' ' + date.getDate() + ' ' + MONTH_AR[date.getMonth()] + '، ' + hourLabel(selectedSlot.hour);
   editorStatus = (s.status==='fixed') ? 'booked' : s.status;
@@ -704,6 +715,13 @@ function syncEditorUI(){
 function saveSlot(){
   if(!selectedSlot){ alert('اختار ساعة من الجدول الأول.'); return; }
   var date = addDays(new Date(), selectedAdminDay);
+  /* الساعة الفردية اللي خلص وقتها ما تتحجزش: الحفظ كان بيسجّلها وبعدين
+     التنظيف التلقائي يمسحها في صمت، فالمشرف يفتكرها اتحجزت وهي فاضية.
+     (الثابتة الأسبوعية مستثناة — بتتكرر الأسبوع الجاي حتى لو ساعة النهارده خلصت.) */
+  if(!document.getElementById('fixed-switch').checked && editorStatus==='booked' && slotExpired(date, selectedSlot.hour)){
+    alert('الساعة دي خلص وقتها — اختار ساعة لسه جاية.');
+    return;
+  }
   var team = document.getElementById('team-input').value.trim();
   var fixed = document.getElementById('fixed-switch').checked;
   var key = selectedSlot.dateKey + '|' + selectedSlot.hour;

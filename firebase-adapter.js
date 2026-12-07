@@ -87,9 +87,25 @@ export async function initFirebase(config) {
   onSnapshot(collection(db, 'fixed_teams'), function () { scheduleRefresh(); });
   onSnapshot(doc(db, 'settings', 'main'), function () { scheduleRefresh(); });
 
+  /* طابور الحفظ: كل حفظ بيستنى اللي قبله يخلص. وrefresh بيستنى أي حفظ شغال.
+     (الإعلان هنا قبل الـ return عشان القيم تتسجّل — اللي بعد return ما بيتنفّذش.) */
+  var saveQueue = Promise.resolve();
+  var saveInFlight = null;
   return {
     load: function () { return cache; },
-    save: function (state) { cache = state; return saveAll(state); },
+    /* الحفظ بالترتيب ورا بعض، مش بالتوازي: لو المشرف حجز ساعة وحجز اللي
+       بعدها بسرعة، الحفظ التاني كان بيقرأ السيرفر قبل ما الحفظ الأولاني
+       يخلص، فيلاقي الساعة الأولى مش موجودة لسه فيمسحها — فالحجز الأول
+       كان بيضيع. دلوقتي كل حفظ بيستنى اللي قبله يخلص تمامًا. */
+    save: function (state) {
+      cache = state;
+      var run = saveQueue.then(function () { return saveAll(state); });
+      saveInFlight = run;
+      saveQueue = run.then(function () {}, function () {});
+      run.then(function () { if (saveInFlight === run) saveInFlight = null; },
+               function () { if (saveInFlight === run) saveInFlight = null; });
+      return run;
+    },
     onChange: function (fn) { listeners.push(fn); },
     signInSupervisor: signInSupervisor,
     onAdminAuthChange: onAdminAuthChange,
@@ -99,13 +115,27 @@ export async function initFirebase(config) {
   var refreshTimer = null;
   function scheduleRefresh() {
     if (refreshTimer) clearTimeout(refreshTimer);
-    refreshTimer = setTimeout(function () { refreshTimer = null; refresh(); }, 150);
+    refreshTimer = setTimeout(function () { refreshTimer = null; refresh(); }, 50);
   }
 
   async function refresh() {
-    var s2 = await getDocs(collection(db, 'slots'));
-    var f2 = await getDocs(collection(db, 'fixed_teams'));
-    var st2 = await getDoc(doc(db, 'settings', 'main'));
+    if (saveInFlight) {
+      /* فيه حفظ شغال — ما نقراش السيرفر دلوقتي: القراءة دي ممكن تجيب حالة
+         من قبل الحفظ (الساعة لسه ما وصلتش السيرفر)، ولو رجّعنا الصفحة
+         للحالة دي، الحفظ اللي بعدها هيمسح الساعة اللي لسه اتحجزت.
+         استنى الحفظ يخلص وبعدين حدّث — والحفظ نفسه هيطلع snapshot
+         جديد يجدول تحديث تاني. */
+      try { await saveInFlight; } catch (e) {}
+      scheduleRefresh();
+      return;
+    }
+    /* القراءات التلاتة بالتوازي بدل ورا بعض — عشان التحديث اللحظي يوصل أسرع. */
+    var results = await Promise.all([
+      getDocs(collection(db, 'slots')),
+      getDocs(collection(db, 'fixed_teams')),
+      getDoc(doc(db, 'settings', 'main'))
+    ]);
+    var s2 = results[0], f2 = results[1], st2 = results[2];
     cache = toState(
       s2.docs.map(function (d) { return d.data(); }),
       f2.docs.map(function (d) { return d.data(); }),
