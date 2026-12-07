@@ -711,8 +711,10 @@ function renderPublic(){
     var s = slotStatus(date, h);
     var teamLine = s.team ? '<div><b>'+escapeHtml(s.team)+'</b></div>' : '';
     /* الساعة الفاضية مفيهاش اسم فرقة، فالنص بيبقى فاضي — كلمة «دوس للحجز»
-       بتملى الفراغ وبتعرف اللي داخل إن البطاقة بتتداس عشان يحجز. */
-    var midHtml = s.team ? teamLine : '<span class="slot-hint">دوس للحجز</span>';
+       بتملى الفراغ وبتعرف اللي داخل إن البطاقة بتتداس عشان يحجز.
+       والتلميح بس للفاضية: المحجوزة اللي من غير اسم فرقة ما يبانش فيها
+       «دوس للحجز» عشان ما تضللش حد. */
+    var midHtml = s.status === 'free' ? '<span class="slot-hint">دوس للحجز</span>' : teamLine;
     var enterStyle = animateSlots ? ' style="animation-delay:'+(i*75)+'ms"' : '';
     html += '<button type="button" class="slot '+s.status+(publicSelected && publicSelected.hour===h && publicSelected.dateKey===dateKey(date)?' sel':'')+'" data-hour="'+h+'"'+enterStyle+'>'
       + '<span class="time">'+hourLabel(h)+'</span>'
@@ -771,7 +773,7 @@ function renderAdmin(){
     var s = slotStatus(date, h);
     html += '<button type="button" class="slot '+s.status+(selectedSlot && selectedSlot.hour===h && selectedSlot.dateKey===dateKey(date)?' sel':'')+'" data-hour="'+h+'">'
       + '<span class="time">'+hourLabel(h)+'</span>'
-      + '<span class="info">'+(s.team?'<div><b>'+escapeHtml(s.team)+'</b></div>':'<span class="slot-hint">دوس للتعديل</span>')+'</span>'
+      + '<span class="info">'+(s.status==='free'?'<span class="slot-hint">دوس للتعديل</span>':(s.team?'<div><b>'+escapeHtml(s.team)+'</b></div>':''))+'</span>'
       + statusChip(s.status) + '</button>';
   });
   list.innerHTML = html;
