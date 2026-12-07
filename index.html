@@ -70,13 +70,15 @@ header .t2{font-size:13.5px; color:#D8D8DE; line-height:1.7; margin-top:2px;}
 .section-title span{font-size:12.5px; color:var(--muted); font-weight:400; font-family:'Noto Sans Arabic','Segoe UI',Tahoma,sans-serif;}
 /* ===== شريط الأيام — حبوب ===== */
 .days{display:flex; gap:10px; overflow-x:auto; padding:14px 2px 8px; scrollbar-width:thin;}
-.day-btn{flex:1 0 64px; min-width:64px; border:1.5px solid var(--line); background:#fff; border-radius:16px; padding:10px 4px; text-align:center; line-height:1.5; box-shadow:0 4px 14px rgba(15,15,20,.05); transition:transform .18s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease;}
+.day-btn{flex:1 0 70px; min-width:70px; border:1.5px solid var(--line); background:#fff; border-radius:16px; padding:10px 4px; text-align:center; line-height:1.5; white-space:nowrap; box-shadow:0 4px 14px rgba(15,15,20,.05); transition:transform .18s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease;}
 .day-btn:hover{transform:translateY(-2px); box-shadow:0 8px 20px rgba(15,15,20,.09);}
-.day-btn .dow{font-size:12.5px; color:var(--muted); font-weight:700;}
-.day-btn .dnum{font-size:21px; font-weight:800; line-height:1.3;}
-.day-btn .dmon{font-size:11px; color:var(--muted);}
+/* اسم اليوم هو العنوان الواضح، ورقم التاريخ صغير تحته — ومن غير اسم الشهر خالص */
+.day-btn .dow{font-size:16px; color:var(--text); font-weight:800;}
+.day-btn .dow .today-tag{font-size:11px; font-weight:700; color:var(--muted);}
+.day-btn .dnum{font-size:12.5px; color:var(--muted); font-weight:700; line-height:1.3;}
 .day-btn.on{background:linear-gradient(160deg,#FF2A3C,#C00510); border-color:transparent; color:#fff; box-shadow:0 12px 26px rgba(227,6,19,.38); transform:translateY(-2px);}
-.day-btn.on .dow,.day-btn.on .dmon{color:#FFD9D9;}
+.day-btn.on .dow{color:#fff;}
+.day-btn.on .dow .today-tag,.day-btn.on .dnum{color:#FFD9D9;}
 .day-btn.today{border-color:var(--black);}
 /* ===== الدليل ===== */
 .legend{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; font-size:13px; color:#444; padding:8px 0 4px;}
@@ -152,6 +154,15 @@ header .t2{font-size:13.5px; color:#D8D8DE; line-height:1.7; margin-top:2px;}
 .switch input:checked + .tr{background:linear-gradient(135deg,#FF2A3C,#C00510);}
 .switch input:checked + .tr:before{transform:translateX(-22px);}
 .save-btn{width:100%; background:linear-gradient(160deg,#17171C,#000000); color:#fff; border:none; border-radius:14px; padding:15px; font-size:17.5px; font-weight:800; min-height:54px; box-shadow:0 12px 26px rgba(0,0,0,.28); transition:transform .15s ease, filter .15s ease;}
+/* زر إعدادات لوحة تحكم المهندس جلال: مظهر آمن وسري — داكن وقفل دهبي */
+.secure-settings-btn{display:flex; align-items:center; gap:14px; width:100%; margin-top:18px; padding:18px; border-radius:20px; border:1.5px solid #2B2B33; background:linear-gradient(160deg,#17171C,#000000); color:#fff; text-decoration:none; box-shadow:0 12px 26px rgba(0,0,0,.28); text-align:right; transition:transform .15s ease, filter .15s ease;}
+.secure-settings-btn:hover{filter:brightness(1.15);}
+.secure-settings-btn:active{transform:scale(.98);}
+.secure-settings-btn .lock-icon{flex:none; width:48px; height:48px; border-radius:50%; background:linear-gradient(160deg,#FFD166,#B8860B); display:flex; align-items:center; justify-content:center; box-shadow:0 6px 16px rgba(255,209,102,.35);}
+.secure-settings-btn .lock-icon svg{width:24px; height:24px; fill:#17171C;}
+.secure-settings-btn .ssb-text b{display:block; font-size:17px; font-weight:800;}
+.secure-settings-btn .ssb-text small{display:block; font-size:12.5px; color:#C9C9D1; margin-top:3px;}
+.secure-settings-btn .ssb-arrow{margin-inline-start:auto; font-size:24px; font-weight:800; color:#FFD166; flex:none;}
 .save-btn:hover{filter:brightness(1.12);}
 .save-btn:active{transform:scale(.98); background:#333;}
 .save-btn.red{background:linear-gradient(135deg,#FF2A3C,#C00510); box-shadow:var(--shadow-red);}
@@ -397,6 +408,22 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
       <div class="msg ok" id="save-msg">تم الحفظ — الساعة اتحدثت في الجدول العام فورًا.</div>
     </div>
 
+    <a href="#/admin/settings" class="secure-settings-btn" id="admin-settings-btn">
+      <span class="lock-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg></span>
+      <span class="ssb-text"><b>إعدادات لوحة تحكم المهندس جلال</b><small>منطقة خاصة وآمنة — رقم تليفون المشرف وفريق العمل</small></span>
+      <span class="ssb-arrow">‹</span>
+    </a>
+    <footer><p id="admin-sync-note">لوحة تحكم المشرف — التعديلات بتظهر فورًا في الجدول العام.</p></footer>
+  </section>
+
+  <section id="view-admin-settings" class="view">
+    <div class="top-actions">
+      <a href="#/admin">⬅ رجوع لجدول المشرف</a>
+      <button type="button" id="logout-btn2">تسجيل الخروج</button>
+    </div>
+    <h2 class="section-title">إعدادات لوحة تحكم المهندس جلال</h2>
+    <p class="hint" style="margin-bottom:4px">منطقة خاصة وآمنة — هنا رقم تليفون المشرف وفريق العمل، وأي إعدادات تانية هتتضاف هنا بعد كده.</p>
+
     <div class="panel-card">
       <h2>الإعدادات</h2>
       <div class="field"><label for="set-phone">رقم تليفون المشرف (لزر الاتصال)</label>
@@ -418,7 +445,7 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
       <button class="save-btn" type="button" id="team-add-btn">إضافة للفريق</button>
       <div class="msg ok" id="team-msg">تم الحفظ — ظهر في صفحة «تعرف علينا» فورًا.</div>
     </div>
-    <footer><p id="admin-sync-note">لوحة تحكم المشرف — التعديلات بتظهر فورًا في الجدول العام.</p></footer>
+    <footer><p>إعدادات لوحة تحكم المهندس جلال — التعديلات بتظهر فورًا.</p></footer>
   </section>
 </main>
 
@@ -436,7 +463,6 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
 var STORE_KEY = 'mal3ab_v2_demo';
 var HOURS = [15,16,17,18,19,20,21,22,23,24]; // 3 مساءً – 12 مساءً (24 = 12 بالليل، آخر ساعة في اليوم)
 var DOW_AR = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-var MONTH_AR = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 
 function pad(n){ return (n<10?'0':'')+n; }
 function scrollToEl(el){ try{ if(el && typeof el.scrollIntoView==='function') el.scrollIntoView({behavior:'smooth', block:'nearest'}); }catch(e){} }
@@ -564,9 +590,8 @@ function renderDays(el, selected, onPick, pop){
   for(var i=0;i<7;i++){
     var d = addDays(new Date(), i);
     html += '<button type="button" class="day-btn'+(i===selected?' on':'')+(i===selected&&pop?' pop':'')+(i===0?' today':'')+'" data-off="'+i+'" role="tab" aria-selected="'+(i===selected)+'">'
-      + '<div class="dow">'+DOW_AR[d.getDay()]+(i===0?' (النهارده)':'')+'</div>'
-      + '<div class="dnum">'+d.getDate()+'</div>'
-      + '<div class="dmon">'+MONTH_AR[d.getMonth()]+'</div></button>';
+      + '<div class="dow">'+DOW_AR[d.getDay()]+(i===0?' <span class="today-tag">(النهارده)</span>':'')+'</div>'
+      + '<div class="dnum">'+d.getDate()+'</div></button>';
   }
   el.innerHTML = html;
   el.querySelectorAll('.day-btn').forEach(function(b){
@@ -632,13 +657,15 @@ function renderPublic(){
   var d = addDays(new Date(), selectedDayOffset);
   var s = slotStatus(d, publicSelected.hour);
   var tel = (state.settings.supervisorPhone||'').replace(/[^0-9+]/g,'');
-  var rows = '<div class="row"><span>اليوم</span><b>'+DOW_AR[d.getDay()]+' '+d.getDate()+' '+MONTH_AR[d.getMonth()]+'</b></div>'
+  var rows = '<div class="row"><span>اليوم</span><b>'+DOW_AR[d.getDay()]+' '+d.getDate()+'</b></div>'
     + '<div class="row"><span>الساعة</span><b>'+hourLabel(publicSelected.hour)+'</b></div>'
     + '<div class="row"><span>الحالة</span><b>'+statusText(s.status)+'</b></div>'
     + (s.team ? '<div class="row"><span>الفرقة</span><b>'+escapeHtml(s.team)+'</b></div>' : '');
   var callHtml = '';
   if(s.status==='free'){
     callHtml = '<a class="call-btn" href="tel:'+tel+'">حجز <span class="ring-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></span><small>الاتصال بالكابتانو بلال رفعت</small></a>';
+  } else if(s.status==='fixed'){
+    callHtml = '<div class="empty">الساعة دي ثابتة أسبوعية — دوّر على ساعة فاضية تانية.</div>';
   } else {
     callHtml = '<div class="empty">الساعة دي محجوزة — دوّر على ساعة فاضية تانية.</div>';
   }
@@ -678,7 +705,11 @@ function renderAdmin(){
     });
   });
   loadEditor();
-  // الإعدادات: رقم تليفون المشرف بس — وما تمسحش الرقم وهو بيتكتب لو حصل تحديث لحظي
+}
+/* واجهة إعدادات لوحة تحكم المهندس جلال: رقم تليفون المشرف وفريق العمل
+   (وأي إعدادات تانية هتتضاف هنا بعد كده) */
+function renderAdminSettings(){
+  // رقم تليفون المشرف — وما تمسحش الرقم وهو بيتكتب لو حصل تحديث لحظي
   var phoneInput = document.getElementById('set-phone');
   if(document.activeElement !== phoneInput) phoneInput.value = state.settings.supervisorPhone || '';
   renderTeamAdmin();
@@ -701,7 +732,7 @@ function loadEditor(){
   if(k === editorLoadedKey) return;
   editorLoadedKey = k;
   var s = slotStatus(date, selectedSlot.hour);
-  title.textContent = 'تعديل الساعة — ' + DOW_AR[date.getDay()] + ' ' + date.getDate() + ' ' + MONTH_AR[date.getMonth()] + '، ' + hourLabel(selectedSlot.hour);
+  title.textContent = 'تعديل الساعة — ' + DOW_AR[date.getDay()] + ' ' + date.getDate() + '، ' + hourLabel(selectedSlot.hour);
   editorStatus = (s.status==='fixed') ? 'booked' : s.status;
   document.getElementById('team-input').value = s.team || '';
   document.getElementById('fixed-switch').checked = (s.status==='fixed');
@@ -801,15 +832,19 @@ function renderTeamAdmin(){
   });
 }
 
-/* --- التوجيه: لينك واحد، 3 واجهات (عامة + تعرف علينا + مشرف) --- */
+/* --- التوجيه: لينك واحد، واجهات (عامة + تعرف علينا + مشرف + إعدادات المشرف) --- */
 function router(){
   var hash = location.hash || '#/';
   var pub = document.getElementById('view-public');
   var log = document.getElementById('view-login');
   var adm = document.getElementById('view-admin');
+  var admSet = document.getElementById('view-admin-settings');
   var abt = document.getElementById('view-about');
-  pub.classList.remove('active'); log.classList.remove('active'); adm.classList.remove('active'); abt.classList.remove('active');
-  if(hash.indexOf('#/admin')===0){
+  pub.classList.remove('active'); log.classList.remove('active'); adm.classList.remove('active'); admSet.classList.remove('active'); abt.classList.remove('active');
+  if(hash.indexOf('#/admin/settings')===0){
+    if(isAdmin()){ admSet.classList.add('active'); renderAdminSettings(); }
+    else { log.classList.add('active'); document.getElementById('login-msg').style.display='none'; }
+  } else if(hash.indexOf('#/admin')===0){
     if(isAdmin()){ adm.classList.add('active'); renderAdmin(); }
     else { log.classList.add('active'); document.getElementById('login-msg').style.display='none'; }
   } else if(hash.indexOf('#/about')===0){
@@ -880,11 +915,13 @@ document.getElementById('login-form').addEventListener('submit', function(e){
     msg.style.display = 'block';
   });
 });
-document.getElementById('logout-btn').addEventListener('click', function(){
+function doLogout(){
   try{ sessionStorage.removeItem('mal3ab_admin'); }catch(e){}
   if(DB && DB.signOutAdmin){ DB.signOutAdmin().catch(function(){}); }
   location.hash = '#/'; router();
-});
+}
+document.getElementById('logout-btn').addEventListener('click', doLogout);
+document.getElementById('logout-btn2').addEventListener('click', doLogout);
 
 /* --- تحديث تلقائي كل 30 ثانية: الساعة اللي خلص وقتها ترجع فاضية لوحدها
    من غير ما حد يعمل refresh — وما يقاطعش المشرف وهو بيعدّل ساعة أو بيكتب --- */
