@@ -132,37 +132,42 @@ export async function initFirebase(config) {
   var slotsSnap = await getDocs(collection(db, 'slots'));
   var fixedSnap = await getDocs(collection(db, 'fixed_teams'));
   parts = {
-    slots: slotsSnap.docs.map(function (d) { return d.data(); }),
-    fixed: fixedSnap.docs.map(function (d) { return d.data(); }),
+    slots: slotsSnap.docs.map(function (d) { var r = d.data(); r._id = d.id; return r; }),
+    fixed: fixedSnap.docs.map(function (d) { var r = d.data(); r._id = d.id; return r; }),
     settings: settings
   };
   cache = toState(parts.slots, parts.fixed, parts.settings);
+  /* آخر نسخة محفوظة من الإعدادات (كنص) — عشان ما نعيدش كتابة وثيقة
+     الإعدادات مع كل حفظ ساعة. الوثيقة دي كبيرة (217KB — صور الفريق)،
+     وكتابتها مع كل ساعة كانت بتأخّر وصول التغيير وبتخلي كل الفاتحين
+     ينزّلوا الـ 217KB دي تاني مع كل تغيير ساعة. */
+  var lastSettingsJSON = JSON.stringify(settings);
 
   // تحديث لحظي فوري: كل مجموعة ليها مستمع بياخد بياناتها من الـ snapshot
   // نفسه (الـ snapshot فيه كل الوثائق)، من غير ما نرجع نقرأ من السيرفر
-  // تاني — القراءة الإضافية دي كانت بتأخّر ظهور التغيير حوالي نص ثانية.
-  // التحديثات المتتالية من نفس الحفظ بتتجمع في رسمة واحدة (debounce 50ms)
-  // عشان لو الحفظ كتب في كذا مجموعة ورا بعض، الشاشة تتحدث مرة واحدة.
-  var notifyTimer = null;
-  function scheduleNotify() {
-    if (notifyTimer) clearTimeout(notifyTimer);
-    notifyTimer = setTimeout(function () {
-      notifyTimer = null;
-      if (!parts) return;
-      cache = toState(parts.slots, parts.fixed, parts.settings);
-      notify();
-    }, 50);
+  // تاني. والإشعار فوري لكل مجموعة لوحدها — تغيير الساعات ما يستناش
+  // وثيقة الإعدادات الكبيرة تنزل، والعكس.
+  function rebuildAndNotify() {
+    if (!parts) return;
+    cache = toState(parts.slots, parts.fixed, parts.settings);
+    notify();
   }
   onSnapshot(collection(db, 'slots'), function (snap) {
-    parts.slots = snap.docs.map(function (d) { return d.data(); });
-    scheduleNotify();
+    parts.slots = snap.docs.map(function (d) { var r = d.data(); r._id = d.id; return r; });
+    rebuildAndNotify();
   });
   onSnapshot(collection(db, 'fixed_teams'), function (snap) {
-    parts.fixed = snap.docs.map(function (d) { return d.data(); });
-    scheduleNotify();
+    parts.fixed = snap.docs.map(function (d) { var r = d.data(); r._id = d.id; return r; });
+    rebuildAndNotify();
   });
   onSnapshot(doc(db, 'settings', 'main'), function (snap) {
-    if (snap.exists()) { parts.settings = snap.data(); scheduleNotify(); }
+    if (snap.exists()) {
+      parts.settings = snap.data();
+      // لو دي حالة مؤكدة من السيرفر (مش كتابة محلية لسه ما اتأكدتش)،
+      // فهي آخر نسخة محفوظة — وما نعيدش كتابتها تاني.
+      if (!snap.metadata.hasPendingWrites) lastSettingsJSON = JSON.stringify(snap.data());
+      rebuildAndNotify();
+    }
   });
 
   /* طابور الحفظ: كل حفظ بيستنى اللي قبله يخلص.
@@ -202,23 +207,33 @@ export async function initFirebase(config) {
      دلوقتي: بنمسح بس اللي اتشال فعلًا، وبنكتب بس اللي اتغير فعلًا،
      فمفيش لحظة فاضية في النص خالص.
      والتلات مجموعات (إعدادات + فردية + ثابتة) بيتحفظوا بالتوازي —
-     مستقلين عن بعض — والكتابات جوه كل مجموعة بالتوازي برده،
-     فكتابة الساعة توصل للسيرفر وتظهر عند الكل أسرع. */
+     مستقلين عن بعض — والكتابات جوه كل مجموعة بالتوازي برده.
+     وكمان: الإعدادات بتتكتب بس لو اتغيرت فعلًا (مقارنة كنص) — وثيقتها
+     كبيرة (صور الفريق) وما ينفعش تتبعت مع كل تغيير ساعة.
+     والفرق (diff) بيتحسب من المرآة المحلية (parts) اللي المستمع اللحظي
+     بيحدّثها باستمرار — من غير قراءة getDocs قبل الكتابة — فكتابة
+     الساعة بتطلع للسيرفر على طول من غير رحلة قراءة إضافية. */
   async function saveAll(state) {
-    await Promise.all([
-      setDoc(doc(db, 'settings', 'main'), state.settings, { merge: true }),
-      saveSlotsDiff(state),
-      saveFixedDiff(state)
-    ]);
+    var ops = [];
+    // الإعدادات (بدمج الحقول — عشان حقل زي بصمة الرقم السري ما يتمسحش
+    // لو جهاز تاني كان محمّل نسخة قديمة من الإعدادات وحفظ بعدها).
+    // بتتكتب بس لو اتغيرت عن آخر نسخة محفوظة.
+    var sj = JSON.stringify(state.settings);
+    if (sj !== lastSettingsJSON) {
+      ops.push(setDoc(doc(db, 'settings', 'main'), state.settings, { merge: true }).then(function () { lastSettingsJSON = sj; }));
+    }
+    ops.push(saveSlotsDiff(state));
+    ops.push(saveFixedDiff(state));
+    await Promise.all(ops);
   }
 
   async function saveSlotsDiff(state) {
-    var existing = await getDocs(collection(db, 'slots'));
+    var existingArr = parts ? parts.slots : (await getDocs(collection(db, 'slots'))).docs.map(function (d) { var r = d.data(); r._id = d.id; return r; });
     var want = state.slots; // { 'date|hour': {status, team} }
     var existingMap = {};
-    existing.docs.forEach(function (d) { existingMap[d.id] = d.data(); });
+    existingArr.forEach(function (r) { existingMap[r._id || (r.date + '|' + r.hour)] = r; });
     var ops = [];
-    existing.docs.forEach(function (d) { if (!want[d.id]) ops.push(deleteDoc(d.ref)); });
+    Object.keys(existingMap).forEach(function (id) { if (!want[id]) ops.push(deleteDoc(doc(db, 'slots', id))); });
     Object.keys(want).forEach(function (k) {
       var cur = existingMap[k];
       var w = want[k];
@@ -234,13 +249,13 @@ export async function initFirebase(config) {
   }
 
   async function saveFixedDiff(state) {
-    var fExisting = await getDocs(collection(db, 'fixed_teams'));
+    var fExistingArr = parts ? parts.fixed : (await getDocs(collection(db, 'fixed_teams'))).docs.map(function (d) { var r = d.data(); r._id = d.id; return r; });
     var fWant = {};
     state.fixedWeekly.forEach(function (f) { fWant[f.weekday + '-' + f.hour] = f; });
     var fCurMap = {};
-    fExisting.docs.forEach(function (d) { fCurMap[d.id] = d.data(); });
+    fExistingArr.forEach(function (r) { fCurMap[r._id || (r.weekday + '-' + r.hour)] = r; });
     var fOps = [];
-    fExisting.docs.forEach(function (d) { if (!fWant[d.id]) fOps.push(deleteDoc(d.ref)); });
+    Object.keys(fCurMap).forEach(function (id) { if (!fWant[id]) fOps.push(deleteDoc(doc(db, 'fixed_teams', id))); });
     Object.keys(fWant).forEach(function (k) {
       var fCur = fCurMap[k];
       var fw = fWant[k];
