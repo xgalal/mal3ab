@@ -740,8 +740,10 @@ function isFixed(date, hour){
   }
   return null;
 }
-/* الساعة المنتهية: الحجز الفردي بينتهي بانتهاء ساعته (مثلاً حجز 4م ينتهي 5م)
-   ويرجع فاضي تلقائي — إلا الساعة الثابتة الأسبوعية، دي ما بتنتهيش. */
+/* الساعة المنتهية: الحجز الفردي بينتهي بانتهاء ساعته (مثلاً حجز 4م ينتهي 5م).
+   والمنتهية بتستخبى من الواجهة خالص — اللي فات وقته مش بيتعرض، واللي جاي
+   بس هو اللي يبان (في العام والمشرف). والثابتة الأسبوعية المنتهية بتستخبى
+   من اليوم ده بس وبترجع الأسبوع الجاي — القاعدة نفسها موجودة. */
 function slotExpired(date, hour){
   var now = new Date();
   /* ساعات بعد نص الليل (1 و2 و3) بتوع الليلة اللي بتبدأ في «date»،
@@ -749,6 +751,10 @@ function slotExpired(date, hour){
   var endDay = (hour >= 1 && hour <= 3) ? addDays(date, 1) : date;
   var end = new Date(endDay.getFullYear(), endDay.getMonth(), endDay.getDate(), hour + 1, 0, 0);
   return now.getTime() >= end.getTime();
+}
+/* الساعات الظاهرة في اليوم: كل الساعات ما عدا المنتهية. */
+function visibleHours(date){
+  return HOURS.filter(function(h){ return !slotExpired(date, h); });
 }
 function slotStatus(date, hour){
   var fx = isFixed(date, hour);
@@ -827,9 +833,10 @@ function renderPublic(){
   }, animateDay);
   animateDay = false;
   setupDaysStrip(document.getElementById('days'), document.getElementById('days-hint'));
+  var visible = visibleHours(date);
   var list = document.getElementById('slots');
   var html = '';
-  HOURS.forEach(function(h, i){
+  visible.forEach(function(h, i){
     var s = slotStatus(date, h);
     var teamLine = s.team ? '<div><b>'+escapeHtml(s.team)+'</b></div>' : '';
     /* الساعة الفاضية مفيهاش اسم فرقة، فالنص بيبقى فاضي — كلمة «دوس للحجز»
@@ -843,8 +850,13 @@ function renderPublic(){
       + '<span class="info">'+midHtml+'</span>'
       + statusChip(s.status) + '</button>';
   });
-  list.innerHTML = html;
-  list.classList.toggle('enter', animateSlots); animateSlots = false;
+  if(!visible.length){
+    list.innerHTML = '<div class="empty">خلصت ساعات اليوم ده — شوف يوم تاني.</div>';
+    list.classList.remove('enter'); animateSlots = false;
+  } else {
+    list.innerHTML = html;
+    list.classList.toggle('enter', animateSlots); animateSlots = false;
+  }
   list.querySelectorAll('.slot').forEach(function(b){
     b.addEventListener('click', function(){
       publicSelected = {dateKey: dateKey(date), hour: parseInt(b.dataset.hour,10)};
@@ -853,7 +865,8 @@ function renderPublic(){
       scrollToEl(det);
     });
   });
-  // بطاقة التفاصيل
+  // بطاقة التفاصيل — ولو الساعة المختارة خلص وقتها وهي معروضة، اقفل التفاصيل
+  if(publicSelected && slotExpired(date, publicSelected.hour)) publicSelected = null;
   var det = document.getElementById('public-detail');
   if(!publicSelected){ det.innerHTML=''; return; }
   var d = addDays(new Date(), selectedDayOffset);
@@ -886,15 +899,18 @@ function isAdmin(){ try{ return sessionStorage.getItem('mal3ab_admin')==='1'; }c
 
 function renderAdmin(){
   var date = addDays(new Date(), selectedAdminDay);
+  // لو الساعة اللي بتتعدل خلص وقتها، اقفل المحرر (ما ينفعش تتعدل بعد ما فاتت)
+  if(selectedSlot && selectedSlot.dateKey === dateKey(date) && slotExpired(date, selectedSlot.hour)) selectedSlot = null;
   renderDays(document.getElementById('admin-days'), selectedAdminDay, function(off){
     if(off === selectedAdminDay) return; // الضغط تاني على نفس اليوم ما يعيدش الرسم
     selectedAdminDay = off; selectedSlot = null; animateAdminSlots = true; animateAdminDay = true; renderAdmin();
   }, animateAdminDay);
   animateAdminDay = false;
   setupDaysStrip(document.getElementById('admin-days'), document.getElementById('admin-days-hint'));
+  var visible = visibleHours(date);
   var list = document.getElementById('admin-slots');
   var html = '';
-  HOURS.forEach(function(h, i){
+  visible.forEach(function(h, i){
     var s = slotStatus(date, h);
     var enterStyle = animateAdminSlots ? ' style="animation-delay:'+(i*100)+'ms"' : '';
     html += '<button type="button" class="slot '+s.status+(selectedSlot && selectedSlot.hour===h && selectedSlot.dateKey===dateKey(date)?' sel':'')+'" data-hour="'+h+'"'+enterStyle+'>'
@@ -902,8 +918,13 @@ function renderAdmin(){
       + '<span class="info">'+(s.status==='free'?'<span class="slot-hint">دوس للتعديل</span>':(s.team?'<div><b>'+escapeHtml(s.team)+'</b></div>':''))+'</span>'
       + statusChip(s.status) + '</button>';
   });
-  list.innerHTML = html;
-  list.classList.toggle('enter', animateAdminSlots); animateAdminSlots = false;
+  if(!visible.length){
+    list.innerHTML = '<div class="empty">خلصت ساعات اليوم ده — شوف يوم تاني.</div>';
+    list.classList.remove('enter'); animateAdminSlots = false;
+  } else {
+    list.innerHTML = html;
+    list.classList.toggle('enter', animateAdminSlots); animateAdminSlots = false;
+  }
   list.querySelectorAll('.slot').forEach(function(b){
     b.addEventListener('click', function(){
       selectedSlot = {dateKey: dateKey(date), hour: parseInt(b.dataset.hour,10)};
@@ -1376,8 +1397,8 @@ function doLogout(){
 document.getElementById('logout-btn').addEventListener('click', doLogout);
 document.getElementById('logout-btn2').addEventListener('click', doLogout);
 
-/* --- تحديث تلقائي كل 30 ثانية: الساعة اللي خلص وقتها ترجع فاضية لوحدها
-   من غير ما حد يعمل refresh — وما يقاطعش المشرف وهو بيعدّل ساعة أو بيكتب --- */
+/* --- تحديث تلقائي كل 30 ثانية: الساعة اللي خلص وقتها تختفي من الواجهة
+   لوحدها من غير ما حد يعمل refresh — وما يقاطعش المشرف وهو بيعدّل ساعة أو بيكتب --- */
 setInterval(function(){
   var ae = document.activeElement;
   if(ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')) return;
