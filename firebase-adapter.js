@@ -37,14 +37,6 @@ var cache = null;
    فالكاش دايمًا مبني من أحدث أجزاء معروفة. */
 var parts = null;
 
-function slotsMapToArray(map){
-  return Object.keys(map || {}).map(function(k){
-    var p = k.split('|');
-    var v = map[k];
-    return { date: p[0], hour: parseInt(p[1], 10), status: v.status, team: v.team || '' };
-  });
-}
-
 /* دخول المشرف: اسم المستخدم «بلال» في الواجهة بيتحوّل للإيميل الداخلي،
    وكلمة السر بتتفحص في Firebase Auth — مش في الكود. */
 export function signInSupervisor(username, password) {
@@ -181,13 +173,14 @@ export async function initFirebase(config) {
        كان بيضيع. دلوقتي كل حفظ بيستنى اللي قبله يخلص تمامًا. */
     save: function (state) {
       cache = state;
-      // حدّث الأجزاء من الحالة المحفوظة، عشان أي snapshot ييجي بعدها
-      // ما يرجّعش الكاش لحالة قديمة.
-      if (parts) {
-        parts.slots = slotsMapToArray(state.slots);
-        parts.fixed = state.fixedWeekly || [];
-        parts.settings = state.settings;
-      }
+      /* مهم: ما نحدّثش parts من الحالة المحلية هنا — parts مرآة لحالة
+         السيرفر وبس (بتتحدث من المستمعات اللحظية والتحميل الأولي)،
+         والفرق (diff) في الحفظ بيقارن الحالة المطلوبة بـ parts.
+         لو حدّثنا parts من الحالة اللي بنحفظها، الفرق هيقارن الحالة
+         بنفسها فهيلاقي مفيش تغيير ومش هيكتب حاجة في Firestore أصلًا
+         (وده كان عيب v40: الحفظ كان بيظهر ناجح في اللوحة بس ما كانش
+         بيوصل للسيرفر ولا للعرض العام). المستمع اللحظي هيحدّث parts
+         لوحده أول ما الكتابة توصل (من الكاش المحلي فورًا). */
       var run = saveQueue.then(function () { return saveAll(state); });
       saveQueue = run.then(function () {}, function () {});
       return run;
