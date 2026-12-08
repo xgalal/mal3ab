@@ -32,6 +32,18 @@ var auth = null;
 var SUPERVISOR_EMAIL = 'bilal@mal3ab.app';
 var listeners = [];
 var cache = null;
+/* أجزاء الحالة (ساعات فردية + ثابتة + إعدادات) — المستمعات اللحظية بتحدّث
+   الجزء بتاعها من الـ snapshot نفسه، والحفظ بيحدّثها من الحالة المحفوظة،
+   فالكاش دايمًا مبني من أحدث أجزاء معروفة. */
+var parts = null;
+
+function slotsMapToArray(map){
+  return Object.keys(map || {}).map(function(k){
+    var p = k.split('|');
+    var v = map[k];
+    return { date: p[0], hour: parseInt(p[1], 10), status: v.status, team: v.team || '' };
+  });
+}
 
 /* دخول المشرف: اسم المستخدم «بلال» في الواجهة بيتحوّل للإيميل الداخلي،
    وكلمة السر بتتفحص في Firebase Auth — مش في الكود. */
@@ -119,24 +131,43 @@ export async function initFirebase(config) {
   };
   var slotsSnap = await getDocs(collection(db, 'slots'));
   var fixedSnap = await getDocs(collection(db, 'fixed_teams'));
-  cache = toState(
-    slotsSnap.docs.map(function (d) { return d.data(); }),
-    fixedSnap.docs.map(function (d) { return d.data(); }),
-    settings
-  );
+  parts = {
+    slots: slotsSnap.docs.map(function (d) { return d.data(); }),
+    fixed: fixedSnap.docs.map(function (d) { return d.data(); }),
+    settings: settings
+  };
+  cache = toState(parts.slots, parts.fixed, parts.settings);
 
-  // تحديث لحظي: أي تغيير من المشرف يوصل لكل الفاتحين فورًا.
-  // بس بانتظار 150ms بعد آخر تغيير (debounce) — عشان لما الحفظ يكتب
-  // كذا وثيقة ورا بعض، ما نعملش تحديث لكل كتابة لوحدها ونلخبط الشاشة؛
-  // بنستنى الكتابات تخلص وبعدين نحدث مرة واحدة بالبيانات النهائية.
-  onSnapshot(collection(db, 'slots'), function () { scheduleRefresh(); });
-  onSnapshot(collection(db, 'fixed_teams'), function () { scheduleRefresh(); });
-  onSnapshot(doc(db, 'settings', 'main'), function () { scheduleRefresh(); });
+  // تحديث لحظي فوري: كل مجموعة ليها مستمع بياخد بياناتها من الـ snapshot
+  // نفسه (الـ snapshot فيه كل الوثائق)، من غير ما نرجع نقرأ من السيرفر
+  // تاني — القراءة الإضافية دي كانت بتأخّر ظهور التغيير حوالي نص ثانية.
+  // التحديثات المتتالية من نفس الحفظ بتتجمع في رسمة واحدة (debounce 50ms)
+  // عشان لو الحفظ كتب في كذا مجموعة ورا بعض، الشاشة تتحدث مرة واحدة.
+  var notifyTimer = null;
+  function scheduleNotify() {
+    if (notifyTimer) clearTimeout(notifyTimer);
+    notifyTimer = setTimeout(function () {
+      notifyTimer = null;
+      if (!parts) return;
+      cache = toState(parts.slots, parts.fixed, parts.settings);
+      notify();
+    }, 50);
+  }
+  onSnapshot(collection(db, 'slots'), function (snap) {
+    parts.slots = snap.docs.map(function (d) { return d.data(); });
+    scheduleNotify();
+  });
+  onSnapshot(collection(db, 'fixed_teams'), function (snap) {
+    parts.fixed = snap.docs.map(function (d) { return d.data(); });
+    scheduleNotify();
+  });
+  onSnapshot(doc(db, 'settings', 'main'), function (snap) {
+    if (snap.exists()) { parts.settings = snap.data(); scheduleNotify(); }
+  });
 
-  /* طابور الحفظ: كل حفظ بيستنى اللي قبله يخلص. وrefresh بيستنى أي حفظ شغال.
+  /* طابور الحفظ: كل حفظ بيستنى اللي قبله يخلص.
      (الإعلان هنا قبل الـ return عشان القيم تتسجّل — اللي بعد return ما بيتنفّذش.) */
   var saveQueue = Promise.resolve();
-  var saveInFlight = null;
   return {
     load: function () { return cache; },
     /* الحفظ بالترتيب ورا بعض، مش بالتوازي: لو المشرف حجز ساعة وحجز اللي
@@ -145,11 +176,15 @@ export async function initFirebase(config) {
        كان بيضيع. دلوقتي كل حفظ بيستنى اللي قبله يخلص تمامًا. */
     save: function (state) {
       cache = state;
+      // حدّث الأجزاء من الحالة المحفوظة، عشان أي snapshot ييجي بعدها
+      // ما يرجّعش الكاش لحالة قديمة.
+      if (parts) {
+        parts.slots = slotsMapToArray(state.slots);
+        parts.fixed = state.fixedWeekly || [];
+        parts.settings = state.settings;
+      }
       var run = saveQueue.then(function () { return saveAll(state); });
-      saveInFlight = run;
       saveQueue = run.then(function () {}, function () {});
-      run.then(function () { if (saveInFlight === run) saveInFlight = null; },
-               function () { if (saveInFlight === run) saveInFlight = null; });
       return run;
     },
     onChange: function (fn) { listeners.push(fn); },
@@ -159,90 +194,62 @@ export async function initFirebase(config) {
     countVisit: countVisit
   };
 
-  var refreshTimer = null;
-  function scheduleRefresh() {
-    if (refreshTimer) clearTimeout(refreshTimer);
-    refreshTimer = setTimeout(function () { refreshTimer = null; refresh(); }, 50);
-  }
-
-  async function refresh() {
-    if (saveInFlight) {
-      /* فيه حفظ شغال — ما نقراش السيرفر دلوقتي: القراءة دي ممكن تجيب حالة
-         من قبل الحفظ (الساعة لسه ما وصلتش السيرفر)، ولو رجّعنا الصفحة
-         للحالة دي، الحفظ اللي بعدها هيمسح الساعة اللي لسه اتحجزت.
-         استنى الحفظ يخلص وبعدين حدّث — والحفظ نفسه هيطلع snapshot
-         جديد يجدول تحديث تاني. */
-      try { await saveInFlight; } catch (e) {}
-      scheduleRefresh();
-      return;
-    }
-    /* القراءات التلاتة بالتوازي بدل ورا بعض — عشان التحديث اللحظي يوصل أسرع. */
-    var results = await Promise.all([
-      getDocs(collection(db, 'slots')),
-      getDocs(collection(db, 'fixed_teams')),
-      getDoc(doc(db, 'settings', 'main'))
-    ]);
-    var s2 = results[0], f2 = results[1], st2 = results[2];
-    cache = toState(
-      s2.docs.map(function (d) { return d.data(); }),
-      f2.docs.map(function (d) { return d.data(); }),
-      st2.exists() ? st2.data() : cache.settings
-    );
-    notify();
-    window.dispatchEvent(new Event('mal3ab-state-changed'));
-  }
-
   /* حفظ تدريجي (diff) بدل مسح كل حاجة وإعادة كتابتها:
      الطريقة القديمة كانت بتمسح كل وثائق الساعات وبعدين تكتبها تاني
      واحدة واحدة — وبين المسح والكتابة، التحديث اللحظي كان بيقرأ
      المجموعة وهي فاضية، فالموبايل كان بيشوف كل الساعات فاضية لحظة
      وبعدين ترجع — هو ده الدروب اللي كان بيحصل.
      دلوقتي: بنمسح بس اللي اتشال فعلًا، وبنكتب بس اللي اتغير فعلًا،
-     فمفيش لحظة فاضية في النص خالص. */
+     فمفيش لحظة فاضية في النص خالص.
+     والتلات مجموعات (إعدادات + فردية + ثابتة) بيتحفظوا بالتوازي —
+     مستقلين عن بعض — والكتابات جوه كل مجموعة بالتوازي برده،
+     فكتابة الساعة توصل للسيرفر وتظهر عند الكل أسرع. */
   async function saveAll(state) {
-    // الإعدادات (بدمج الحقول — عشان حقل زي بصمة الرقم السري ما يتمسحش
-    // لو جهاز تاني كان محمّل نسخة قديمة من الإعدادات وحفظ بعدها)
-    await setDoc(doc(db, 'settings', 'main'), state.settings, { merge: true });
+    await Promise.all([
+      setDoc(doc(db, 'settings', 'main'), state.settings, { merge: true }),
+      saveSlotsDiff(state),
+      saveFixedDiff(state)
+    ]);
+  }
 
-    // الساعات الفردية: حذف اللي اتشال بس، وكتابة اللي اتغير بس
+  async function saveSlotsDiff(state) {
     var existing = await getDocs(collection(db, 'slots'));
     var want = state.slots; // { 'date|hour': {status, team} }
     var existingMap = {};
     existing.docs.forEach(function (d) { existingMap[d.id] = d.data(); });
-    for (var i = 0; i < existing.docs.length; i++) {
-      if (!want[existing.docs[i].id]) await deleteDoc(existing.docs[i].ref);
-    }
-    var keys = Object.keys(want);
-    for (var j = 0; j < keys.length; j++) {
-      var cur = existingMap[keys[j]];
-      var w = want[keys[j]];
+    var ops = [];
+    existing.docs.forEach(function (d) { if (!want[d.id]) ops.push(deleteDoc(d.ref)); });
+    Object.keys(want).forEach(function (k) {
+      var cur = existingMap[k];
+      var w = want[k];
       if (!cur || cur.status !== w.status || (cur.team || '') !== (w.team || '')) {
-        var parts = keys[j].split('|');
-        await setDoc(doc(db, 'slots', keys[j]), {
-          date: parts[0], hour: parseInt(parts[1], 10),
+        var p = k.split('|');
+        ops.push(setDoc(doc(db, 'slots', k), {
+          date: p[0], hour: parseInt(p[1], 10),
           status: w.status, team: w.team || ''
-        });
+        }));
       }
-    }
+    });
+    await Promise.all(ops);
+  }
 
-    // الساعات الثابتة الأسبوعية: نفس الفكرة — حذف اللي اتشال بس، وكتابة اللي اتغير بس
+  async function saveFixedDiff(state) {
     var fExisting = await getDocs(collection(db, 'fixed_teams'));
     var fWant = {};
     state.fixedWeekly.forEach(function (f) { fWant[f.weekday + '-' + f.hour] = f; });
     var fCurMap = {};
     fExisting.docs.forEach(function (d) { fCurMap[d.id] = d.data(); });
-    for (var k = 0; k < fExisting.docs.length; k++) {
-      if (!fWant[fExisting.docs[k].id]) await deleteDoc(fExisting.docs[k].ref);
-    }
-    var fKeys = Object.keys(fWant);
-    for (var m = 0; m < fKeys.length; m++) {
-      var fCur = fCurMap[fKeys[m]];
-      var fw = fWant[fKeys[m]];
+    var fOps = [];
+    fExisting.docs.forEach(function (d) { if (!fWant[d.id]) fOps.push(deleteDoc(d.ref)); });
+    Object.keys(fWant).forEach(function (k) {
+      var fCur = fCurMap[k];
+      var fw = fWant[k];
       if (!fCur || fCur.weekday !== fw.weekday || fCur.hour !== fw.hour || (fCur.team || '') !== (fw.team || '')) {
-        await setDoc(doc(db, 'fixed_teams', fKeys[m]), {
+        fOps.push(setDoc(doc(db, 'fixed_teams', k), {
           weekday: fw.weekday, hour: fw.hour, team: fw.team
-        });
+        }));
       }
-    }
+    });
+    await Promise.all(fOps);
   }
 }
