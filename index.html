@@ -54,8 +54,6 @@ header::after{
   background:radial-gradient(50% 100% at 50% 100%, rgba(227,6,19,.45), transparent 70%);
   pointer-events:none;
 }
-/* صورة خلفية الشريط الأحمر: طبقة فوق الخلفية الحمرا وتحت المحتوى */
-header .header-bg{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 35%; opacity:.35; pointer-events:none; z-index:0;}
 header .inner{max-width:560px; margin:0 auto; padding:24px 16px 22px; display:flex; align-items:center; flex-wrap:wrap; gap:16px; position:relative; z-index:1;}
 header img.logo{width:86px; height:86px; object-fit:contain; flex:none; background:#fff; border-radius:12%; box-shadow:0 6px 18px rgba(0,0,0,.45), 0 0 18px rgba(227,6,19,.35);}
 header .t1{font-size:30px; font-weight:800; line-height:1.35; letter-spacing:.2px;}
@@ -385,7 +383,6 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
   <h2>لا يتوفر إنترنت</h2>
 </div>
 <header>
-  <img class="header-bg" src="./header-bg.png" alt="" aria-hidden="true">
   <div class="inner">
     <img class="logo" src="./logo.png" alt="شعار ملعب المحترف">
     <div>
