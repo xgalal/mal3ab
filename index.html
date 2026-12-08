@@ -633,7 +633,16 @@ function scrollToEl(el){
 function scrollTop(){ try{ if(typeof window.scrollTo==='function') window.scrollTo(0,0); }catch(e){} }
 function dateKey(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
 function addDays(d,n){ var x=new Date(d); x.setDate(x.getDate()+n); return x; }
-function nextWeekday(wd){ var d=new Date(); var diff=(wd - d.getDay() + 7)%7; return addDays(d, diff===0?7:diff); }
+/* «اليوم» في التطبيق هو الليلة: بتبدأ 3 العصر وبتخلص 4 الفجر (نهاية آخر
+   ساعة 3 صباحًا). فمن 12 لـ 4 الفجر، «النهارده» لسه هو اليوم اللي فات
+   (ليلته شغالة)، وساعات 1 و2 و3 صباحًا بتفضل ظاهرة وينفع تتحجز — بدل ما
+   التاريخ يقلب 12 بالليل وتختفي ساعات الليلة من الشريط. */
+function pitchToday(){
+  var n = new Date();
+  if(n.getHours() < 4) return addDays(n, -1);
+  return n;
+}
+function nextWeekday(wd){ var d=pitchToday(); var diff=(wd - d.getDay() + 7)%7; return addDays(d, diff===0?7:diff); }
 function hourLabel(h){
   if(h >= 1 && h <= 3) return h + ' صباحًا'; // ساعات بعد نص الليل
   var hh = h>12 ? h-12 : h; return hh + ' مساءً';
@@ -643,7 +652,7 @@ function seedState(){
   var sat = nextWeekday(6); // السبت الجاي
   var slots = {};
   slots[dateKey(sat)+'|17'] = {status:'booked', team:'فريق النجوم'};
-  var mon = addDays(new Date(), 1);
+  var mon = addDays(pitchToday(), 1);
   slots[dateKey(mon)+'|20'] = {status:'booked', team:'فريق الأصدقاء'};
   return {
     version: 2,
@@ -790,7 +799,7 @@ function renderDays(el, selected, onPick, pop){
   var keepScroll = el.scrollLeft || 0;
   var html = '';
   for(var i=0;i<7;i++){
-    var d = addDays(new Date(), i);
+    var d = addDays(pitchToday(), i);
     html += '<button type="button" class="day-btn'+(i===selected?' on':'')+(i===selected&&pop?' pop':'')+(i===0?' today':'')+'" data-off="'+i+'" role="tab" aria-selected="'+(i===selected)+'">'
       + '<div class="dow">'+DOW_AR[d.getDay()]+(i===0?' <span class="today-tag">(النهارده)</span>':'')+'</div>'
       + '<div class="dnum">'+d.getDate()+'</div></button>';
@@ -826,7 +835,7 @@ function setupDaysStrip(daysEl, hintEl){
 
 /* --- الواجهة العامة --- */
 function renderPublic(){
-  var date = addDays(new Date(), selectedDayOffset);
+  var date = addDays(pitchToday(), selectedDayOffset);
   renderDays(document.getElementById('days'), selectedDayOffset, function(off){
     if(off === selectedDayOffset) return; // الضغط تاني على نفس اليوم ما يعيدش الرسم (كان بيخلي الضباب يرعش)
     selectedDayOffset = off; publicSelected = null; animateSlots = true; animateDay = true; renderPublic();
@@ -865,11 +874,12 @@ function renderPublic(){
       scrollToEl(det);
     });
   });
-  // بطاقة التفاصيل — ولو الساعة المختارة خلص وقتها وهي معروضة، اقفل التفاصيل
-  if(publicSelected && slotExpired(date, publicSelected.hour)) publicSelected = null;
+  // بطاقة التفاصيل — ولو الساعة المختارة خلص وقتها أو اليوم قلب (4 الفجر)
+  // وهي معروضة، اقفل التفاصيل
+  if(publicSelected && (publicSelected.dateKey !== dateKey(date) || slotExpired(date, publicSelected.hour))) publicSelected = null;
   var det = document.getElementById('public-detail');
   if(!publicSelected){ det.innerHTML=''; return; }
-  var d = addDays(new Date(), selectedDayOffset);
+  var d = addDays(pitchToday(), selectedDayOffset);
   var s = slotStatus(d, publicSelected.hour);
   var tel = (state.settings.supervisorPhone||'').replace(/[^0-9+]/g,'');
   var rows = '<div class="row"><span>اليوم</span><b>'+DOW_AR[d.getDay()]+' '+d.getDate()+'</b></div>'
@@ -898,9 +908,9 @@ function escapeHtml(s){
 function isAdmin(){ try{ return sessionStorage.getItem('mal3ab_admin')==='1'; }catch(e){ return false; } }
 
 function renderAdmin(){
-  var date = addDays(new Date(), selectedAdminDay);
-  // لو الساعة اللي بتتعدل خلص وقتها، اقفل المحرر (ما ينفعش تتعدل بعد ما فاتت)
-  if(selectedSlot && selectedSlot.dateKey === dateKey(date) && slotExpired(date, selectedSlot.hour)) selectedSlot = null;
+  var date = addDays(pitchToday(), selectedAdminDay);
+  // لو الساعة اللي بتتعدل خلص وقتها، أو اليوم قلب (4 الفجر) وهي مفتوحة، اقفل المحرر
+  if(selectedSlot && (selectedSlot.dateKey !== dateKey(date) || slotExpired(date, selectedSlot.hour))) selectedSlot = null;
   renderDays(document.getElementById('admin-days'), selectedAdminDay, function(off){
     if(off === selectedAdminDay) return; // الضغط تاني على نفس اليوم ما يعيدش الرسم
     selectedAdminDay = off; selectedSlot = null; animateAdminSlots = true; animateAdminDay = true; renderAdmin();
@@ -944,7 +954,7 @@ function renderAdminSettings(){
 }
 function loadEditor(){
   var title = document.getElementById('editor-title');
-  var date = addDays(new Date(), selectedAdminDay);
+  var date = addDays(pitchToday(), selectedAdminDay);
   if(!selectedSlot){
     title.textContent = 'تعديل الساعة — اختار ساعة من الجدول فوق';
     document.getElementById('team-input').value = '';
@@ -979,7 +989,7 @@ function showSaveErr(t){
 }
 function saveSlot(){
   if(!selectedSlot){ showSaveErr('اختار ساعة من الجدول الأول.'); return; }
-  var date = addDays(new Date(), selectedAdminDay);
+  var date = addDays(pitchToday(), selectedAdminDay);
   /* الساعة الفردية اللي خلص وقتها ما تتحجزش: الحفظ كان بيسجّلها وبعدين
      التنظيف التلقائي يمسحها في صمت، فالمشرف يفتكرها اتحجزت وهي فاضية.
      (الثابتة الأسبوعية مستثناة — بتتكرر الأسبوع الجاي حتى لو ساعة النهارده خلصت.) */
