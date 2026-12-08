@@ -87,6 +87,14 @@ export async function countVisitEarly(config){
     return await doCountVisit(d);
   }catch(e){ return null; }
 }
+/* متابعة لحظية للعداد: أي زيارة جديدة من أي حد تحدّث الرقم فورًا عند الكل،
+   زي ما بيحصل مع الساعات — من غير تحديث للصفحة. */
+export function watchVisits(fn){
+  if(!db) return function(){};
+  return onSnapshot(doc(db, 'stats', 'visits'), function(snap){
+    if(snap.exists()) fn(snap.data().count || 0);
+  }, function(){});
+}
 
 function notify() { listeners.forEach(function (fn) { try { fn(); } catch (e) {} }); }
 
