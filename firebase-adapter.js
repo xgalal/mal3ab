@@ -139,7 +139,7 @@ export async function initFirebase(config) {
     slots: slotsSnap.docs.map(function (d) { var r = d.data(); r._id = d.id; return r; }),
     fixed: fixedSnap.docs.map(function (d) { var r = d.data(); r._id = d.id; return r; }),
     settings: settings,
-    teams: teamsSnap ? teamsSnap.docs.map(function (d) { var r = d.data(); r._id = d.id; return r; }) : []
+    teams: teamsSnap ? teamsSnap.docs.map(function (d) { var r = d.data(); r._id = d.id; r.id = d.id; return r; }) : []
   };
   cache = toState(parts.slots, parts.fixed, parts.settings, parts.teams);
   /* آخر نسخة محفوظة من الإعدادات (كنص) — عشان ما نعيدش كتابة وثيقة
@@ -178,7 +178,7 @@ export async function initFirebase(config) {
      يوصل للفاتحين فورًا زي الساعات بالظبط. ولو القواعد لسه ما اتنشرتش،
      المستمع بيرجع خطأ — اعتبر الفرق فاضية وما توقّعش التطبيق. */
   onSnapshot(collection(db, 'teams'), function (snap) {
-    parts.teams = snap.docs.map(function (d) { var r = d.data(); r._id = d.id; return r; });
+    parts.teams = snap.docs.map(function (d) { var r = d.data(); r._id = d.id; r.id = d.id; return r; });
     rebuildAndNotify();
   }, function () {
     parts.teams = [];
@@ -289,7 +289,7 @@ export async function initFirebase(config) {
      بيمسح بس اللي اتشال وبكتب بس اللي اتغير (مقارنة كنص) — عشان صور
      اللاعبين ما تتبعتش مع كل حفظ ساعة. */
   async function saveTeamsDiff(state) {
-    var tExistingArr = parts ? parts.teams : (await getDocs(collection(db, 'teams'))).docs.map(function (d) { var r = d.data(); r._id = d.id; return r; });
+    var tExistingArr = parts ? parts.teams : (await getDocs(collection(db, 'teams'))).docs.map(function (d) { var r = d.data(); r._id = d.id; r.id = d.id; return r; });
     var tWant = {};
     (state.teams || []).forEach(function (t) { tWant[t.id] = teamData(t); });
     var tCurMap = {};

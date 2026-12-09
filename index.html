@@ -1210,7 +1210,16 @@ document.getElementById('member-modal-close').addEventListener('click', closeMem
 document.getElementById('member-modal-backdrop').addEventListener('click', closeMemberModal);
 document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeMemberModal(); });
 /* --- أبرز فرق ملعب المحترف: الفرق والتشكيلة على الملعب والدكة --- */
-function getTeams(){ return state.teams || []; }
+function getTeams(){
+  var arr = state.teams || [];
+  /* أمان: أي فرقة أو لاعب من غير id ياخد واحد فورًا — من غيره أزرار
+     الحذف والتعديل واللاعبين بتسكت (الـ id بيبقى undefined فالمقارنة بتفشل). */
+  arr.forEach(function(t){
+    if(!t.id) t.id = newTeamId('t');
+    (t.players || []).forEach(function(p){ if(!p.id) p.id = newTeamId('p'); });
+  });
+  return arr;
+}
 function newTeamId(prefix){
   return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 }
