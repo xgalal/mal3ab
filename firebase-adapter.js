@@ -11,6 +11,14 @@
                              { weekday: 6, hour: 18, team: "فريق النجوم" }
    - collection «settings»:   وثيقة واحدة «main»
                              { supervisorPhone, team }
+   - collection «teams»:     وثيقة لكل فرقة (صفحة «أبرز فرق ملعب المحترف»)
+                             { name, photo, formation: {def, mid, att},
+                               players: [{id, name, photo, role, starter}] }
+                             الجون دايمًا 1 ومش في التشكيلة.
+                             القراءة للكل، والكتابة للمهندس جلال بس (من
+                             إعداداته المحمية بالرقم السري) — لما قواعد
+                             الفرق تتنشر. لو القواعد لسه ما اتنشرتش،
+                             المستمع بيرجع فرق فاضية من غير ما يوقّع التطبيق.
 
    قواعد الحماية في Firestore Rules (مطبقة على مشروع mal3ab-1a409):
      القراءة مفتوحة للكل (الجدول العام)، والكتابة للمشرف اللي داخل
@@ -32,9 +40,9 @@ var auth = null;
 var SUPERVISOR_EMAIL = 'bilal@mal3ab.app';
 var listeners = [];
 var cache = null;
-/* أجزاء الحالة (ساعات فردية + ثابتة + إعدادات) — المستمعات اللحظية بتحدّث
-   الجزء بتاعها من الـ snapshot نفسه، والحفظ بيحدّثها من الحالة المحفوظة،
-   فالكاش دايمًا مبني من أحدث أجزاء معروفة. */
+/* أجزاء الحالة (ساعات فردية + ثابتة + إعدادات + فرق) — المستمعات اللحظية
+   بتحدّث الجزء بتاعها من الـ snapshot نفسه، والحفظ بيحدّثها من الحالة
+   المحفوظة، فالكاش دايمًا مبني من أحدث أجزاء معروفة. */
 var parts = null;
 
 /* دخول المشرف: اسم المستخدم «بلال» في الواجهة بيتحوّل للإيميل الداخلي،
@@ -102,8 +110,8 @@ export function watchVisits(fn){
 
 function notify() { listeners.forEach(function (fn) { try { fn(); } catch (e) {} }); }
 
-function toState(slots, fixed, settings) {
-  var s = { version: 2, settings: settings, fixedWeekly: fixed, slots: {} };
+function toState(slots, fixed, settings, teams) {
+  var s = { version: 2, settings: settings, fixedWeekly: fixed, slots: {}, teams: teams || [] };
   slots.forEach(function (r) { s.slots[r.date + '|' + r.hour] = { status: r.status, team: r.team || '' }; });
   return s;
 }
@@ -123,12 +131,17 @@ export async function initFirebase(config) {
   };
   var slotsSnap = await getDocs(collection(db, 'slots'));
   var fixedSnap = await getDocs(collection(db, 'fixed_teams'));
+  /* الفرق: لو قواعد teams لسه ما اتنشرتش (أو المجموعة لسه ما اتعملتش)،
+     القراءة بتفشل — اعتبر الفرق فاضية وما توقّعش التطبيق. */
+  var teamsSnap = null;
+  try { teamsSnap = await getDocs(collection(db, 'teams')); } catch(e) { teamsSnap = null; }
   parts = {
     slots: slotsSnap.docs.map(function (d) { var r = d.data(); r._id = d.id; return r; }),
     fixed: fixedSnap.docs.map(function (d) { var r = d.data(); r._id = d.id; return r; }),
-    settings: settings
+    settings: settings,
+    teams: teamsSnap ? teamsSnap.docs.map(function (d) { var r = d.data(); r._id = d.id; return r; }) : []
   };
-  cache = toState(parts.slots, parts.fixed, parts.settings);
+  cache = toState(parts.slots, parts.fixed, parts.settings, parts.teams);
   /* آخر نسخة محفوظة من الإعدادات (كنص) — عشان ما نعيدش كتابة وثيقة
      الإعدادات مع كل حفظ ساعة. الوثيقة دي كبيرة (217KB — صور الفريق)،
      وكتابتها مع كل ساعة كانت بتأخّر وصول التغيير وبتخلي كل الفاتحين
@@ -141,7 +154,7 @@ export async function initFirebase(config) {
   // وثيقة الإعدادات الكبيرة تنزل، والعكس.
   function rebuildAndNotify() {
     if (!parts) return;
-    cache = toState(parts.slots, parts.fixed, parts.settings);
+    cache = toState(parts.slots, parts.fixed, parts.settings, parts.teams);
     notify();
   }
   onSnapshot(collection(db, 'slots'), function (snap) {
@@ -160,6 +173,16 @@ export async function initFirebase(config) {
       if (!snap.metadata.hasPendingWrites) lastSettingsJSON = JSON.stringify(snap.data());
       rebuildAndNotify();
     }
+  });
+  /* مستمع الفرق: أي تغيير من المهندس جلال (فرقة جديدة، لاعب اتبدّل)
+     يوصل للفاتحين فورًا زي الساعات بالظبط. ولو القواعد لسه ما اتنشرتش،
+     المستمع بيرجع خطأ — اعتبر الفرق فاضية وما توقّعش التطبيق. */
+  onSnapshot(collection(db, 'teams'), function (snap) {
+    parts.teams = snap.docs.map(function (d) { var r = d.data(); r._id = d.id; return r; });
+    rebuildAndNotify();
+  }, function () {
+    parts.teams = [];
+    rebuildAndNotify();
   });
 
   /* طابور الحفظ: كل حفظ بيستنى اللي قبله يخلص.
@@ -199,7 +222,7 @@ export async function initFirebase(config) {
      وبعدين ترجع — هو ده الدروب اللي كان بيحصل.
      دلوقتي: بنمسح بس اللي اتشال فعلًا، وبنكتب بس اللي اتغير فعلًا،
      فمفيش لحظة فاضية في النص خالص.
-     والتلات مجموعات (إعدادات + فردية + ثابتة) بيتحفظوا بالتوازي —
+     والتلات مجموعات (إعدادات + فردية + ثابتة + فرق) بيتحفظوا بالتوازي —
      مستقلين عن بعض — والكتابات جوه كل مجموعة بالتوازي برده.
      وكمان: الإعدادات بتتكتب بس لو اتغيرت فعلًا (مقارنة كنص) — وثيقتها
      كبيرة (صور الفريق) وما ينفعش تتبعت مع كل تغيير ساعة.
@@ -217,6 +240,7 @@ export async function initFirebase(config) {
     }
     ops.push(saveSlotsDiff(state));
     ops.push(saveFixedDiff(state));
+    ops.push(saveTeamsDiff(state));
     await Promise.all(ops);
   }
 
@@ -259,5 +283,37 @@ export async function initFirebase(config) {
       }
     });
     await Promise.all(fOps);
+  }
+
+  /* حفظ الفرق بالفرق (diff) زي الساعات: وثيقة لكل فرقة بمفتاح id الفرقة،
+     بيمسح بس اللي اتشال وبكتب بس اللي اتغير (مقارنة كنص) — عشان صور
+     اللاعبين ما تتبعتش مع كل حفظ ساعة. */
+  async function saveTeamsDiff(state) {
+    var tExistingArr = parts ? parts.teams : (await getDocs(collection(db, 'teams'))).docs.map(function (d) { var r = d.data(); r._id = d.id; return r; });
+    var tWant = {};
+    (state.teams || []).forEach(function (t) { tWant[t.id] = teamData(t); });
+    var tCurMap = {};
+    tExistingArr.forEach(function (r) { tCurMap[r._id] = r; });
+    var tOps = [];
+    Object.keys(tCurMap).forEach(function (id) { if (!tWant[id]) tOps.push(deleteDoc(doc(db, 'teams', id))); });
+    Object.keys(tWant).forEach(function (id) {
+      var tCur = tCurMap[id];
+      if (!tCur || JSON.stringify(teamData(tCur)) !== JSON.stringify(tWant[id])) {
+        tOps.push(setDoc(doc(db, 'teams', id), tWant[id]));
+      }
+    });
+    await Promise.all(tOps);
+  }
+  /* بيانات الفرقة اللي بتتخزن في Firestore — من غير _id (مفتاح الوثيقة)،
+     وبتشكيلة افتراضية 2-2-1 لو مش محددة. */
+  function teamData(t) {
+    return {
+      name: t.name || '',
+      photo: t.photo || '',
+      formation: t.formation || { def: 2, mid: 2, att: 1 },
+      players: (t.players || []).map(function (p) {
+        return { id: p.id, name: p.name || '', photo: p.photo || '', role: p.role || 'mid', starter: !!p.starter };
+      })
+    };
   }
 }

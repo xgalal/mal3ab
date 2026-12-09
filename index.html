@@ -151,7 +151,7 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 .panel-card h2::before{content:""; width:9px; height:24px; border-radius:5px; background:linear-gradient(var(--red),#FF7A85); flex:none;}
 .field{margin-bottom:12px;}
 .field label{display:block; font-size:14px; font-weight:700; margin-bottom:6px;}
-.field input[type=text],.field input[type=tel],.field input[type=password],.field select{width:100%; border:1.5px solid #D8D8DE; border-radius:12px; padding:13px 14px; font-size:15.5px; background:#FBFBFC; transition:border-color .15s ease, box-shadow .15s ease, background .15s ease;}
+.field input[type=text],.field input[type=tel],.field input[type=password],.field input[type=number],.field select{width:100%; border:1.5px solid #D8D8DE; border-radius:12px; padding:13px 14px; font-size:15.5px; background:#FBFBFC; transition:border-color .15s ease, box-shadow .15s ease, background .15s ease;}
 .field input:focus,.field select:focus{outline:none; border-color:var(--red); box-shadow:0 0 0 4px rgba(227,6,19,.12); background:#fff;}
 .field .hint{font-size:12.5px; color:var(--muted); margin-top:4px; line-height:1.7;}
 .seg{display:flex; gap:8px;}
@@ -159,6 +159,23 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 .seg button:active{transform:scale(.97);}
 .seg button.on-free{background:linear-gradient(135deg,#22B45A,#0E7A34); border-color:transparent; color:#fff; box-shadow:0 10px 22px rgba(22,163,74,.32);}
 .seg button.on-booked{background:linear-gradient(135deg,#FF2A3C,#B0050F); border-color:transparent; color:#fff; box-shadow:var(--shadow-red);}
+.seg button.on-starter{background:linear-gradient(135deg,#22B45A,#0E7A34); border-color:transparent; color:#fff; box-shadow:0 10px 22px rgba(22,163,74,.32);}
+.seg button.on-bench{background:linear-gradient(135deg,#8A8F98,#5B6068); border-color:transparent; color:#fff;}
+/* ===== صفحة الفرقة — رسم الملعب والتشكيلة ===== */
+.team-head{display:flex; align-items:center; gap:14px; background:var(--card); border:1.5px solid var(--line); border-radius:20px; padding:16px; box-shadow:0 8px 22px rgba(15,15,20,.06); margin-top:14px;}
+.team-head .who{flex:1; line-height:1.6;}
+.team-head .who b{font-size:19px; color:#1a1a1a; display:block;}
+.team-head .who span{font-size:13.5px; color:var(--muted);}
+.bench-title{font-size:18px; font-weight:800; margin:20px 2px 2px;}
+.pitch{position:relative; background:linear-gradient(180deg,#2E9E4F,#1F7A38); border-radius:18px; padding:16px 8px 12px; margin-top:14px; overflow:hidden; border:2px solid rgba(255,255,255,.35); box-shadow:0 10px 26px rgba(15,15,20,.12);}
+.pitch::before{content:""; position:absolute; left:0; right:0; top:50%; height:2px; background:rgba(255,255,255,.55);}
+.pitch::after{content:""; position:absolute; left:50%; top:50%; width:92px; height:92px; margin:-46px 0 0 -46px; border:2px solid rgba(255,255,255,.55); border-radius:50%;}
+.pitch-row{position:relative; z-index:1; display:flex; justify-content:space-evenly; flex-wrap:wrap; gap:6px; margin:10px 0;}
+.pitch-player{width:64px; text-align:center; cursor:pointer;}
+.pitch-player img{width:52px; height:52px; border-radius:50%; object-fit:cover; border:2px solid #fff; box-shadow:0 4px 12px rgba(0,0,0,.35); margin:0 auto; display:block;}
+.pitch-player .pitch-avatar{width:52px; height:52px; border-radius:50%; background:linear-gradient(160deg,#17171C,#000); color:#fff; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:800; border:2px solid #fff; box-shadow:0 4px 12px rgba(0,0,0,.35); margin:0 auto;}
+.pitch-player span{display:block; font-size:11.5px; font-weight:700; color:#fff; line-height:1.4; margin-top:3px; text-shadow:0 1px 3px rgba(0,0,0,.5); word-break:break-word;}
+.pitch-player:active{transform:scale(.94);}
 .switch-row{display:flex; justify-content:space-between; align-items:center; gap:10px; border:1.5px solid #D8D8DE; border-radius:12px; padding:13px 14px; margin-bottom:12px; font-size:15px; font-weight:700; background:#FBFBFC;}
 .switch{position:relative; width:52px; height:30px; flex:none;}
 .switch input{opacity:0; width:0; height:0;}
@@ -207,7 +224,8 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 /* ===== الفوتر ===== */
 footer{margin-top:26px; text-align:center; font-size:13px; color:var(--muted); line-height:1.9;}
 footer .credit-name{font-weight:800; color:#1a1a1a; font-size:15px;}
-.about-link{display:inline-block; margin-bottom:12px; color:var(--red); font-weight:800; font-size:14.5px; text-decoration:none; border:1.5px solid var(--red); border-radius:999px; padding:9px 20px; background:#fff; box-shadow:0 4px 14px rgba(15,15,20,.06);}
+.about-link{display:inline-block; color:var(--red); font-weight:800; font-size:14.5px; text-decoration:none; border:1.5px solid var(--red); border-radius:999px; padding:9px 20px; background:#fff; box-shadow:0 4px 14px rgba(15,15,20,.06);}
+.footer-links{display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;}
 /* ===== صفحة تعرف علينا — كروت القائمين على الملعب ===== */
 .team-list{display:flex; flex-direction:column; gap:12px; margin-top:14px;}
 .team-card{display:flex; align-items:center; gap:14px; background:var(--card); border:1.5px solid var(--line); border-radius:20px; padding:16px; box-shadow:0 8px 22px rgba(15,15,20,.06);}
@@ -418,7 +436,7 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
     <div class="slot-list" id="slots"></div>
     <div id="public-detail"></div>
     <footer>
-      <a class="about-link" href="#/about">تعرف علينا</a><br>
+      <div class="footer-links"><a class="about-link" href="#/about">تعرف علينا</a><a class="about-link" href="#/teams">أبرز الفرق</a></div>
       <p>برمجة وتصميم المهندس</p>
       <p class="credit-name">جلال مسعد</p>
       <p class="credit-social"><a class="credit-phone" aria-label="واتساب" href="https://wa.me/201026829385?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85" target="_blank" rel="noopener"><span class="wa-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#25D366" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></span></a><a class="credit-fb" aria-label="فيسبوك" href="https://www.facebook.com/share/1JhmmsuXPC/" target="_blank" rel="noopener"><span class="fb-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><g transform="translate(12,12) scale(0.62) translate(-12,-12)" fill="#fff"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></g></svg></span></a></p>
@@ -440,6 +458,30 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
       <p class="credit-social"><a class="credit-phone" aria-label="واتساب" href="https://wa.me/201026829385?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85" target="_blank" rel="noopener"><span class="wa-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#25D366" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></span></a><a class="credit-fb" aria-label="فيسبوك" href="https://www.facebook.com/share/1JhmmsuXPC/" target="_blank" rel="noopener"><span class="fb-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><g transform="translate(12,12) scale(0.62) translate(-12,-12)" fill="#fff"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></g></svg></span></a></p>
       <p>© 2026 ملعب المحترف — جميع الحقوق محفوظة</p>
       <p><span class="visits-pill" hidden><svg class="eye" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5C20.27 7.61 17 4.5 12 4.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg> زوار الموقع: <b class="visits-count"></b></span></p>
+    </footer>
+  </section>
+
+  <!-- ===== أبرز فرق ملعب المحترف ===== -->
+  <section id="view-teams" class="view">
+    <h2 class="section-title">أبرز فرق ملعب المحترف <span>دوس على أي فرقة عشان تشوف تشكيلتها</span></h2>
+    <p style="font-size:14.5px; color:#444; margin:4px 2px 0;">الفرق اللي بتلعب على الملعب — التشكيلة واللاعبين والدكة.</p>
+    <div class="team-list" id="teams-list"></div>
+    <a class="btn-grey" href="#/">⬅ رجوع للجدول العام</a>
+    <footer>
+      <p>برمجة وتصميم المهندس</p>
+      <p class="credit-name">جلال مسعد</p>
+      <p>© 2026 ملعب المحترف — جميع الحقوق محفوظة</p>
+    </footer>
+  </section>
+
+  <!-- ===== صفحة الفرقة — التشكيلة على الملعب والدكة ===== -->
+  <section id="view-team" class="view">
+    <div id="team-detail"></div>
+    <a class="btn-grey" href="#/teams">⬅ رجوع للفرق</a>
+    <footer>
+      <p>برمجة وتصميم المهندس</p>
+      <p class="credit-name">جلال مسعد</p>
+      <p>© 2026 ملعب المحترف — جميع الحقوق محفوظة</p>
     </footer>
   </section>
 
@@ -536,6 +578,65 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
       <button class="save-btn" type="button" id="team-add-btn">إضافة للفريق</button>
       <button class="save-btn grey" type="button" id="team-cancel-edit-btn" style="display:none; margin-top:10px">إلغاء التعديل</button>
       <div class="msg ok" id="team-msg">تم الحفظ — ظهر في صفحة «تعرف علينا» فورًا.</div>
+    </div>
+
+    <div class="panel-card">
+      <h2>فرق الملعب — صفحة «أبرز فرق ملعب المحترف»</h2>
+      <div id="teams-admin-list"></div>
+      <div class="field"><label for="team2-name">اسم الفرقة</label>
+        <input type="text" id="team2-name" placeholder="مثال: فريق النجوم">
+      </div>
+      <div class="field"><label>صورة الفرقة (الشعار)</label>
+        <div class="photo-row">
+          <img id="team2-photo-preview" class="team-photo-preview" alt="" style="display:none">
+          <label class="photo-pick" for="team2-photo-input">اختار صورة</label>
+          <button type="button" class="photo-remove" id="team2-photo-remove" style="display:none">إزالة الصورة</button>
+        </div>
+        <input type="file" id="team2-photo-input" accept="image/*" style="display:none">
+      </div>
+      <div class="field"><label>التشكيلة (الجون دايمًا 1)</label>
+        <div style="display:flex; gap:8px;">
+          <div style="flex:1"><label for="team2-def" style="font-size:13px">دفاع</label><input type="number" id="team2-def" min="0" max="6" value="2"></div>
+          <div style="flex:1"><label for="team2-mid" style="font-size:13px">وسط</label><input type="number" id="team2-mid" min="0" max="6" value="2"></div>
+          <div style="flex:1"><label for="team2-att" style="font-size:13px">هجوم</label><input type="number" id="team2-att" min="0" max="6" value="1"></div>
+        </div>
+      </div>
+      <button class="save-btn" type="button" id="team2-add-btn">إضافة الفرقة</button>
+      <button class="save-btn grey" type="button" id="team2-cancel-edit-btn" style="display:none; margin-top:10px">إلغاء التعديل</button>
+      <div class="msg ok" id="team2-msg">تم الحفظ — ظهرت في صفحة «أبرز الفرق» فورًا.</div>
+      <div id="team2-players" style="display:none; margin-top:18px;">
+        <h3 id="team2-players-title" style="font-size:17px; font-weight:800; margin-bottom:10px;">لاعبو الفرقة</h3>
+        <div id="team2-players-list"></div>
+        <div class="field"><label for="player-name">اسم اللاعب</label>
+          <input type="text" id="player-name" placeholder="مثال: أحمد">
+        </div>
+        <div class="field"><label>صورة اللاعب</label>
+          <div class="photo-row">
+            <img id="player-photo-preview" class="team-photo-preview" alt="" style="display:none">
+            <label class="photo-pick" for="player-photo-input">اختار صورة</label>
+            <button type="button" class="photo-remove" id="player-photo-remove" style="display:none">إزالة الصورة</button>
+          </div>
+          <input type="file" id="player-photo-input" accept="image/*" style="display:none">
+          <div class="hint">صورة اللاعب بتتقصّ 256px عشان ما تكبّرش حجم البيانات.</div>
+        </div>
+        <div class="field"><label for="player-role">المركز</label>
+          <select id="player-role">
+            <option value="gk">حارس مرمى</option>
+            <option value="def">دفاع</option>
+            <option value="mid" selected>وسط</option>
+            <option value="att">هجوم</option>
+          </select>
+        </div>
+        <div class="field"><label>المكان</label>
+          <div class="seg">
+            <button type="button" id="player-starter-btn" class="on-starter">أساسي</button>
+            <button type="button" id="player-bench-btn">دكة</button>
+          </div>
+        </div>
+        <button class="save-btn" type="button" id="player-add-btn">إضافة لاعب</button>
+        <button class="save-btn grey" type="button" id="player-cancel-edit-btn" style="display:none; margin-top:10px">إلغاء التعديل</button>
+        <div class="msg ok" id="player-msg">تم الحفظ — ظهر في صفحة الفرقة فورًا.</div>
+      </div>
     </div>
     <footer><p>إعدادات لوحة تحكم المهندس جلال — التعديلات بتظهر فورًا.</p></footer>
   </section>
@@ -666,7 +767,8 @@ function seedState(){
       ]
     },
     fixedWeekly: [ {weekday: 6, hour: 18, team: 'فريق النجوم'} ], // السبت 6 مساءً ثابتة
-    slots: slots
+    slots: slots,
+    teams: [] // فرق الملعب — بتتضاف من إعدادات المهندس جلال بس
   };
 }
 
@@ -882,10 +984,19 @@ function renderPublic(){
   var d = addDays(pitchToday(), selectedDayOffset);
   var s = slotStatus(d, publicSelected.hour);
   var tel = (state.settings.supervisorPhone||'').replace(/[^0-9+]/g,'');
+  var teamCell = '';
+  if(s.team){
+    /* اسم الفرقة لينك لصفحتها لو فيه فرقة بنفس الاسم بالظبط،
+       ولو مفيش فرقة مطابقة يفضل نص عادي زي ما هو. */
+    var mt = findTeamByName(s.team);
+    teamCell = mt
+      ? '<a href="#/team/' + escapeHtml(mt.id) + '">' + escapeHtml(s.team) + '</a>'
+      : '<b>' + escapeHtml(s.team) + '</b>';
+  }
   var rows = '<div class="row"><span>اليوم</span><b>'+DOW_AR[d.getDay()]+' '+d.getDate()+'</b></div>'
     + '<div class="row"><span>الساعة</span><b>'+hourLabel(publicSelected.hour)+'</b></div>'
     + '<div class="row"><span>الحالة</span><b>'+statusText(s.status)+'</b></div>'
-    + (s.team ? '<div class="row"><span>الفرقة</span><b>'+escapeHtml(s.team)+'</b></div>' : '');
+    + (s.team ? '<div class="row"><span>الفرقة</span>' + teamCell + '</div>' : '');
   var callHtml = '';
   if(s.status==='free'){
     callHtml = '<a class="call-btn" href="tel:'+tel+'">حجز <span class="ring-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></span><small>الاتصال بالكابتانو بلال رفعت</small></a>';
@@ -951,6 +1062,7 @@ function renderAdminSettings(){
   var phoneInput = document.getElementById('set-phone');
   if(document.activeElement !== phoneInput) phoneInput.value = state.settings.supervisorPhone || '';
   renderTeamAdmin();
+  renderTeamsAdmin();
 }
 function loadEditor(){
   var title = document.getElementById('editor-title');
@@ -1059,21 +1171,33 @@ function renderAbout(){
     card.addEventListener('click', function(){ openMemberModal(parseInt(card.dataset.i, 10)); });
   });
 }
-/* --- نافذة منبثقة لعضو فريق العمل: دوس على الاسم في «تعرف علينا» --- */
-function openMemberModal(i){
-  var m = getTeam()[i]; if(!m) return;
-  var photo = document.getElementById('member-modal-photo');
-  var letter = (m.name || '?').trim().charAt(0);
-  photo.innerHTML = m.photo
-    ? '<img src="' + escapeHtml(m.photo) + '" alt="">'
+/* --- نافذة منبثقة لعضو فريق العمل: دوس على الاسم في «تعرف علينا» ---
+   نفس النافذة والمكوّن بيتستخدموا للاعب في صفحة الفرقة (showMemberModal
+   بتاخد الاسم والصورة والدور، وopenMemberModal/openPlayerModal بيملوها). */
+function showMemberModal(name, photo, role){
+  var photoEl = document.getElementById('member-modal-photo');
+  var letter = (name || '?').trim().charAt(0);
+  photoEl.innerHTML = photo
+    ? '<img src="' + escapeHtml(photo) + '" alt="">'
     : '<div class="member-modal-avatar">' + escapeHtml(letter) + '</div>';
-  document.getElementById('member-modal-name').textContent = m.name || '';
-  document.getElementById('member-modal-role').textContent = m.role || '';
+  document.getElementById('member-modal-name').textContent = name || '';
+  document.getElementById('member-modal-role').textContent = role || '';
   var modal = document.getElementById('member-modal');
   modal.classList.remove('closing');
   modal.hidden = false;
   void modal.offsetWidth; // إعادة تشغيل الأنيميشن لو اتفتحت تاني ورا بعض
   document.body.style.overflow = 'hidden';
+}
+function openMemberModal(i){
+  var m = getTeam()[i]; if(!m) return;
+  showMemberModal(m.name, m.photo, m.role);
+}
+function openPlayerModal(teamId, playerId){
+  var t = getTeams().find(function(x){ return x.id === teamId; });
+  if(!t) return;
+  var p = (t.players || []).find(function(x){ return x.id === playerId; });
+  if(!p) return;
+  showMemberModal(p.name, p.photo, roleLabel(p.role));
 }
 function closeMemberModal(){
   var modal = document.getElementById('member-modal');
@@ -1085,6 +1209,109 @@ function closeMemberModal(){
 document.getElementById('member-modal-close').addEventListener('click', closeMemberModal);
 document.getElementById('member-modal-backdrop').addEventListener('click', closeMemberModal);
 document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeMemberModal(); });
+/* --- أبرز فرق ملعب المحترف: الفرق والتشكيلة على الملعب والدكة --- */
+function getTeams(){ return state.teams || []; }
+function newTeamId(prefix){
+  return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+/* التشكيلة: دفاع-وسط-هجوم، والجون دايمًا 1 ومش في الرقم. */
+function formationLabel(t){
+  var f = (t && t.formation) || { def: 2, mid: 2, att: 1 };
+  return 'تشكيلة ' + (f.def || 0) + '-' + (f.mid || 0) + '-' + (f.att || 0);
+}
+function roleLabel(role){
+  return { gk: 'حارس مرمى', def: 'دفاع', mid: 'وسط', att: 'هجوم' }[role] || '';
+}
+/* الفرقة اللي اسمها مطابق بالظبط لاسم الفرقة على الساعة المحجوزة —
+   عشان اسم الفرقة في تفاصيل الساعة يبقى لينك لصفحتها. */
+function findTeamByName(name){
+  var teams = getTeams();
+  for(var i = 0; i < teams.length; i++){
+    if((teams[i].name || '') === name) return teams[i];
+  }
+  return null;
+}
+function renderTeams(){
+  var list = document.getElementById('teams-list');
+  var teams = getTeams();
+  if(!teams.length){
+    list.innerHTML = '<div class="empty">لسه مفيش فرق مضافة — تابعنا.</div>';
+    return;
+  }
+  var html = '';
+  teams.forEach(function(t){
+    var letter = (t.name || '?').trim().charAt(0);
+    var avatar = t.photo
+      ? '<img class="team-photo" src="' + escapeHtml(t.photo) + '" alt="">'
+      : '<div class="team-avatar">' + escapeHtml(letter) + '</div>';
+    var n = (t.players || []).length;
+    html += '<div class="team-card" data-id="' + escapeHtml(t.id) + '">'
+      + avatar
+      + '<div class="who"><b>' + escapeHtml(t.name || '') + '</b><span>' + n + ' لاعب • ' + formationLabel(t) + '</span></div>'
+      + '</div>';
+  });
+  list.innerHTML = html;
+  list.querySelectorAll('.team-card').forEach(function(card){
+    card.addEventListener('click', function(){ location.hash = '#/team/' + card.dataset.id; });
+  });
+}
+/* صفحة الفرقة: التشكيلة مرسومة على الملعب — صفوف من فوق لتحت: الهجوم،
+   الوسط، الدفاع، الجون — وتحت الملعب الدكة. */
+var currentTeamId = null;
+function renderTeamDetail(){
+  var box = document.getElementById('team-detail');
+  var t = null;
+  getTeams().forEach(function(x){ if(x.id === currentTeamId) t = x; });
+  if(!t){
+    box.innerHTML = '<div class="empty">الفرقة دي مش موجودة.</div>';
+    return;
+  }
+  var players = t.players || [];
+  var starters = players.filter(function(p){ return p.starter; });
+  var bench = players.filter(function(p){ return !p.starter; });
+  var letter = (t.name || '?').trim().charAt(0);
+  var headAvatar = t.photo
+    ? '<img class="team-photo" src="' + escapeHtml(t.photo) + '" alt="">'
+    : '<div class="team-avatar">' + escapeHtml(letter) + '</div>';
+  var html = '<div class="team-head">' + headAvatar
+    + '<div class="who"><b>' + escapeHtml(t.name || '') + '</b><span>' + formationLabel(t) + ' • ' + players.length + ' لاعب</span></div></div>';
+  html += '<div class="pitch">';
+  [['att'], ['mid'], ['def'], ['gk']].forEach(function(r){
+    var role = r[0];
+    var rp = starters.filter(function(p){ return p.role === role; });
+    if(!rp.length) return;
+    html += '<div class="pitch-row" data-role="' + role + '">';
+    rp.forEach(function(p){
+      var pl = (p.name || '?').trim().charAt(0);
+      var av = p.photo
+        ? '<img src="' + escapeHtml(p.photo) + '" alt="">'
+        : '<div class="pitch-avatar">' + escapeHtml(pl) + '</div>';
+      html += '<div class="pitch-player" data-team="' + escapeHtml(t.id) + '" data-player="' + escapeHtml(p.id) + '">' + av + '<span>' + escapeHtml(p.name || '') + '</span></div>';
+    });
+    html += '</div>';
+  });
+  html += '</div>';
+  html += '<h3 class="bench-title">الدكة</h3>';
+  if(!bench.length){
+    html += '<div class="empty">مفيش لاعبين على الدكة.</div>';
+  } else {
+    html += '<div class="team-list">';
+    bench.forEach(function(p){
+      var pl = (p.name || '?').trim().charAt(0);
+      var av = p.photo
+        ? '<img class="team-photo" src="' + escapeHtml(p.photo) + '" alt="">'
+        : '<div class="team-avatar">' + escapeHtml(pl) + '</div>';
+      html += '<div class="team-card" data-team="' + escapeHtml(t.id) + '" data-player="' + escapeHtml(p.id) + '">' + av
+        + '<div class="who"><b>' + escapeHtml(p.name || '') + '</b><span>' + escapeHtml(roleLabel(p.role)) + '</span></div></div>';
+    });
+    html += '</div>';
+  }
+  box.innerHTML = html;
+  box.querySelectorAll('.pitch-player, .team-card').forEach(function(el){
+    el.addEventListener('click', function(){ openPlayerModal(el.dataset.team, el.dataset.player); });
+  });
+}
+
 /* --- إدارة فريق العمل من لوحة التحكم --- */
 function renderTeamAdmin(){
   var box = document.getElementById('team-admin-list');
@@ -1124,11 +1351,12 @@ function setTeamPhoto(dataUrl){
   if(teamPhotoData){ prev.src = teamPhotoData; prev.style.display = 'block'; rm.style.display = 'inline-block'; }
   else { prev.removeAttribute('src'); prev.style.display = 'none'; rm.style.display = 'none'; }
 }
-/* --- محرر قص صورة عضو فريق العمل ---
-   الصورة بتتخزن مربعة 512px بجودة عالية (بدل 256px) عشان ما تبكسلش
-   لما تكبّر في النافذة المنبثقة، والقص بيتظبط بالسحب والتكبير جوه الدايرة. */
-var photoCrop = {img: null, original: '', scale: 1, base: 1, ox: 0, oy: 0, zoom: 1};
-var CROP_BOX = 280, CROP_OUT = 512;
+/* --- محرر قص الصور (فريق العمل + شعار الفرقة + صور اللاعبين) ---
+   حجم الإخراج كبارامتر: 512px بجودة 0.92 لفريق العمل وشعار الفرقة
+   (عشان ما تبكسلش لما تكبّر)، و256px بجودة 0.85 لصور اللاعبين
+   (عشان حجم مستند الفرقة ما يكبرش). والقص بيتظبط بالسحب والتكبير جوه الدايرة. */
+var photoCrop = {img: null, original: '', scale: 1, base: 1, ox: 0, oy: 0, zoom: 1, outSize: 512, quality: 0.92, onDone: null};
+var CROP_BOX = 280;
 function cropFitScale(imgW, imgH, box){
   return box / Math.min(imgW, imgH);
 }
@@ -1160,8 +1388,11 @@ function cropLayout(keepCenter){
   }
   cropDraw();
 }
-function openCropEditor(img, originalDataUrl){
+function openCropEditor(img, originalDataUrl, outSize, quality, onDone){
   photoCrop.img = img; photoCrop.original = originalDataUrl || '';
+  photoCrop.outSize = outSize || 512;
+  photoCrop.quality = quality || 0.92;
+  photoCrop.onDone = onDone || setTeamPhoto;
   photoCrop.zoom = 1;
   var slider = document.getElementById('crop-zoom');
   if(slider) slider.value = '1';
@@ -1176,15 +1407,17 @@ function closeCropEditor(){
 }
 function confirmCrop(){
   if(!photoCrop.img){ closeCropEditor(); return; }
+  var done = photoCrop.onDone || setTeamPhoto;
   try{
     var out = document.createElement('canvas');
-    out.width = CROP_OUT; out.height = CROP_OUT;
+    var outSize = photoCrop.outSize || 512;
+    out.width = outSize; out.height = outSize;
     var ctx = out.getContext('2d');
     if(!ctx) throw new Error('no canvas');
-    var k = CROP_OUT / CROP_BOX;
+    var k = outSize / CROP_BOX;
     ctx.drawImage(photoCrop.img, photoCrop.ox * k, photoCrop.oy * k, photoCrop.img.naturalWidth * photoCrop.scale * k, photoCrop.img.naturalHeight * photoCrop.scale * k);
-    setTeamPhoto(out.toDataURL('image/jpeg', 0.92));
-  }catch(e){ setTeamPhoto(photoCrop.original); }
+    done(out.toDataURL('image/jpeg', photoCrop.quality || 0.92));
+  }catch(e){ done(photoCrop.original); }
   closeCropEditor();
 }
 (function(){
@@ -1214,16 +1447,19 @@ function confirmCrop(){
   document.getElementById('crop-confirm-btn').addEventListener('click', confirmCrop);
   document.getElementById('crop-cancel-btn').addEventListener('click', closeCropEditor);
 })();
-function processTeamPhotoFile(file){
+function processPhotoFile(file, outSize, quality, onDone){
   if(!file) return;
   var reader = new FileReader();
   reader.onload = function(){
     var img = new Image();
-    img.onload = function(){ openCropEditor(img, reader.result); };
-    img.onerror = function(){ setTeamPhoto(reader.result); };
+    img.onload = function(){ openCropEditor(img, reader.result, outSize, quality, onDone); };
+    img.onerror = function(){ (onDone || setTeamPhoto)(reader.result); };
     img.src = reader.result;
   };
   reader.readAsDataURL(file);
+}
+function processTeamPhotoFile(file){
+  processPhotoFile(file, 512, 0.92, setTeamPhoto);
 }
 function startTeamEdit(i){
   var m = getTeam()[i]; if(!m) return;
@@ -1242,6 +1478,186 @@ function cancelTeamEdit(){
   setTeamPhoto('');
   document.getElementById('team-add-btn').textContent = 'إضافة للفريق';
   document.getElementById('team-cancel-edit-btn').style.display = 'none';
+}
+
+/* --- إدارة فرق الملعب من إعدادات المهندس جلال (بلال مالوش دعوة بيها) ---
+   الفرقة: اسم + صورة شعار + تشكيلة (دفاع/وسط/هجوم، الجون دايمًا 1).
+   اللاعب: اسم + صورة + مركز + أساسي/دكة — والتبديل بين الأساسي والدكة
+   بزرار واحد. الحفظ عن طريق الأدابتر (diff save) زي باقي البيانات. */
+var editingTeam2Id = null;      // id الفرقة اللي بتتعدل (null = إضافة جديدة)
+var managingTeam2Id = null;     // id الفرقة اللي لاعبيها معروضين تحت
+var team2PhotoData = '';
+var editingPlayerId = null;     // id اللاعب اللي بيتعدل (null = إضافة جديدة)
+var playerPhotoData = '';
+var playerStarter = true;       // أساسي ولا دكة في نموذج اللاعب
+function saveTeamsState(){
+  pruneExpired();
+  DB.save(state);
+}
+function setTeam2Photo(dataUrl){
+  team2PhotoData = dataUrl || '';
+  var prev = document.getElementById('team2-photo-preview');
+  var rm = document.getElementById('team2-photo-remove');
+  if(team2PhotoData){ prev.src = team2PhotoData; prev.style.display = 'block'; rm.style.display = 'inline-block'; }
+  else { prev.removeAttribute('src'); prev.style.display = 'none'; rm.style.display = 'none'; }
+}
+function setPlayerPhoto(dataUrl){
+  playerPhotoData = dataUrl || '';
+  var prev = document.getElementById('player-photo-preview');
+  var rm = document.getElementById('player-photo-remove');
+  if(playerPhotoData){ prev.src = playerPhotoData; prev.style.display = 'block'; rm.style.display = 'inline-block'; }
+  else { prev.removeAttribute('src'); prev.style.display = 'none'; rm.style.display = 'none'; }
+}
+function renderTeamsAdmin(){
+  var box = document.getElementById('teams-admin-list');
+  if(!box) return;
+  var teams = getTeams();
+  if(!teams.length){
+    box.innerHTML = '<div class="empty">مفيش فرق لسه — ضيف أول فرقة من تحت.</div>';
+  } else {
+    var html = '';
+    teams.forEach(function(t){
+      var n = (t.players || []).length;
+      html += '<div class="team-row"><b>' + escapeHtml(t.name || '') + '</b><span>' + n + ' لاعب • ' + formationLabel(t) + '</span>'
+        + '<button type="button" class="team-edit" data-id="' + escapeHtml(t.id) + '" data-act="players">اللاعبون</button>'
+        + '<button type="button" class="team-edit" data-id="' + escapeHtml(t.id) + '" data-act="edit">تعديل</button>'
+        + '<button type="button" class="team-del" data-id="' + escapeHtml(t.id) + '">حذف</button></div>';
+    });
+    box.innerHTML = html;
+    box.querySelectorAll('.team-edit').forEach(function(b){
+      b.addEventListener('click', function(){
+        if(b.dataset.act === 'players') showTeam2Players(b.dataset.id);
+        else startTeam2Edit(b.dataset.id);
+      });
+    });
+    box.querySelectorAll('.team-del').forEach(function(b){
+      b.addEventListener('click', function(){
+        var id = b.dataset.id;
+        state.teams = getTeams().filter(function(t){ return t.id !== id; });
+        if(editingTeam2Id === id) cancelTeam2Edit();
+        if(managingTeam2Id === id){ managingTeam2Id = null; cancelPlayerEdit(); }
+        saveTeamsState();
+        renderTeamsAdmin();
+      });
+    });
+  }
+  // قسم اللاعبين: باين بس لو فيه فرقة مختارة ولسه موجودة
+  var sec = document.getElementById('team2-players');
+  var mt = null;
+  getTeams().forEach(function(t){ if(t.id === managingTeam2Id) mt = t; });
+  if(!mt){ if(sec) sec.style.display = 'none'; return; }
+  if(sec) sec.style.display = 'block';
+  document.getElementById('team2-players-title').textContent = 'لاعبو ' + (mt.name || '');
+  renderTeam2PlayersList(mt);
+}
+function renderTeam2PlayersList(t){
+  var box = document.getElementById('team2-players-list');
+  if(!box) return;
+  var players = t.players || [];
+  if(!players.length){
+    box.innerHTML = '<div class="empty">مفيش لاعبين لسه — ضيف أول لاعب من تحت.</div>';
+    return;
+  }
+  var html = '';
+  players.forEach(function(p){
+    html += '<div class="team-row"><b>' + escapeHtml(p.name || '') + '</b><span>' + escapeHtml(roleLabel(p.role)) + '</span>'
+      + '<button type="button" class="team-edit" data-id="' + escapeHtml(p.id) + '" data-act="place">' + (p.starter ? 'أساسي' : 'دكة') + '</button>'
+      + '<button type="button" class="team-edit" data-id="' + escapeHtml(p.id) + '" data-act="edit">تعديل</button>'
+      + '<button type="button" class="team-del" data-id="' + escapeHtml(p.id) + '">حذف</button></div>';
+  });
+  box.innerHTML = html;
+  box.querySelectorAll('.team-edit').forEach(function(b){
+    b.addEventListener('click', function(){
+      if(b.dataset.act === 'place') togglePlayerPlace(t.id, b.dataset.id);
+      else startPlayerEdit(b.dataset.id);
+    });
+  });
+  box.querySelectorAll('.team-del').forEach(function(b){
+    b.addEventListener('click', function(){
+      var id = b.dataset.id;
+      var team = null;
+      getTeams().forEach(function(x){ if(x.id === t.id) team = x; });
+      if(!team) return;
+      team.players = (team.players || []).filter(function(p){ return p.id !== id; });
+      if(editingPlayerId === id) cancelPlayerEdit();
+      saveTeamsState();
+      renderTeamsAdmin();
+    });
+  });
+}
+function togglePlayerPlace(teamId, playerId){
+  var team = null;
+  getTeams().forEach(function(x){ if(x.id === teamId) team = x; });
+  if(!team) return;
+  var p = null;
+  (team.players || []).forEach(function(x){ if(x.id === playerId) p = x; });
+  if(!p) return;
+  p.starter = !p.starter;
+  saveTeamsState();
+  renderTeamsAdmin();
+}
+function showTeam2Players(id){
+  managingTeam2Id = id;
+  cancelPlayerEdit();
+  renderTeamsAdmin();
+  scrollToEl(document.getElementById('team2-players'));
+}
+function startTeam2Edit(id){
+  var t = null;
+  getTeams().forEach(function(x){ if(x.id === id) t = x; });
+  if(!t) return;
+  editingTeam2Id = id;
+  document.getElementById('team2-name').value = t.name || '';
+  var f = t.formation || { def: 2, mid: 2, att: 1 };
+  document.getElementById('team2-def').value = f.def;
+  document.getElementById('team2-mid').value = f.mid;
+  document.getElementById('team2-att').value = f.att;
+  setTeam2Photo(t.photo || '');
+  document.getElementById('team2-add-btn').textContent = 'حفظ التعديل';
+  document.getElementById('team2-cancel-edit-btn').style.display = 'block';
+  scrollToEl(document.getElementById('team2-name'));
+}
+function cancelTeam2Edit(){
+  editingTeam2Id = null;
+  document.getElementById('team2-name').value = '';
+  document.getElementById('team2-def').value = 2;
+  document.getElementById('team2-mid').value = 2;
+  document.getElementById('team2-att').value = 1;
+  setTeam2Photo('');
+  document.getElementById('team2-add-btn').textContent = 'إضافة الفرقة';
+  document.getElementById('team2-cancel-edit-btn').style.display = 'none';
+}
+function syncPlayerPlaceUI(){
+  var s = document.getElementById('player-starter-btn'), b = document.getElementById('player-bench-btn');
+  s.className = playerStarter ? 'on-starter' : '';
+  b.className = playerStarter ? '' : 'on-bench';
+}
+function startPlayerEdit(id){
+  var team = null;
+  getTeams().forEach(function(x){ if(x.id === managingTeam2Id) team = x; });
+  if(!team) return;
+  var p = null;
+  (team.players || []).forEach(function(x){ if(x.id === id) p = x; });
+  if(!p) return;
+  editingPlayerId = id;
+  document.getElementById('player-name').value = p.name || '';
+  document.getElementById('player-role').value = p.role || 'mid';
+  playerStarter = !!p.starter;
+  syncPlayerPlaceUI();
+  setPlayerPhoto(p.photo || '');
+  document.getElementById('player-add-btn').textContent = 'حفظ التعديل';
+  document.getElementById('player-cancel-edit-btn').style.display = 'block';
+  scrollToEl(document.getElementById('player-name'));
+}
+function cancelPlayerEdit(){
+  editingPlayerId = null;
+  document.getElementById('player-name').value = '';
+  document.getElementById('player-role').value = 'mid';
+  playerStarter = true;
+  syncPlayerPlaceUI();
+  setPlayerPhoto('');
+  document.getElementById('player-add-btn').textContent = 'إضافة لاعب';
+  document.getElementById('player-cancel-edit-btn').style.display = 'none';
 }
 
 /* --- الرقم السري لإعدادات لوحة تحكم المهندس جلال ---
@@ -1304,7 +1720,9 @@ function router(){
   var admSet = document.getElementById('view-admin-settings');
   var pin = document.getElementById('view-pin');
   var abt = document.getElementById('view-about');
-  pub.classList.remove('active'); log.classList.remove('active'); adm.classList.remove('active'); admSet.classList.remove('active'); pin.classList.remove('active'); abt.classList.remove('active');
+  var tms = document.getElementById('view-teams');
+  var tm = document.getElementById('view-team');
+  pub.classList.remove('active'); log.classList.remove('active'); adm.classList.remove('active'); admSet.classList.remove('active'); pin.classList.remove('active'); abt.classList.remove('active'); tms.classList.remove('active'); tm.classList.remove('active');
   if(hash.indexOf('#/admin/settings')===0){
     if(isAdmin()){
       if(isEngineerUnlocked()){ admSet.classList.add('active'); renderAdminSettings(); }
@@ -1318,6 +1736,11 @@ function router(){
   } else if(hash.indexOf('#/admin')===0){
     if(isAdmin()){ adm.classList.add('active'); renderAdmin(); }
     else { log.classList.add('active'); document.getElementById('login-msg').style.display='none'; }
+  } else if(hash.indexOf('#/teams')===0){
+    tms.classList.add('active'); renderTeams();
+  } else if(hash.indexOf('#/team/')===0){
+    currentTeamId = hash.slice(7).split('/')[0].split('?')[0].split('#')[0];
+    tm.classList.add('active'); renderTeamDetail();
   } else if(hash.indexOf('#/about')===0){
     abt.classList.add('active'); renderAbout();
   } else {
@@ -1373,6 +1796,73 @@ document.getElementById('team-photo-remove').addEventListener('click', function(
   setTeamPhoto('');
   document.getElementById('team-photo-input').value = '';
 });
+/* --- إدارة فرق الملعب (إعدادات المهندس بس) --- */
+document.getElementById('team2-add-btn').addEventListener('click', function(){
+  var name = document.getElementById('team2-name').value.trim();
+  if(!name){ alert('اكتب اسم الفرقة الأول.'); return; }
+  var def = parseInt(document.getElementById('team2-def').value, 10) || 0;
+  var mid = parseInt(document.getElementById('team2-mid').value, 10) || 0;
+  var att = parseInt(document.getElementById('team2-att').value, 10) || 0;
+  var teams = getTeams();
+  var newId = null;
+  if(editingTeam2Id){
+    var t = null;
+    teams.forEach(function(x){ if(x.id === editingTeam2Id) t = x; });
+    if(t){
+      t.name = name;
+      t.formation = { def: def, mid: mid, att: att };
+      t.photo = team2PhotoData || '';
+    }
+  } else {
+    newId = newTeamId('t');
+    teams.push({ id: newId, name: name, photo: team2PhotoData || '', formation: { def: def, mid: mid, att: att }, players: [] });
+  }
+  state.teams = teams;
+  saveTeamsState();
+  cancelTeam2Edit();
+  // الفرقة الجديدة تتفتح لاعبوها على طول عشان تضيف لاعبينها
+  if(newId) managingTeam2Id = newId;
+  renderTeamsAdmin();
+  var m = document.getElementById('team2-msg'); m.style.display='block';
+  setTimeout(function(){ m.style.display='none'; }, 3000);
+});
+document.getElementById('team2-cancel-edit-btn').addEventListener('click', cancelTeam2Edit);
+document.getElementById('team2-photo-input').addEventListener('change', function(){ processPhotoFile(this.files && this.files[0], 512, 0.92, setTeam2Photo); });
+document.getElementById('team2-photo-remove').addEventListener('click', function(){
+  setTeam2Photo('');
+  document.getElementById('team2-photo-input').value = '';
+});
+document.getElementById('player-add-btn').addEventListener('click', function(){
+  if(!managingTeam2Id){ alert('اختار فرقة الأول من قايمة الفرق.'); return; }
+  var team = null;
+  getTeams().forEach(function(x){ if(x.id === managingTeam2Id) team = x; });
+  if(!team) return;
+  var name = document.getElementById('player-name').value.trim();
+  if(!name){ alert('اكتب اسم اللاعب الأول.'); return; }
+  var role = document.getElementById('player-role').value;
+  var rec = { id: editingPlayerId || newTeamId('p'), name: name, photo: playerPhotoData || '', role: role, starter: playerStarter };
+  team.players = team.players || [];
+  if(editingPlayerId){
+    var idx = -1;
+    team.players.forEach(function(p, i){ if(p.id === editingPlayerId) idx = i; });
+    if(idx >= 0) team.players[idx] = rec;
+  } else {
+    team.players.push(rec);
+  }
+  saveTeamsState();
+  cancelPlayerEdit();
+  renderTeamsAdmin();
+  var pm = document.getElementById('player-msg'); pm.style.display='block';
+  setTimeout(function(){ pm.style.display='none'; }, 3000);
+});
+document.getElementById('player-cancel-edit-btn').addEventListener('click', cancelPlayerEdit);
+document.getElementById('player-photo-input').addEventListener('change', function(){ processPhotoFile(this.files && this.files[0], 256, 0.85, setPlayerPhoto); });
+document.getElementById('player-photo-remove').addEventListener('click', function(){
+  setPlayerPhoto('');
+  document.getElementById('player-photo-input').value = '';
+});
+document.getElementById('player-starter-btn').addEventListener('click', function(){ playerStarter = true; syncPlayerPlaceUI(); });
+document.getElementById('player-bench-btn').addEventListener('click', function(){ playerStarter = false; syncPlayerPlaceUI(); });
 document.getElementById('login-form').addEventListener('submit', function(e){
   e.preventDefault();
   var u = document.getElementById('login-user').value.trim();
