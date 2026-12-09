@@ -13,7 +13,7 @@
                              { supervisorPhone, team }
    - collection «teams»:     وثيقة لكل فرقة (صفحة «أبرز فرق ملعب المحترف»)
                              { name, photo, formation: {def, mid, att},
-                               players: [{id, name, photo, role, starter}] }
+                               players: [{id, name, nick, photo, role, starter}] }
                              الجون دايمًا 1 ومش في التشكيلة.
                              القراءة للكل، والكتابة للمهندس جلال بس (من
                              إعداداته المحمية بالرقم السري) — لما قواعد
@@ -312,7 +312,7 @@ export async function initFirebase(config) {
       photo: t.photo || '',
       formation: t.formation || { def: 2, mid: 2, att: 1 },
       players: (t.players || []).map(function (p) {
-        return { id: p.id, name: p.name || '', photo: p.photo || '', role: p.role || 'mid', starter: !!p.starter };
+        return { id: p.id, name: p.name || '', nick: p.nick || '', photo: p.photo || '', role: p.role || 'mid', starter: !!p.starter };
       })
     };
   }
