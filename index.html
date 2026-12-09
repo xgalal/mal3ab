@@ -727,7 +727,7 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
             <button type="button" class="photo-remove" id="player-photo-remove" style="display:none">إزالة الصورة</button>
           </div>
           <input type="file" id="player-photo-input" accept="image/*" style="display:none">
-          <div class="hint">صورة اللاعب بتتقصّ 192px عشان حجمها يبقى صغير والجودة تفضل كويسة.</div>
+          <div class="hint">صورة اللاعب بتتقصّ 384px عشان تفضل واضحة ومش تبكسل على الموبايل.</div>
         </div>
         <div class="field"><label for="player-role">المركز</label>
           <select id="player-role">
@@ -1758,7 +1758,8 @@ function setTeamPhoto(dataUrl){
 }
 /* --- محرر قص الصور (فريق العمل + شعار الفرقة + صور اللاعبين) ---
    حجم الإخراج كبارامتر: 512px بجودة 0.92 لفريق العمل وشعار الفرقة
-   (عشان ما تبكسلش لما تكبّر)، و192px بجودة 0.8 لصور اللاعبين (صغيرة والجودة كويسة)
+   (عشان ما تبكسلش لما تكبّر)، و384px بجودة 0.85 لصور اللاعبين (واضحة على
+   شاشات الموبايل عالية الدقة — بتتعرض لحد 128px في النافذة و110px في بطاقة الكابتن)
    (عشان حجم مستند الفرقة ما يكبرش). والقص بيتظبط بالسحب والتكبير جوه الدايرة. */
 var photoCrop = {img: null, original: '', scale: 1, base: 1, ox: 0, oy: 0, zoom: 1, outSize: 512, quality: 0.92, onDone: null};
 var CROP_BOX = 280;
@@ -2457,7 +2458,7 @@ document.getElementById('player-add-btn').addEventListener('click', function(){
   setTimeout(function(){ pm.style.display='none'; }, 3000);
 });
 document.getElementById('player-cancel-edit-btn').addEventListener('click', cancelPlayerEdit);
-document.getElementById('player-photo-input').addEventListener('change', function(){ processPhotoFile(this.files && this.files[0], 192, 0.8, setPlayerPhoto); });
+document.getElementById('player-photo-input').addEventListener('change', function(){ processPhotoFile(this.files && this.files[0], 384, 0.85, setPlayerPhoto); });
 document.getElementById('player-photo-remove').addEventListener('click', function(){
   setPlayerPhoto('');
   document.getElementById('player-photo-input').value = '';
