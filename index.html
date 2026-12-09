@@ -192,9 +192,9 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
    الشرائح بتتسحب بالماوس أو باللمس (Pointer Events) — اللمس مش
    بيسكرول الصفحة وهي ساحبة عشان touch-action:none على الشريحة. */
 .pitch-admin{margin-top:10px;}
-.pitch-admin .pitch-player, .admin-bench .pitch-player{touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none;}
-.pitch-admin .pitch-player img, .admin-bench .pitch-player img{-webkit-user-drag:none;}
-.pitch-admin .pitch-player:active, .admin-bench .pitch-player:active{cursor:grabbing;}
+.pitch-admin .pitch-player, #team2-players .admin-bench .pitch-player{touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none;}
+.pitch-admin .pitch-player img, #team2-players .admin-bench .pitch-player img{-webkit-user-drag:none;}
+.pitch-admin .pitch-player:active, #team2-players .admin-bench .pitch-player:active{cursor:grabbing;}
 .pitch-player.drag-src{opacity:.35;}
 .pitch-row.drop-hot, .admin-bench.drop-hot{outline:2px dashed #fff; outline-offset:-4px; background:rgba(255,255,255,.16);}
 .drag-ghost{position:fixed; z-index:300; width:64px; text-align:center; pointer-events:none; opacity:.95; transform:translate(-50%,-65%) scale(1.1); filter:drop-shadow(0 12px 18px rgba(0,0,0,.45));}
@@ -204,7 +204,10 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 /* مكان فاضي في التشكيلة: دايرة متقطعة باسم المركز — في الإدارة هدف سحب صالح */
 .pitch-slot{width:64px; text-align:center;}
 .pitch-slot .slot-circle{width:52px; height:52px; border-radius:50%; border:2px dashed rgba(255,255,255,.75); display:flex; align-items:center; justify-content:center; margin:0 auto; background:rgba(255,255,255,.08);}
-.pitch-slot .slot-circle span{font-size:10.5px; font-weight:800; color:rgba(255,255,255,.92); text-shadow:0 1px 3px rgba(0,0,0,.5);}
+.pitch-slot .slot-circle span{font-size:14px; font-weight:800; color:rgba(255,255,255,.95); text-shadow:0 1px 3px rgba(0,0,0,.5); letter-spacing:.5px;}
+.pitch-slot .slot-name{display:block; margin-top:3px; font-size:10px; font-weight:700; line-height:1.3; color:rgba(255,255,255,.95); text-shadow:0 1px 3px rgba(0,0,0,.65); text-align:center;}
+.pitch-slot.drop-hot .slot-circle{outline:2px dashed #fff; outline-offset:2px; background:rgba(255,255,255,.3);}
+.pitch-player .pos-tag{display:block; font-size:9.5px; font-weight:800; color:#FFE9A8; letter-spacing:.5px; line-height:1.3; margin-top:1px; text-shadow:0 1px 3px rgba(0,0,0,.5);}
 /* ===== أنيميشن دخول الفرقة (v53): الملعب بينزل من فوق بنطّة،
    واللاعبين بيتساقطوا من السما واحد ورا التاني (الجون الأول وبعدين
    الدفاع والوسط والهجوم) بنطّة وارتداد على الأرض، والدكة بعدهم،
@@ -371,8 +374,10 @@ footer .credit-name{font-weight:800; color:#1a1a1a; font-size:15px;}
 .team-card .who b{font-size:17px; color:#1a1a1a; display:block;}
 .team-card .who span{font-size:13.5px; color:var(--muted);}
 .team-call{flex:none; background:linear-gradient(135deg,#FF2A3C,#C00510); color:#fff; border:none; border-radius:999px; padding:10px 16px; font-size:14px; font-weight:800; text-decoration:none; box-shadow:var(--shadow-red);}
-.team-row{display:flex; align-items:center; gap:10px; background:#FBFBFC; border:1.5px solid #D8D8DE; border-radius:12px; padding:11px 13px; margin-bottom:8px; font-size:14.5px;}
-.team-row b{flex:1;}
+.team-row{display:flex; align-items:center; flex-wrap:wrap; gap:8px 10px; background:#FBFBFC; border:1.5px solid #D8D8DE; border-radius:12px; padding:11px 13px; margin-bottom:8px; font-size:14.5px;}
+.team-row b{flex:1 1 140px; min-width:0; overflow-wrap:anywhere;}
+.team-row-btns{display:flex; gap:8px; flex-wrap:wrap; margin-inline-start:auto;}
+.team-row-btns .team-edit,.team-row-btns .team-del{white-space:nowrap;}
 .team-row span{color:var(--muted); font-size:13px;}
 .team-del{flex:none; background:#fff; color:var(--red); border:1.5px solid #F5C2C2; border-radius:10px; padding:7px 12px; font-weight:700; font-size:13.5px;}
 footer .admin-link{display:inline-block; margin-top:12px; color:#fff; background:#111; padding:11px 20px; border-radius:999px; font-size:13.5px; font-weight:700; text-decoration:none; box-shadow:0 8px 20px rgba(0,0,0,.25); min-height:44px;}
@@ -732,12 +737,9 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
         </div>
         <input type="file" id="team2-photo-input" accept="image/*" style="display:none">
       </div>
-      <div class="field"><label>التشكيلة (الجون دايمًا 1)</label>
-        <div style="display:flex; gap:8px;">
-          <div style="flex:1"><label for="team2-def" style="font-size:13px">دفاع</label><input type="number" id="team2-def" min="0" max="6" value="2"></div>
-          <div style="flex:1"><label for="team2-mid" style="font-size:13px">وسط</label><input type="number" id="team2-mid" min="0" max="6" value="2"></div>
-          <div style="flex:1"><label for="team2-att" style="font-size:13px">هجوم</label><input type="number" id="team2-att" min="0" max="6" value="1"></div>
-        </div>
+      <div class="field"><label for="team2-formation">التشكيلة</label>
+        <select id="team2-formation"></select>
+        <div class="hint" id="team2-formation-hint"></div>
       </div>
       <div class="field"><label for="team2-about">تفاصيل عن الفرقة <span style="color:#888; font-weight:400">(اختياري — بتظهر لما حد يدوس على لوجو الفرقة)</span></label>
         <textarea id="team2-about" rows="3" placeholder="مثال: فرقة من قرية 11، بتلعب كل جمعة، كسبت دورة رمضان 2025..."></textarea>
@@ -748,6 +750,10 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
       <div id="team2-players" style="display:none; margin-top:18px;">
         <h3 id="team2-players-title" style="font-size:17px; font-weight:800; margin-bottom:6px;">لاعبو الفرقة</h3>
         <p class="hint" style="margin-bottom:10px;">اسحب أي لاعب من الملعب للدكة أو العكس — واللي يتسحب على لاعب تاني يبدّل معاه. دوس على اللاعب عشان تشوف تفاصيله.</p>
+        <div class="field" style="margin-bottom:8px"><label for="team2-formation-live">التشكيلة</label>
+          <select id="team2-formation-live"></select>
+          <div class="hint" id="team2-formation-live-hint"></div>
+        </div>
         <div class="pitch pitch-admin" id="team2-pitch"></div>
         <div id="team2-captain"></div>
         <h3 class="bench-title">الدكة</h3>
@@ -782,10 +788,29 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
         </div>
         <div class="field"><label for="player-role">المركز</label>
           <select id="player-role">
-            <option value="gk">حارس مرمى</option>
-            <option value="def">دفاع</option>
-            <option value="mid" selected>وسط</option>
-            <option value="att">هجوم</option>
+            <optgroup label="حراسة المرمى"><option value="GK">حارس مرمى (GK)</option></optgroup>
+            <optgroup label="الدفاع">
+              <option value="SW">ليبرو (SW)</option>
+              <option value="CB">قلب دفاع (CB)</option>
+              <option value="RB">ظهير أيمن (RB)</option>
+              <option value="LB">ظهير أيسر (LB)</option>
+              <option value="RWB">ظهير جناح أيمن (RWB)</option>
+              <option value="LWB">ظهير جناح أيسر (LWB)</option>
+            </optgroup>
+            <optgroup label="الوسط">
+              <option value="CDM">لاعب وسط دفاعي (CDM)</option>
+              <option value="CM" selected>لاعب وسط محوري (CM)</option>
+              <option value="CAM">لاعب وسط مهاجم (CAM)</option>
+              <option value="RM">لاعب وسط أيمن (RM)</option>
+              <option value="LM">لاعب وسط أيسر (LM)</option>
+            </optgroup>
+            <optgroup label="الهجوم">
+              <option value="RW">جناح أيمن (RW)</option>
+              <option value="LW">جناح أيسر (LW)</option>
+              <option value="SS">مهاجم ثاني (SS)</option>
+              <option value="CF">مهاجم وهمي (CF)</option>
+              <option value="ST">رأس حربة (ST)</option>
+            </optgroup>
           </select>
         </div>
         <div class="field"><label>المكان</label>
@@ -1438,7 +1463,7 @@ function openPlayerModal(teamId, playerId){
   if(!t) return;
   var p = (t.players || []).find(function(x){ return x.id === playerId; });
   if(!p) return;
-  showMemberModal(p.name, p.photo, roleLabel(p.role) + (p.captain ? ' • كابتن الفرقة' : ''), p.nick, p.num, true, p.rating);
+  showMemberModal(p.name, p.photo, positionLabel(p) + (p.captain ? ' • كابتن الفرقة' : ''), p.nick, p.num, true, p.rating);
   /* زرار اتصال بالكابتن — بيظهر لكل الزوار لو الكابتن ليه رقم تليفون */
   var callBtn = document.getElementById('member-call-btn');
   if(callBtn){
@@ -1501,7 +1526,7 @@ function openTeamInfoModal(teamId){
   document.getElementById('team-info-name').textContent = t.name || '';
   var cap = captainOf(t);
   var players = t.players || [];
-  document.getElementById('team-info-meta').textContent = formationLabel(t) + ' • ' + players.length + ' لاعب' + (cap ? ' • الكابتن: ' + cap.name : '');
+  document.getElementById('team-info-meta').textContent = formationLabel(t) + (formationDesc(t) ? ' • ' + formationDesc(t) : '') + ' • ' + players.length + ' لاعب' + (cap ? ' • الكابتن: ' + cap.name : '');
   document.getElementById('team-info-about').textContent = t.about || '';
   var modal = document.getElementById('team-info-modal');
   modal.classList.remove('closing');
@@ -1609,17 +1634,231 @@ function getTeams(){
      الحذف والتعديل واللاعبين بتسكت (الـ id بيبقى undefined فالمقارنة بتفشل). */
   arr.forEach(function(t){
     if(!t.id) t.id = newTeamId('t');
-    (t.players || []).forEach(function(p){ if(!p.id) p.id = newTeamId('p'); });
+    (t.players || []).forEach(function(p){ if(!p.id) p.id = newTeamId('p'); ensurePlayerPos(p); });
   });
   return arr;
 }
 function newTeamId(prefix){
   return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 }
-/* التشكيلة: دفاع-وسط-هجوم، والجون دايمًا 1 ومش في الرقم. */
+/* المراكز الـ17: كل مركز ليه كود إنجليزي قصير (زي PES) واسمه العربي
+   ومنطقته (gk/def/mid/att) وجناحه (يمين/شمال/نص) عشان الترتيب التلقائي. */
+var POSITIONS = {
+  GK:  { name: 'حارس مرمى',      zone: 'gk',  flank: 'c' },
+  SW:  { name: 'ليبرو',           zone: 'def', flank: 'c' },
+  CB:  { name: 'قلب دفاع',       zone: 'def', flank: 'c' },
+  RB:  { name: 'ظهير أيمن',      zone: 'def', flank: 'r' },
+  LB:  { name: 'ظهير أيسر',      zone: 'def', flank: 'l' },
+  RWB: { name: 'ظهير جناح أيمن', zone: 'def', flank: 'r' },
+  LWB: { name: 'ظهير جناح أيسر', zone: 'def', flank: 'l' },
+  CDM: { name: 'لاعب وسط دفاعي', zone: 'mid', flank: 'c' },
+  CM:  { name: 'لاعب وسط محوري', zone: 'mid', flank: 'c' },
+  CAM: { name: 'لاعب وسط مهاجم', zone: 'mid', flank: 'c' },
+  RM:  { name: 'لاعب وسط أيمن',  zone: 'mid', flank: 'r' },
+  LM:  { name: 'لاعب وسط أيسر',  zone: 'mid', flank: 'l' },
+  RW:  { name: 'جناح أيمن',      zone: 'att', flank: 'r' },
+  LW:  { name: 'جناح أيسر',      zone: 'att', flank: 'l' },
+  SS:  { name: 'مهاجم ثاني',     zone: 'att', flank: 'c' },
+  CF:  { name: 'مهاجم وهمي',     zone: 'att', flank: 'c' },
+  ST:  { name: 'رأس حربة',       zone: 'att', flank: 'c' }
+};
+/* التشكيلات العشر الجاهزة: السطور من فوق لتحت (هجوم ثم وسط ثم دفاع ثم
+   حارس)، وكل سطر مراكزه مرتبة من اليمين للشمال عشان تترسم صح في الـ RTL. */
+var FORMATIONS = {
+  '4-2-3-1':   { desc: 'متوازن واستحواذ', lines: [
+    { zone: 'att', positions: ['ST'] },
+    { zone: 'mid', positions: ['RW', 'CAM', 'LW'] },
+    { zone: 'mid', positions: ['CDM', 'CDM'] },
+    { zone: 'def', positions: ['RB', 'CB', 'CB', 'LB'] },
+    { zone: 'gk',  positions: ['GK'] } ] },
+  '4-3-3':     { desc: 'هجومي وضغط عالٍ', lines: [
+    { zone: 'att', positions: ['RW', 'ST', 'LW'] },
+    { zone: 'mid', positions: ['CM', 'CM', 'CM'] },
+    { zone: 'def', positions: ['RB', 'CB', 'CB', 'LB'] },
+    { zone: 'gk',  positions: ['GK'] } ] },
+  '4-4-2':     { desc: 'متوازن ولعب مباشر', lines: [
+    { zone: 'att', positions: ['ST', 'ST'] },
+    { zone: 'mid', positions: ['RM', 'CM', 'CM', 'LM'] },
+    { zone: 'def', positions: ['RB', 'CB', 'CB', 'LB'] },
+    { zone: 'gk',  positions: ['GK'] } ] },
+  '3-5-2':     { desc: 'تحولي ومرتدات سريعة', lines: [
+    { zone: 'att', positions: ['ST', 'ST'] },
+    { zone: 'mid', positions: ['RM', 'CM', 'CM', 'CM', 'LM'] },
+    { zone: 'def', positions: ['CB', 'CB', 'CB'] },
+    { zone: 'gk',  positions: ['GK'] } ] },
+  '3-4-3':     { desc: 'هجومي مكثف وأطراف', lines: [
+    { zone: 'att', positions: ['RW', 'ST', 'LW'] },
+    { zone: 'mid', positions: ['RM', 'CM', 'CM', 'LM'] },
+    { zone: 'def', positions: ['CB', 'CB', 'CB'] },
+    { zone: 'gk',  positions: ['GK'] } ] },
+  '4-1-4-1':   { desc: 'متوازن وتأمين العمق', lines: [
+    { zone: 'att', positions: ['ST'] },
+    { zone: 'mid', positions: ['RM', 'CM', 'CM', 'LM'] },
+    { zone: 'mid', positions: ['CDM'] },
+    { zone: 'def', positions: ['RB', 'CB', 'CB', 'LB'] },
+    { zone: 'gk',  positions: ['GK'] } ] },
+  '3-4-2-1':   { desc: 'هجومي مرن وأنصاف مساحات', lines: [
+    { zone: 'att', positions: ['ST'] },
+    { zone: 'mid', positions: ['CAM', 'CAM'] },
+    { zone: 'mid', positions: ['RM', 'CM', 'CM', 'LM'] },
+    { zone: 'def', positions: ['CB', 'CB', 'CB'] },
+    { zone: 'gk',  positions: ['GK'] } ] },
+  '3-2-4-1':   { desc: 'استحواذ وضغط عكسي', lines: [
+    { zone: 'att', positions: ['ST'] },
+    { zone: 'mid', positions: ['RM', 'CM', 'CM', 'LM'] },
+    { zone: 'mid', positions: ['CDM', 'CDM'] },
+    { zone: 'def', positions: ['CB', 'CB', 'CB'] },
+    { zone: 'gk',  positions: ['GK'] } ] },
+  '5-3-2':     { desc: 'دفاعي صلب ومرتدات طويلة', lines: [
+    { zone: 'att', positions: ['ST', 'ST'] },
+    { zone: 'mid', positions: ['CM', 'CM', 'CM'] },
+    { zone: 'def', positions: ['RWB', 'CB', 'CB', 'CB', 'LWB'] },
+    { zone: 'gk',  positions: ['GK'] } ] },
+  '4-1-2-1-2': { desc: 'هجومي ضيق وتمريرات قصيرة', lines: [
+    { zone: 'att', positions: ['ST', 'ST'] },
+    { zone: 'mid', positions: ['CAM'] },
+    { zone: 'mid', positions: ['CM', 'CM'] },
+    { zone: 'mid', positions: ['CDM'] },
+    { zone: 'def', positions: ['RB', 'CB', 'CB', 'LB'] },
+    { zone: 'gk',  positions: ['GK'] } ] }
+};
+var FORMATION_KEYS = Object.keys(FORMATIONS);
+var DEFAULT_FORMATION = '4-2-3-1';
+/* مركز اللاعب المحدد، مع رجوع تلقائي من المنطقة القديمة للفرق اللي اتحفظت
+   قبل المراكز (gk→GK، def→CB، mid→CM، att→ST). */
+function playerPos(p){
+  if (p && POSITIONS[p.pos]) return p.pos;
+  return defaultPosForRole(p && p.role);
+}
+function defaultPosForRole(role){
+  return role === 'gk' ? 'GK' : role === 'def' ? 'CB' : role === 'att' ? 'ST' : 'CM';
+}
+function zoneOfPos(pos){ return POSITIONS[pos] ? POSITIONS[pos].zone : 'mid'; }
+function flankOfPos(pos){ return POSITIONS[pos] ? POSITIONS[pos].flank : 'c'; }
+function positionLabel(p){ return POSITIONS[playerPos(p)] ? POSITIONS[playerPos(p)].name : roleLabel(p && p.role); }
+function ensurePlayerPos(p){
+  if (!p.pos || !POSITIONS[p.pos]) p.pos = defaultPosForRole(p.role);
+  if (!p.role) p.role = zoneOfPos(p.pos);
+}
+/* سطور التشكيلة: للمفاتيح الجاهزة من الجدول، وللتشكيلات القديمة
+   {def,mid,att} بتتولد سطور بنفس الأعداد (دفاع CB ووسط CM وهجوم ST) —
+   فالفرق المحفوظة قبل كده بتفضل شغالة زي ما هي. */
+function formationLines(t){
+  var f = t && t.formation;
+  if (typeof f === 'string' && FORMATIONS[f]) return FORMATIONS[f].lines;
+  if (f && typeof f === 'object'){
+    var rep = function(pos, n){ var a = []; for (var i = 0; i < n; i++) a.push(pos); return a; };
+    var lines = [];
+    if (f.att > 0) lines.push({ zone: 'att', positions: rep('ST', f.att) });
+    if (f.mid > 0) lines.push({ zone: 'mid', positions: rep('CM', f.mid) });
+    if (f.def > 0) lines.push({ zone: 'def', positions: rep('CB', f.def) });
+    lines.push({ zone: 'gk', positions: ['GK'] });
+    return lines;
+  }
+  return FORMATIONS[DEFAULT_FORMATION].lines;
+}
+function formationSlots(t){
+  var slots = [];
+  formationLines(t).forEach(function (line){
+    line.positions.forEach(function (pos){ slots.push({ pos: pos, zone: line.zone }); });
+  });
+  return slots;
+}
+/* التشكيلة: دفاع-وسط-هجوم، والجون دايمًا 1 ومش في الرقم. للمفاتيح
+   الجاهزة بيرجّع الرقم نفسه، وللتشكيلات القديمة بيرجّع أعدادها. */
 function formationLabel(t){
-  var f = (t && t.formation) || { def: 2, mid: 2, att: 1 };
-  return 'تشكيلة ' + (f.def || 0) + '-' + (f.mid || 0) + '-' + (f.att || 0);
+  var f = t && t.formation;
+  if (typeof f === 'string' && FORMATIONS[f]) return 'تشكيلة ' + f;
+  if (f && typeof f === 'object') return 'تشكيلة ' + (f.def || 0) + '-' + (f.mid || 0) + '-' + (f.att || 0);
+  return 'تشكيلة ' + DEFAULT_FORMATION;
+}
+function formationDesc(t){
+  var f = t && t.formation;
+  if (typeof f === 'string' && FORMATIONS[f]) return FORMATIONS[f].desc;
+  return '';
+}
+/* أول خانة فاضية في منطقة معينة (أو في أي منطقة لو مفيش منطقة). */
+function firstFreeSlotPos(team, zone){
+  var starters = (team.players || []).filter(function (p){ return p.starter; });
+  var taken = {};
+  starters.forEach(function (p){ taken[playerPos(p)] = true; });
+  var slots = formationSlots(team);
+  for (var i = 0; i < slots.length; i++){
+    if ((!zone || slots[i].zone === zone) && !taken[slots[i].pos]) return slots[i].pos;
+  }
+  return null;
+}
+/* إعادة ترتيب اللاعبين الأساسيين تلقائيًا على شكل التشكيلة: كل لاعب بياخد
+   أنسب خانة فاضية (نفس المركز أولًا، ثم نفس المنطقة والجناح، ثم نفس
+   المنطقة)، والحارس بياخد خانة الحارس بس، والزيادة عن الـ11 بتنزل دكة.
+   الكابتن والأرقام صفات في اللاعب نفسه فبتفضل زي ما هي. */
+function autoArrangeTeam(team){
+  var players = team.players || [];
+  var starters = players.filter(function(p){ return p.starter; });
+  var slots = formationSlots(team);
+  var taken = {};
+  var assigned = {};
+  var changed = false;
+  function slotScore(p, s){
+    var pp = playerPos(p);
+    if (pp === 'GK') return s.pos === 'GK' ? 100 : -1;
+    if (s.pos === 'GK') return -1;
+    if (pp === s.pos) return 100;
+    if (zoneOfPos(pp) === s.zone) return flankOfPos(pp) === flankOfPos(s.pos) ? 70 : 50;
+    if (flankOfPos(pp) !== 'c' && flankOfPos(pp) === flankOfPos(s.pos)) return 20;
+    return 5;
+  }
+  /* أولًا: كل لاعب مركزه موجود في التشكيلة بياخده. */
+  starters.forEach(function(p){
+    ensurePlayerPos(p);
+    for (var i = 0; i < slots.length; i++){
+      if (!taken[i] && slots[i].pos === playerPos(p)){ taken[i] = true; assigned[p.id] = i; break; }
+    }
+  });
+  /* ثانيًا: الباقي بياخد أنسب خانة فاضية، واللي ملهوش خانة بينزل دكة. */
+  starters.forEach(function(p){
+    if (assigned[p.id] !== undefined) return;
+    var best = -1, bestScore = -1;
+    for (var j = 0; j < slots.length; j++){
+      if (taken[j]) continue;
+      var sc = slotScore(p, slots[j]);
+      if (sc > bestScore){ bestScore = sc; best = j; }
+    }
+    if (best >= 0 && bestScore >= 0){
+      taken[best] = true; assigned[p.id] = best;
+      if (playerPos(p) !== slots[best].pos){ p.pos = slots[best].pos; p.role = slots[best].zone; changed = true; }
+    } else if (p.starter){
+      p.starter = false; changed = true;
+    }
+  });
+  return changed;
+}
+/* خيارات مختار التشكيلة: الرقم + الوصف لكل تشكيلة. لو التشكيلة الحالية
+   مخصصة (قديمة) بيتحط اختيار أول بيوضّح كده. */
+function formationOptionsHtml(selected, customLabel){
+  var html = '';
+  if (!selected || !FORMATIONS[selected]){
+    html += '<option value="" selected>' + (customLabel || 'تشكيلة مخصصة — اختار تشكيلة جاهزة') + '</option>';
+  }
+  FORMATION_KEYS.forEach(function(k){
+    html += '<option value="' + k + '"' + (k === selected ? ' selected' : '') + '>' + k + ' — ' + FORMATIONS[k].desc + '</option>';
+  });
+  return html;
+}
+/* سطر وصف التشكيلة: الرقم + الوصف + عدد كل منطقة. */
+function formationHintText(t){
+  var c = { gk: 0, def: 0, mid: 0, att: 0 };
+  formationLines(t).forEach(function(line){ c[line.zone] += line.positions.length; });
+  var s = formationLabel(t);
+  var d = formationDesc(t);
+  if (d) s += ' — ' + d;
+  return s + ': حارس ' + c.gk + '، دفاع ' + c.def + '، وسط ' + c.mid + '، هجوم ' + c.att;
+}
+function updateFormationHint(){
+  var sel = document.getElementById('team2-formation');
+  var hint = document.getElementById('team2-formation-hint');
+  if (!sel || !hint) return;
+  hint.textContent = formationHintText({ formation: sel.value || DEFAULT_FORMATION });
 }
 function roleLabel(role){
   return { gk: 'حارس مرمى', def: 'دفاع', mid: 'وسط', att: 'هجوم' }[role] || '';
@@ -1670,35 +1909,44 @@ function renderTeams(){
     card.addEventListener('click', function(){ location.hash = '#/team/' + card.dataset.id; });
   });
 }
-/* عدد أماكن كل دور في التشكيلة: الجون دايمًا 1، والباقي من التشكيلة. */
-function formationCounts(t){
-  var f = (t && t.formation) || { def: 2, mid: 2, att: 1 };
-  return { gk: 1, def: Math.max(0, f.def || 0), mid: Math.max(0, f.mid || 0), att: Math.max(0, f.att || 0) };
-}
 /* --- أنيميشن دخول الفرقة (v52): الملعب يفتح، واللاعبين يظهروا واحد ورا
    التاني بالترتيب: الجون الأول، وبعدين الدفاع، الوسط، الهجوم — وبعدين
    الدكة، وفي الآخر عرض الكابتن. الدخول بيتلعب مرة واحدة بس لما الفرقة
    تتفتح، مش مع كل تحديث لحظي (التحديث كل 30 ثانية والمزامنة بيعيدوا
    الرسم من غير ما يعيدوا الأنيميشن). */
-/* ترتيب الظهور */
-var ENTRANCE_ORDER = ['gk', 'def', 'mid', 'att'];
+/* توقيت الدخول */
 var ENTRANCE_BASE_MS = 300;   /* بعد ما الملعب ينزل */
 var ENTRANCE_STEP_MS = 110;   /* بين كل لاعب واللي بعده */
 var ENTRANCE_PLAYER_MS = 800; /* مدة تساقط اللاعب الواحد */
 /* خطة الدخول: تأخير كل لاعب أساسي، والوقت الكلي اللي بعده تظهر الدكة
-   وعرض الكابتن. دالة نقية عشان تتختبر لوحدها. */
+   وعرض الكابتن. دالة نقية عشان تتختبر لوحدها.
+   الترتيب: من ورا لقدام — الجون، الدفاع، الوسط، الهجوم — وجوّه كل منطقة
+   السطر اللي تحت (الأقرب للجون) الأول، وجوّه السطر من اليمين للشمال. */
 function pitchEntrancePlan(t){
   var starters = (t.players || []).filter(function(p){ return p.starter; });
-  var delays = {};
-  var order = 0;
-  ENTRANCE_ORDER.forEach(function(role){
-    starters.filter(function(p){ return p.role === role; }).forEach(function(p){
-      delays[p.id] = ENTRANCE_BASE_MS + order * ENTRANCE_STEP_MS;
-      order++;
-    });
+  var lines = formationLines(t);
+  var zoneRank = { gk: 0, def: 1, mid: 2, att: 3 };
+  function lineOf(pos){
+    for (var i = 0; i < lines.length; i++){
+      var j = lines[i].positions.indexOf(pos);
+      if (j >= 0) return { line: i, slot: j };
+    }
+    return { line: -1, slot: 0 };
+  }
+  var ordered = starters.slice().sort(function(a, b){
+    var za = zoneRank[zoneOfPos(playerPos(a))], zb = zoneRank[zoneOfPos(playerPos(b))];
+    if (za !== zb) return za - zb;
+    var la = lineOf(playerPos(a)), lb = lineOf(playerPos(b));
+    if (la.line !== lb.line) return lb.line - la.line;
+    return la.slot - lb.slot;
   });
-  var total = ENTRANCE_BASE_MS + Math.max(0, order - 1) * ENTRANCE_STEP_MS + ENTRANCE_PLAYER_MS;
-  return { delays: delays, count: order, totalMs: total, benchDelayMs: total, captainDelayMs: total + 300 };
+  var delays = {};
+  ordered.forEach(function(p, i){ delays[p.id] = ENTRANCE_BASE_MS + i * ENTRANCE_STEP_MS; });
+  var total = ordered.length ? ENTRANCE_BASE_MS + (ordered.length - 1) * ENTRANCE_STEP_MS + ENTRANCE_PLAYER_MS : 0;
+  /* بطاقة الكابتن بتطلع بعد ما آخر لاعب ينزل ويخلص هبوطه، وبعد ما الدكة
+     تظهر (الدكة بتظهر بتأخير total وبتاخد 400ms) — فبنستنى 600ms زيادة
+     عشان البطاقة ما تتداخلش مع تساقط اللاعبين ولا مع ظهور الدكة. */
+  return { delays: delays, count: ordered.length, totalMs: total, benchDelayMs: total, captainDelayMs: total + 600 };
 }
 /* الكابتن الحالي للفرقة (واحد بس) — null لو مفيش كابتن معيّن. */
 function captainOf(t){
@@ -1774,7 +2022,7 @@ function captainSpotHtml(t){
     + '<div class="spot-name">' + escapeHtml(cap.name || '') + '</div>'
     + (cap.nick ? '<div class="spot-nick">«' + escapeHtml(cap.nick) + '»</div>' : '')
     + (cap.rating ? '<div class="member-modal-stars" style="margin-top:6px">' + starsHtml(cap.rating) + '</div>' : '')
-    + '<div class="spot-role">' + escapeHtml(roleLabel(cap.role)) + '</div>'
+    + '<div class="spot-role">' + escapeHtml(positionLabel(cap)) + '</div>'
     + '<span class="spot-cap-badge">© كابتن الفرقة</span>';
 }
 function showCaptainSpot(teamId){
@@ -1822,19 +2070,33 @@ function scheduleCaptainSpot(teamId, delayMs){
    في الإدارة: الإفلات عليها بيدخل اللاعب أساسي بدور الصف.
    plan (اختياري): خطة الدخول — كل لاعب بياخد تأخيره من --d. */
 function pitchRowsHtml(t, starters, plan){
-  var counts = formationCounts(t);
+  var lines = formationLines(t);
+  var placed = {};
   var html = '';
-  ['att', 'mid', 'def', 'gk'].forEach(function(role){
-    var count = counts[role];
-    if(!count) return;
-    var rp = starters.filter(function(p){ return p.role === role; });
-    html += '<div class="pitch-row" data-role="' + role + '">';
-    rp.forEach(function(p){
-      html += pitchPlayerHtml(t.id, p, plan ? plan.delays[p.id] : undefined);
+  lines.forEach(function(line){
+    html += '<div class="pitch-row" data-role="' + line.zone + '">';
+    line.positions.forEach(function(pos){
+      var p = null;
+      starters.forEach(function(x){ if(!p && playerPos(x) === pos && !placed[x.id]) p = x; });
+      if(p){
+        placed[p.id] = true;
+        html += pitchPlayerHtml(t.id, p, plan ? plan.delays[p.id] : undefined);
+      } else {
+        html += '<div class="pitch-slot" data-pos="' + pos + '" data-role="' + line.zone + '"><div class="slot-circle"><span>' + pos + '</span></div><span class="slot-name">' + POSITIONS[pos].name + '</span></div>';
+      }
     });
-    for(var i = rp.length; i < count; i++){
-      html += '<div class="pitch-slot" data-role="' + role + '" data-slot="' + (i + 1) + '"><div class="slot-circle"><span>' + roleLabel(role) + '</span></div></div>';
-    }
+    /* لاعب أساسي مركزه مش من خانات التشكيلة (اتعدّل مركزه يدويًا) أو مركزه
+       متكرر أكتر من خاناته (لاعب تالت بنفس المركز) يفضل باين في سطر
+       منطقته — في السطر اللي فيه مركزه لو موجود، وإلا في أول سطر في المنطقة. */
+    starters.forEach(function(p){
+      if(placed[p.id] || zoneOfPos(playerPos(p)) !== line.zone) return;
+      var posInLine = line.positions.indexOf(playerPos(p)) >= 0;
+      var posInZone = lines.some(function(l){ return l.zone === line.zone && l.positions.indexOf(playerPos(p)) >= 0; });
+      if(posInLine || !posInZone){
+        placed[p.id] = true;
+        html += pitchPlayerHtml(t.id, p, plan ? plan.delays[p.id] : undefined);
+      }
+    });
     html += '</div>';
   });
   return html;
@@ -1868,7 +2130,7 @@ function renderTeamDetail(){
     ? '<img class="team-photo team-head-logo" src="' + escapeHtml(t.photo) + '" alt="">'
     : '<div class="team-avatar team-head-logo">' + escapeHtml(letter) + '</div>';
   var html = '<div class="team-head">' + headAvatar
-    + '<div class="who"><b>' + escapeHtml(t.name || '') + '</b><span>' + formationLabel(t) + ' • ' + players.length + ' لاعب</span><span class="hint" style="margin:2px 0 0; font-size:12px;">دوس على لوجو الفرقة عشان تشوف تفاصيلها</span></div></div>';
+    + '<div class="who"><b>' + escapeHtml(t.name || '') + '</b><span>' + formationLabel(t) + (formationDesc(t) ? ' • ' + formationDesc(t) : '') + ' • ' + players.length + ' لاعب</span><span class="hint" style="margin:2px 0 0; font-size:12px;">دوس على لوجو الفرقة عشان تشوف تفاصيلها</span></div></div>';
   html += '<div class="pitch' + (playEnter ? ' pitch-enter' : '') + '">';
   html += pitchRowsHtml(t, starters, plan);
   html += '</div>';
@@ -1879,14 +2141,11 @@ function renderTeamDetail(){
   if(!bench.length){
     html += '<div class="empty' + benchCls + '"' + benchStyle + '>مفيش لاعبين على الدكة.</div>';
   } else {
-    html += '<div class="team-list' + benchCls + '"' + benchStyle + '>';
-    bench.forEach(function(p){
-      var pl = (p.name || '?').trim().charAt(0);
-      var av = p.photo
-        ? '<img class="team-photo" src="' + escapeHtml(p.photo) + '" alt="">'
-        : '<div class="team-avatar">' + escapeHtml(pl) + '</div>';
-      html += '<div class="team-card" data-team="' + escapeHtml(t.id) + '" data-player="' + escapeHtml(p.id) + '">' + av
-        + '<div class="who"><b>' + escapeHtml(p.name || '') + '</b><span>' + (p.num ? '#' + escapeHtml(p.num) + ' • ' : '') + escapeHtml(roleLabel(p.role)) + (p.captain ? ' • كابتن الفرقة' : '') + (p.nick ? ' • «' + escapeHtml(p.nick) + '»' : '') + (p.rating ? ' • ' + starsHtml(p.rating) : '') + '</span></div></div>';
+    /* الدكة للعامة بنفس شكل دكة لوحة الإعدادات: دواير اللاعبين جنب بعض
+       بنفس الشكل والترتيب، مش شرايط تحت بعض. */
+    html += '<div class="admin-bench public-bench' + benchCls + '"' + benchStyle + '>';
+    bench.forEach(function(p, i){
+      html += pitchPlayerHtml(t.id, p, playEnter ? plan.benchDelayMs + i * 70 : undefined);
     });
     html += '</div>';
   }
@@ -1908,8 +2167,8 @@ function renderTeamAdmin(){
   var html = '';
   team.forEach(function(m, i){
     html += '<div class="team-row"><b>' + escapeHtml(m.name || '') + '</b><span>' + escapeHtml(m.role || '') + '</span>'
-      + '<button type="button" class="team-edit" data-i="' + i + '">تعديل</button>'
-      + '<button type="button" class="team-del" data-i="' + i + '">حذف</button></div>';
+      + '<span class="team-row-btns"><button type="button" class="team-edit" data-i="' + i + '">تعديل</button>'
+      + '<button type="button" class="team-del" data-i="' + i + '">حذف</button></span></div>';
   });
   box.innerHTML = html;
   box.querySelectorAll('.team-edit').forEach(function(b){
@@ -2117,9 +2376,9 @@ function renderTeamsAdmin(){
     teams.forEach(function(t){
       var n = (t.players || []).length;
       html += '<div class="team-row"><b>' + escapeHtml(t.name || '') + '</b><span>' + n + ' لاعب • ' + formationLabel(t) + '</span>'
-        + '<button type="button" class="team-edit" data-id="' + escapeHtml(t.id) + '" data-act="players">اللاعبون</button>'
+        + '<span class="team-row-btns"><button type="button" class="team-edit" data-id="' + escapeHtml(t.id) + '" data-act="players">اللاعبون</button>'
         + '<button type="button" class="team-edit" data-id="' + escapeHtml(t.id) + '" data-act="edit">تعديل</button>'
-        + '<button type="button" class="team-del" data-id="' + escapeHtml(t.id) + '">حذف</button></div>';
+        + '<button type="button" class="team-del" data-id="' + escapeHtml(t.id) + '">حذف</button></span></div>';
     });
     box.innerHTML = html;
     box.querySelectorAll('.team-edit').forEach(function(b){
@@ -2146,6 +2405,15 @@ function renderTeamsAdmin(){
   if(!mt){ if(sec) sec.style.display = 'none'; return; }
   if(sec) sec.style.display = 'block';
   document.getElementById('team2-players-title').textContent = 'لاعبو ' + (mt.name || '');
+  /* مختار التشكيلة المباشر في قسم اللاعبين: بيتزامن مع تشكيلة الفرقة
+     الحالية، وتغييره بيرتّب اللاعبين على الشكل الجديد فورًا. */
+  var liveSel = document.getElementById('team2-formation-live');
+  if(liveSel){
+    var liveKey = (typeof mt.formation === 'string' && FORMATIONS[mt.formation]) ? mt.formation : '';
+    liveSel.innerHTML = formationOptionsHtml(liveKey, liveKey ? '' : formationLabel(mt) + ' (مخصصة) — اختار تشكيلة جاهزة');
+    var liveHint = document.getElementById('team2-formation-live-hint');
+    if(liveHint) liveHint.textContent = formationHintText(mt);
+  }
   renderTeam2Pitch(mt);
 }
 /* رسم ملعب إدارة الفرقة على ستايل بيس: الأساسيين في صفوف حسب الدور
@@ -2196,23 +2464,45 @@ function pitchPlayerHtml(teamId, p, delayMs){
     + ((typeof delayMs === 'number') ? ' enter' : '')
     + ((p.captain && captainShown[teamId]) ? ' captain-glow' : '');
   var style = (typeof delayMs === 'number') ? ' style="--d:' + delayMs + 'ms"' : '';
-  return '<div class="' + cls + '"' + style + ' data-team="' + escapeHtml(teamId) + '" data-player="' + escapeHtml(p.id) + '">' + av + (p.captain ? '<b class="cap-badge">C</b>' : '') + (p.num ? '<b class="num-badge">' + escapeHtml(p.num) + '</b>' : '') + '<span>' + escapeHtml(p.name || '') + '</span>' + (p.nick ? '<span class="nick">«' + escapeHtml(p.nick) + '»</span>' : '') + (p.rating ? '<span class="pstars">' + starsHtml(p.rating) + '</span>' : '') + '</div>';
+  return '<div class="' + cls + '"' + style + ' data-team="' + escapeHtml(teamId) + '" data-player="' + escapeHtml(p.id) + '">' + av + (p.captain ? '<b class="cap-badge">C</b>' : '') + (p.num ? '<b class="num-badge">' + escapeHtml(p.num) + '</b>' : '') + '<span>' + escapeHtml(p.name || '') + '</span>' + '<span class="pos-tag">' + playerPos(p) + '</span>' + (p.nick ? '<span class="nick">«' + escapeHtml(p.nick) + '»</span>' : '') + (p.rating ? '<span class="pstars">' + starsHtml(p.rating) + '</span>' : '') + '</div>';
 }
 /* منطق نقل لاعب في إدارة الفرق (بيس) — دالة نقية عشان تتختبر لوحدها:
-   target: {type:'bench'} | {type:'zone', role} | {type:'player', playerId}
-   بترجّع true لو حصل تغيير فعلًا، false لو مفيش حاجة اتغيرت. */
+   target: {type:'bench'} | {type:'slot', pos} | {type:'zone', role} | {type:'player', playerId}
+   بترجّع true لو حصل تغيير فعلًا، false لو مفيش حاجة اتغيرت.
+   الإفلات على خانة بيحط اللاعب في مركزها بالظبط، ولو الخانة مشغولة
+   صاحبها بياخد مكان اللي اتنقل (أو أول خانة فاضية في منطقته). */
 function movePlayer(team, playerId, target){
   var players = team.players || [];
   var p = null, q = null, i;
   for(i = 0; i < players.length; i++){ if(players[i].id === playerId){ p = players[i]; break; } }
   if(!p || !target) return false;
+  players.forEach(ensurePlayerPos);
   if(target.type === 'bench'){
     if(!p.starter) return false;
     p.starter = false;
     return true;
   }
+  if(target.type === 'slot'){
+    var pos = target.pos;
+    if(!pos || !POSITIONS[pos]) return false;
+    if(p.starter && playerPos(p) === pos) return false;
+    var oldPos = playerPos(p), wasStarter = p.starter;
+    for(i = 0; i < players.length; i++){ if(players[i].starter && players[i].id !== p.id && playerPos(players[i]) === pos){ q = players[i]; break; } }
+    p.starter = true; p.pos = pos; p.role = zoneOfPos(pos);
+    if(q){
+      if(wasStarter){ q.pos = oldPos; q.role = zoneOfPos(oldPos); }
+      else {
+        var free = firstFreeSlotPos(team, zoneOfPos(playerPos(q)));
+        if(free){ q.pos = free; q.role = zoneOfPos(free); }
+        else q.starter = false;
+      }
+    }
+    return true;
+  }
   if(target.type === 'zone'){
-    if(p.starter && p.role === target.role) return false;
+    if(p.starter && zoneOfPos(playerPos(p)) === target.role) return false;
+    var freePos = firstFreeSlotPos(team, target.role);
+    p.pos = freePos || defaultPosForRole(target.role);
     p.starter = true;
     p.role = target.role;
     return true;
@@ -2221,10 +2511,11 @@ function movePlayer(team, playerId, target){
     for(i = 0; i < players.length; i++){ if(players[i].id === target.playerId){ q = players[i]; break; } }
     if(!q || q.id === p.id) return false;
     if(p.starter && q.starter){
-      // أساسي على أساسي: تبديل الأدوار (ولو نفس الدور، تبديل ترتيبهم في الصف)
-      var rp = p.role, rq = q.role;
-      p.role = rq; q.role = rp;
-      if(rp === rq){
+      // أساسي على أساسي: تبديل المراكز (ولو نفس المركز، تبديل ترتيبهم في الصف)
+      var pp = playerPos(p), qp = playerPos(q);
+      p.pos = qp; q.pos = pp;
+      p.role = zoneOfPos(qp); q.role = zoneOfPos(pp);
+      if(pp === qp){
         var ip = players.indexOf(p), iq = players.indexOf(q);
         players[ip] = q; players[iq] = p;
       }
@@ -2236,12 +2527,12 @@ function movePlayer(team, playerId, target){
       players[ip2] = q; players[iq2] = p;
       return true;
     }
-    // واحد أساسي والتاني دكة: تبادل الأماكن — اللي من الدكة يطلع أساسي بدور الأساسي
-    var starterRole = p.starter ? p.role : q.role;
+    // واحد أساسي والتاني دكة: تبادل الأماكن — اللي من الدكة يطلع أساسي بمركز الأساسي
+    var spotPos = playerPos(p.starter ? p : q);
     var pWasStarter = p.starter;
     p.starter = q.starter; q.starter = pWasStarter;
     var nowStarter = p.starter ? p : q;
-    nowStarter.role = starterRole;
+    nowStarter.pos = spotPos; nowStarter.role = zoneOfPos(spotPos);
     return true;
   }
   return false;
@@ -2287,11 +2578,34 @@ function resolveDropTarget(x, y){
   var chip = under.closest('.pitch-player[data-player]');
   if(chip && chip.closest('#team2-players')) return { type: 'player', playerId: chip.dataset.player };
   if(under.closest('#team2-bench')) return { type: 'bench' };
-  /* الإفلات على صف نفسه (لاعب أو مكان فاضي) = منطقة بدور الصف بالظبط،
-     من غير ما نعتمد على إحداثيات Y — أدق من حساب الصف من النقطة. */
+  /* الإفلات على خانة فاضية بيستهدف مركزها بالظبط (مش منطقة الصف كلها). */
+  var slot = under.closest('.pitch-slot[data-pos]');
+  if(slot && slot.closest('#team2-pitch')) return { type: 'slot', pos: slot.dataset.pos };
+  /* الإفلات على صف (مش على خانة) = أول خانة فاضية في الصف ده، ولو الصف
+     مليان أول خانة فاضية في نفس المنطقة، ولو المنطقة مليانة أي خانة فاضية. */
   var row = under.closest('.pitch-row[data-role]');
-  if(row && row.closest('#team2-pitch')) return { type: 'zone', role: row.dataset.role };
-  if(under.closest('#team2-pitch')) return { type: 'zone', role: pitchRoleAtY(y) };
+  if(row && row.closest('#team2-pitch')){
+    var team2 = null;
+    getTeams().forEach(function(x){ if(x.id === managingTeam2Id) team2 = x; });
+    var freePos = rowFreeSlotPos(row);
+    if(!freePos && team2) freePos = firstFreeSlotPos(team2, row.dataset.role) || firstFreeSlotPos(team2, null);
+    return freePos ? { type: 'slot', pos: freePos } : null;
+  }
+  /* الإفلات على فراغ الملعب = أول خانة فاضية في أقرب منطقة للنقطة،
+     ولو المنطقة مليانة أي خانة فاضية. */
+  if(under.closest('#team2-pitch')){
+    var team = null;
+    getTeams().forEach(function(x){ if(x.id === managingTeam2Id) team = x; });
+    var zone = pitchRoleAtY(y);
+    var zp = team ? (firstFreeSlotPos(team, zone) || firstFreeSlotPos(team, null)) : null;
+    return zp ? { type: 'slot', pos: zp } : null;
+  }
+  return null;
+}
+/* أول خانة فاضية في سطر الملعب ده (من الـ DOM). */
+function rowFreeSlotPos(row){
+  var slots = row.querySelectorAll('.pitch-slot[data-pos]');
+  for(var i = 0; i < slots.length; i++) return slots[i].dataset.pos;
   return null;
 }
 /* --- سحب وإفلات لاعبين على ستايل بيس (إدارة الفرق) ---
@@ -2315,6 +2629,8 @@ function updateDropHot(x, y){
     if(chip) el = chip.closest('.pitch-row') || chip.closest('.admin-bench') || chip;
   } else if(t && t.type === 'bench'){
     el = document.getElementById('team2-bench');
+  } else if(t && t.type === 'slot'){
+    el = document.querySelector('#team2-pitch .pitch-slot[data-pos="' + t.pos + '"]');
   } else if(t && t.type === 'zone'){
     el = rowForRole(t.role);
   }
@@ -2379,10 +2695,12 @@ function startTeam2Edit(id){
   if(!t) return;
   editingTeam2Id = id;
   document.getElementById('team2-name').value = t.name || '';
-  var f = t.formation || { def: 2, mid: 2, att: 1 };
-  document.getElementById('team2-def').value = f.def;
-  document.getElementById('team2-mid').value = f.mid;
-  document.getElementById('team2-att').value = f.att;
+  var fSel = document.getElementById('team2-formation');
+  if(fSel){
+    var fKey = (typeof t.formation === 'string' && FORMATIONS[t.formation]) ? t.formation : '';
+    fSel.innerHTML = formationOptionsHtml(fKey, fKey ? '' : formationLabel(t) + ' (مخصصة) — اختار تشكيلة جاهزة');
+    updateFormationHint();
+  }
   document.getElementById('team2-about').value = t.about || '';
   setTeam2Photo(t.photo || '');
   document.getElementById('team2-add-btn').textContent = 'حفظ التعديل';
@@ -2392,9 +2710,8 @@ function startTeam2Edit(id){
 function cancelTeam2Edit(){
   editingTeam2Id = null;
   document.getElementById('team2-name').value = '';
-  document.getElementById('team2-def').value = 2;
-  document.getElementById('team2-mid').value = 2;
-  document.getElementById('team2-att').value = 1;
+  var fSel = document.getElementById('team2-formation');
+  if(fSel){ fSel.innerHTML = formationOptionsHtml(DEFAULT_FORMATION, ''); updateFormationHint(); }
   document.getElementById('team2-about').value = '';
   setTeam2Photo('');
   document.getElementById('team2-add-btn').textContent = 'إضافة الفرقة';
@@ -2424,7 +2741,7 @@ function startPlayerEdit(id){
   document.getElementById('player-name').value = p.name || '';
   document.getElementById('player-nick').value = p.nick || '';
   document.getElementById('player-num').value = p.num || '';
-  document.getElementById('player-role').value = p.role || 'mid';
+  document.getElementById('player-role').value = playerPos(p);
   playerStarter = !!p.starter;
   syncPlayerPlaceUI();
   playerCaptain = !!p.captain;
@@ -2442,7 +2759,7 @@ function cancelPlayerEdit(){
   document.getElementById('player-name').value = '';
   document.getElementById('player-nick').value = '';
   document.getElementById('player-num').value = '';
-  document.getElementById('player-role').value = 'mid';
+  document.getElementById('player-role').value = 'CM';
   playerStarter = true;
   syncPlayerPlaceUI();
   playerCaptain = false;
@@ -2597,9 +2914,7 @@ document.getElementById('team-photo-remove').addEventListener('click', function(
 document.getElementById('team2-add-btn').addEventListener('click', function(){
   var name = document.getElementById('team2-name').value.trim();
   if(!name){ alert('اكتب اسم الفرقة الأول.'); return; }
-  var def = parseInt(document.getElementById('team2-def').value, 10) || 0;
-  var mid = parseInt(document.getElementById('team2-mid').value, 10) || 0;
-  var att = parseInt(document.getElementById('team2-att').value, 10) || 0;
+  var formationSel = document.getElementById('team2-formation').value || '';
   var about = document.getElementById('team2-about').value.trim();
   var teams = getTeams();
   var newId = null;
@@ -2608,13 +2923,19 @@ document.getElementById('team2-add-btn').addEventListener('click', function(){
     teams.forEach(function(x){ if(x.id === editingTeam2Id) t = x; });
     if(t){
       t.name = name;
-      t.formation = { def: def, mid: mid, att: att };
+      /* تغيير التشكيلة بيرتّب اللاعبين تلقائيًا على الشكل الجديد؛
+         ولو المختار فاضي (تشكيلة مخصصة قديمة) التشكيلة بتفضل زي ما هي. */
+      var newFormation = formationSel || t.formation;
+      if(t.formation !== newFormation){
+        t.formation = newFormation;
+        autoArrangeTeam(t);
+      }
       t.photo = team2PhotoData || '';
       t.about = about;
     }
   } else {
     newId = newTeamId('t');
-    teams.push({ id: newId, name: name, photo: team2PhotoData || '', about: about, formation: { def: def, mid: mid, att: att }, players: [] });
+    teams.push({ id: newId, name: name, photo: team2PhotoData || '', about: about, formation: formationSel || DEFAULT_FORMATION, players: [] });
   }
   state.teams = teams;
   saveTeamsState();
@@ -2640,9 +2961,10 @@ document.getElementById('player-add-btn').addEventListener('click', function(){
   if(!name){ alert('اكتب اسم اللاعب الأول.'); return; }
   var nick = document.getElementById('player-nick').value.trim();
   var num = document.getElementById('player-num').value.trim();
-  var role = document.getElementById('player-role').value;
+  var pos = document.getElementById('player-role').value || 'CM';
+  var role = zoneOfPos(pos);
   var phone = document.getElementById('player-phone').value.trim();
-  var rec = { id: editingPlayerId || newTeamId('p'), name: name, nick: nick, num: num, photo: playerPhotoData || '', role: role, starter: playerStarter, captain: playerCaptain, rating: playerRating, phone: phone };
+  var rec = { id: editingPlayerId || newTeamId('p'), name: name, nick: nick, num: num, photo: playerPhotoData || '', pos: pos, role: role, starter: playerStarter, captain: playerCaptain, rating: playerRating, phone: phone };
   team.players = team.players || [];
   /* كابتن واحد بس لكل فرقة: لو اللاعب ده اتعيّن كابتن، شيل الشارة من أي لاعب تاني */
   if(playerCaptain){
@@ -2863,6 +3185,32 @@ if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
     navigator.serviceWorker.register('./sw.js').catch(function(){});
   });
 }
+/* تعبئة مختارات التشكيلة (نموذج الفرقة + المختار المباشر في قسم اللاعبين)
+   من جدول التشكيلات العشر — مصدر واحد للحقيقة. */
+function initFormationSelects(){
+  var sel = document.getElementById('team2-formation');
+  if(sel){
+    sel.innerHTML = formationOptionsHtml(DEFAULT_FORMATION, '');
+    sel.addEventListener('change', updateFormationHint);
+    updateFormationHint();
+  }
+  /* المختار المباشر: تغيير التشكيلة من قسم اللاعبين بيرتّب اللاعبين
+     على الشكل الجديد فورًا وبيحفظ. */
+  var liveSel = document.getElementById('team2-formation-live');
+  if(liveSel){
+    liveSel.addEventListener('change', function(){
+      var team = null;
+      getTeams().forEach(function(x){ if(x.id === managingTeam2Id) team = x; });
+      var nf = liveSel.value || '';
+      if(!team || !nf || team.formation === nf) return;
+      team.formation = nf;
+      autoArrangeTeam(team);
+      saveTeamsState();
+      renderTeamsAdmin();
+    });
+  }
+}
+initFormationSelects();
 router();
 </script>
 </body>
