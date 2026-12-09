@@ -161,6 +161,10 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 .seg button.on-booked{background:linear-gradient(135deg,#FF2A3C,#B0050F); border-color:transparent; color:#fff; box-shadow:var(--shadow-red);}
 .seg button.on-starter{background:linear-gradient(135deg,#22B45A,#0E7A34); border-color:transparent; color:#fff; box-shadow:0 10px 22px rgba(22,163,74,.32);}
 .seg button.on-bench{background:linear-gradient(135deg,#8A8F98,#5B6068); border-color:transparent; color:#fff;}
+.seg button.on-captain{background:linear-gradient(135deg,#F5B81E,#C78A00); border-color:transparent; color:#fff; box-shadow:0 10px 22px rgba(245,184,30,.35);}
+/* شارة الكابتن (C) على صورة اللاعب في الملعب والدكة */
+.pitch-player{position:relative;}
+.pitch-player .cap-badge{position:absolute; top:-4px; inset-inline-end:2px; width:20px; height:20px; border-radius:50%; background:var(--red); color:#fff; font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; border:2px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,.3); z-index:2;}
 /* ===== صفحة الفرقة — رسم الملعب والتشكيلة ===== */
 .team-head{display:flex; align-items:center; gap:14px; background:var(--card); border:1.5px solid var(--line); border-radius:20px; padding:16px; box-shadow:0 8px 22px rgba(15,15,20,.06); margin-top:14px;}
 .team-head .who{flex:1; line-height:1.6;}
@@ -660,6 +664,11 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
           <div class="seg">
             <button type="button" id="player-starter-btn" class="on-starter">أساسي</button>
             <button type="button" id="player-bench-btn">دكة</button>
+          </div>
+        </div>
+        <div class="field"><label>كابتن الفرقة</label>
+          <div class="seg">
+            <button type="button" id="player-captain-btn">مش كابتن</button>
           </div>
         </div>
         <button class="save-btn" type="button" id="player-add-btn">إضافة لاعب</button>
@@ -1241,7 +1250,7 @@ function openPlayerModal(teamId, playerId){
   if(!t) return;
   var p = (t.players || []).find(function(x){ return x.id === playerId; });
   if(!p) return;
-  showMemberModal(p.name, p.photo, roleLabel(p.role), p.nick);
+  showMemberModal(p.name, p.photo, roleLabel(p.role) + (p.captain ? ' • كابتن الفرقة' : ''), p.nick);
 }
 /* نافذة اللاعب من إدارة المهندس: نفس النافذة بس فيها زراري تعديل وحذف. */
 function openAdminPlayerModal(teamId, playerId){
@@ -1375,7 +1384,7 @@ function renderTeamDetail(){
       var av = p.photo
         ? '<img src="' + escapeHtml(p.photo) + '" alt="">'
         : '<div class="pitch-avatar">' + escapeHtml(pl) + '</div>';
-      html += '<div class="pitch-player" data-team="' + escapeHtml(t.id) + '" data-player="' + escapeHtml(p.id) + '">' + av + '<span>' + escapeHtml(p.name || '') + '</span>' + (p.nick ? '<span class="nick">«' + escapeHtml(p.nick) + '»</span>' : '') + '</div>';
+      html += '<div class="pitch-player" data-team="' + escapeHtml(t.id) + '" data-player="' + escapeHtml(p.id) + '">' + av + (p.captain ? '<b class="cap-badge">C</b>' : '') + '<span>' + escapeHtml(p.name || '') + '</span>' + (p.nick ? '<span class="nick">«' + escapeHtml(p.nick) + '»</span>' : '') + '</div>';
     });
     html += '</div>';
   });
@@ -1391,7 +1400,7 @@ function renderTeamDetail(){
         ? '<img class="team-photo" src="' + escapeHtml(p.photo) + '" alt="">'
         : '<div class="team-avatar">' + escapeHtml(pl) + '</div>';
       html += '<div class="team-card" data-team="' + escapeHtml(t.id) + '" data-player="' + escapeHtml(p.id) + '">' + av
-        + '<div class="who"><b>' + escapeHtml(p.name || '') + '</b><span>' + escapeHtml(roleLabel(p.role)) + (p.nick ? ' • «' + escapeHtml(p.nick) + '»' : '') + '</span></div></div>';
+        + '<div class="who"><b>' + escapeHtml(p.name || '') + '</b><span>' + escapeHtml(roleLabel(p.role)) + (p.captain ? ' • كابتن الفرقة' : '') + (p.nick ? ' • «' + escapeHtml(p.nick) + '»' : '') + '</span></div></div>';
     });
     html += '</div>';
   }
@@ -1579,6 +1588,7 @@ var team2PhotoData = '';
 var editingPlayerId = null;     // id اللاعب اللي بيتعدل (null = إضافة جديدة)
 var playerPhotoData = '';
 var playerStarter = true;       // أساسي ولا دكة في نموذج اللاعب
+var playerCaptain = false;      // كابتن الفرقة ولا لأ في نموذج اللاعب
 function saveTeamsState(){
   pruneExpired();
   DB.save(state);
@@ -1683,7 +1693,7 @@ function pitchPlayerHtml(teamId, p){
   var av = p.photo
     ? '<img src="' + escapeHtml(p.photo) + '" alt="" draggable="false">'
     : '<div class="pitch-avatar">' + escapeHtml(pl) + '</div>';
-  return '<div class="pitch-player" data-team="' + escapeHtml(teamId) + '" data-player="' + escapeHtml(p.id) + '">' + av + '<span>' + escapeHtml(p.name || '') + '</span>' + (p.nick ? '<span class="nick">«' + escapeHtml(p.nick) + '»</span>' : '') + '</div>';
+  return '<div class="pitch-player" data-team="' + escapeHtml(teamId) + '" data-player="' + escapeHtml(p.id) + '">' + av + (p.captain ? '<b class="cap-badge">C</b>' : '') + '<span>' + escapeHtml(p.name || '') + '</span>' + (p.nick ? '<span class="nick">«' + escapeHtml(p.nick) + '»</span>' : '') + '</div>';
 }
 /* منطق نقل لاعب في إدارة الفرق (بيس) — دالة نقية عشان تتختبر لوحدها:
    target: {type:'bench'} | {type:'zone', role} | {type:'player', playerId}
@@ -1884,6 +1894,11 @@ function syncPlayerPlaceUI(){
   s.className = playerStarter ? 'on-starter' : '';
   b.className = playerStarter ? '' : 'on-bench';
 }
+function syncPlayerCaptainUI(){
+  var c = document.getElementById('player-captain-btn');
+  c.className = playerCaptain ? 'on-captain' : '';
+  c.textContent = playerCaptain ? 'كابتن الفرقة ©' : 'مش كابتن';
+}
 function startPlayerEdit(id){
   var team = null;
   getTeams().forEach(function(x){ if(x.id === managingTeam2Id) team = x; });
@@ -1897,6 +1912,8 @@ function startPlayerEdit(id){
   document.getElementById('player-role').value = p.role || 'mid';
   playerStarter = !!p.starter;
   syncPlayerPlaceUI();
+  playerCaptain = !!p.captain;
+  syncPlayerCaptainUI();
   setPlayerPhoto(p.photo || '');
   document.getElementById('player-add-btn').textContent = 'حفظ التعديل';
   document.getElementById('player-cancel-edit-btn').style.display = 'block';
@@ -1909,6 +1926,8 @@ function cancelPlayerEdit(){
   document.getElementById('player-role').value = 'mid';
   playerStarter = true;
   syncPlayerPlaceUI();
+  playerCaptain = false;
+  syncPlayerCaptainUI();
   setPlayerPhoto('');
   document.getElementById('player-add-btn').textContent = 'إضافة لاعب';
   document.getElementById('player-cancel-edit-btn').style.display = 'none';
@@ -2095,8 +2114,12 @@ document.getElementById('player-add-btn').addEventListener('click', function(){
   if(!name){ alert('اكتب اسم اللاعب الأول.'); return; }
   var nick = document.getElementById('player-nick').value.trim();
   var role = document.getElementById('player-role').value;
-  var rec = { id: editingPlayerId || newTeamId('p'), name: name, nick: nick, photo: playerPhotoData || '', role: role, starter: playerStarter };
+  var rec = { id: editingPlayerId || newTeamId('p'), name: name, nick: nick, photo: playerPhotoData || '', role: role, starter: playerStarter, captain: playerCaptain };
   team.players = team.players || [];
+  /* كابتن واحد بس لكل فرقة: لو اللاعب ده اتعيّن كابتن، شيل الشارة من أي لاعب تاني */
+  if(playerCaptain){
+    team.players.forEach(function(p){ if(p.id !== rec.id) p.captain = false; });
+  }
   if(editingPlayerId){
     var idx = -1;
     team.players.forEach(function(p, i){ if(p.id === editingPlayerId) idx = i; });
@@ -2118,6 +2141,7 @@ document.getElementById('player-photo-remove').addEventListener('click', functio
 });
 document.getElementById('player-starter-btn').addEventListener('click', function(){ playerStarter = true; syncPlayerPlaceUI(); });
 document.getElementById('player-bench-btn').addEventListener('click', function(){ playerStarter = false; syncPlayerPlaceUI(); });
+document.getElementById('player-captain-btn').addEventListener('click', function(){ playerCaptain = !playerCaptain; syncPlayerCaptainUI(); });
 document.getElementById('login-form').addEventListener('submit', function(e){
   e.preventDefault();
   var u = document.getElementById('login-user').value.trim();
