@@ -200,8 +200,39 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 .drag-ghost{position:fixed; z-index:300; width:64px; text-align:center; pointer-events:none; opacity:.95; transform:translate(-50%,-65%) scale(1.1); filter:drop-shadow(0 12px 18px rgba(0,0,0,.45));}
 .admin-bench{display:flex; gap:10px; overflow-x:auto; padding:10px; background:linear-gradient(180deg,#2E9E4F,#1F7A38); border:2px solid rgba(255,255,255,.35); border-radius:18px; margin-top:8px; box-shadow:0 10px 26px rgba(15,15,20,.12); min-height:86px; align-items:center;}
 .admin-bench .pitch-player{flex:none;}
-.pitch-empty, .bench-empty{color:#fff; font-weight:700; font-size:14.5px; text-align:center; padding:18px 10px; line-height:1.8; text-shadow:0 1px 3px rgba(0,0,0,.4);}
-.bench-empty{flex:1;}
+.bench-empty{color:#fff; font-weight:700; font-size:14.5px; text-align:center; padding:18px 10px; line-height:1.8; text-shadow:0 1px 3px rgba(0,0,0,.4); flex:1;}
+/* مكان فاضي في التشكيلة: دايرة متقطعة باسم المركز — في الإدارة هدف سحب صالح */
+.pitch-slot{width:64px; text-align:center;}
+.pitch-slot .slot-circle{width:52px; height:52px; border-radius:50%; border:2px dashed rgba(255,255,255,.75); display:flex; align-items:center; justify-content:center; margin:0 auto; background:rgba(255,255,255,.08);}
+.pitch-slot .slot-circle span{font-size:10.5px; font-weight:800; color:rgba(255,255,255,.92); text-shadow:0 1px 3px rgba(0,0,0,.5);}
+/* ===== أنيميشن دخول الفرقة (v52): الملعب يفتح، اللاعبين يظهروا واحد
+   ورا التاني (الجون الأول وبعدين الدفاع والوسط والهجوم)، والدكة بعدهم،
+   وفي الآخر عرض الكابتن. التأخير بيتحدد من --d لكل لاعب.
+   (الشفافية والحركة جوه الـ keyframes بس — عشان تقليل الحركة
+   prefers-reduced-motion يلغي الأنيميشن واللاعبين يبانوا عادي.) */
+.pitch.pitch-enter{animation:pitchIn .55s ease both;}
+@keyframes pitchIn{from{opacity:0; transform:scale(.94);} to{opacity:1; transform:scale(1);}}
+.pitch-player.enter{animation:playerIn .45s ease both; animation-delay:var(--d, 0s);}
+@keyframes playerIn{from{opacity:0; transform:translateY(10px) scale(.6);} to{opacity:1; transform:translateY(0) scale(1);}}
+.bench-enter{animation:benchIn .4s ease both;}
+@keyframes benchIn{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);}}
+/* عرض كابتن الفرقة: بانر ذهبي بصورته واسمه وشهرته — بيظهر في الآخر */
+.cap-show{display:flex; align-items:center; gap:12px; margin-top:12px; background:linear-gradient(135deg,#FFF7D6,#F5B81E 55%,#E8A100); border:2px solid #fff; border-radius:18px; padding:12px 16px; box-shadow:0 12px 30px rgba(245,184,30,.45);}
+.cap-show[hidden]{display:none;}
+.cap-show.show{animation:capShow .55s cubic-bezier(.2,1.4,.4,1) both;}
+@keyframes capShow{from{opacity:0; transform:translateY(16px) scale(.7);} to{opacity:1; transform:translateY(0) scale(1);}}
+.cap-show img{width:58px; height:58px; border-radius:50%; object-fit:cover; border:3px solid #fff; box-shadow:0 4px 14px rgba(0,0,0,.3); flex:none;}
+.cap-show-avatar{width:58px; height:58px; border-radius:50%; background:linear-gradient(160deg,#17171C,#000); color:#fff; display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:800; border:3px solid #fff; box-shadow:0 4px 14px rgba(0,0,0,.3); flex:none;}
+.cap-show-badge{flex:none; width:30px; height:30px; border-radius:50%; background:var(--red); color:#fff; font-size:16px; font-weight:900; display:flex; align-items:center; justify-content:center; border:2px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,.3);}
+.cap-show-who{flex:1; line-height:1.5; min-width:0;}
+.cap-show-who b{display:block; font-size:17px; color:#1a1a1a;}
+.cap-show-who span{display:block; font-size:13px; font-weight:700; color:#5a4a00;}
+.cap-show-who i{display:block; font-style:normal; font-size:12.5px; font-weight:800; color:#8a6d00; letter-spacing:.5px;}
+/* توهّج ذهبي على شريحة الكابتن في الملعب بعد ما يظهر عرضه */
+.pitch-player.captain-glow img, .pitch-player.captain-glow .pitch-avatar{animation:capGlow 1.6s ease-in-out infinite;}
+@keyframes capGlow{0%,100%{box-shadow:0 0 0 2px #fff, 0 0 0 5px rgba(245,184,30,.9), 0 0 18px rgba(245,184,30,.7);} 50%{box-shadow:0 0 0 2px #fff, 0 0 0 9px rgba(245,184,30,.55), 0 0 26px rgba(245,184,30,.9);}}
+/* زرار تعيين الكابتن جوه نافذة اللاعب (إدارة المهندس بس) */
+.member-modal-actions .captain{background:linear-gradient(135deg,#F5B81E,#C78A00); color:#fff; border-color:transparent;}
 /* زرارا التعديل والحذف جوه نافذة اللاعب — باينين في إدارة المهندس بس */
 .member-modal-actions{display:flex; gap:10px; margin-top:20px;}
 .member-modal-actions[hidden]{display:none;}
@@ -641,6 +672,7 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
         <h3 id="team2-players-title" style="font-size:17px; font-weight:800; margin-bottom:6px;">لاعبو الفرقة</h3>
         <p class="hint" style="margin-bottom:10px;">اسحب أي لاعب من الملعب للدكة أو العكس — واللي يتسحب على لاعب تاني يبدّل معاه. دوس على اللاعب عشان تشوف تفاصيله.</p>
         <div class="pitch pitch-admin" id="team2-pitch"></div>
+        <div id="team2-captain"></div>
         <h3 class="bench-title">الدكة</h3>
         <div class="admin-bench" id="team2-bench"></div>
         <div style="height:18px"></div>
@@ -720,6 +752,7 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
     <div class="member-modal-nick" id="member-modal-nick" style="display:none"></div>
     <div class="member-modal-role" id="member-modal-role"></div>
     <div class="member-modal-actions" id="member-modal-actions" hidden>
+      <button type="button" class="captain" id="member-modal-captain-btn">تعيين كابتن الفريق</button>
       <button type="button" id="member-modal-edit-btn">تعديل</button>
       <button type="button" class="del" id="member-modal-del-btn">حذف</button>
     </div>
@@ -1289,6 +1322,16 @@ function openAdminPlayerModal(teamId, playerId){
   openPlayerModal(teamId, playerId);
   modalPlayerTeamId = teamId; modalPlayerId = playerId;
   document.getElementById('member-modal-actions').hidden = false;
+  syncModalCaptainBtn();
+}
+/* نص زرار الكابتن في النافذة حسب حالة اللاعب المفتوح. */
+function syncModalCaptainBtn(){
+  var b = document.getElementById('member-modal-captain-btn');
+  if(!b) return;
+  var p = null, team = null;
+  getTeams().forEach(function(x){ if(x.id === modalPlayerTeamId) team = x; });
+  if(team) (team.players || []).forEach(function(x){ if(x.id === modalPlayerId) p = x; });
+  b.textContent = (p && p.captain) ? 'إزالة الكابتن' : 'تعيين كابتن الفريق';
 }
 function closeMemberModal(){
   var modal = document.getElementById('member-modal');
@@ -1323,6 +1366,25 @@ document.getElementById('member-modal-del-btn').addEventListener('click', functi
   if(editingPlayerId === pid) cancelPlayerEdit();
   saveTeamsState();
   renderTeamsAdmin();
+});
+/* زرار تعيين/إزالة الكابتن جوه نافذة اللاعب (إدارة المهندس بس — نفس
+   قاعدة نموذج اللاعب: كابتن واحد بس لكل فرقة، والجديد بيشيل الشارة
+   من القديم. النافذة بتتحدث من غير ما تتقفل، والتغيير بيتزامن لحظيًا. */
+document.getElementById('member-modal-captain-btn').addEventListener('click', function(){
+  if(!modalPlayerTeamId || !modalPlayerId) return;
+  var team = null;
+  getTeams().forEach(function(x){ if(x.id === modalPlayerTeamId) team = x; });
+  if(!team) return;
+  var p = null;
+  (team.players || []).forEach(function(x){ if(x.id === modalPlayerId) p = x; });
+  if(!p) return;
+  var makeCaptain = !p.captain;
+  team.players.forEach(function(x){ x.captain = false; });
+  p.captain = makeCaptain;
+  saveTeamsState();
+  renderTeamsAdmin();
+  var tid = modalPlayerTeamId, pid = modalPlayerId;
+  openAdminPlayerModal(tid, pid);
 });
 /* --- أبرز فرق ملعب المحترف: الفرق والتشكيلة على الملعب والدكة --- */
 function getTeams(){
@@ -1379,9 +1441,122 @@ function renderTeams(){
     card.addEventListener('click', function(){ location.hash = '#/team/' + card.dataset.id; });
   });
 }
+/* عدد أماكن كل دور في التشكيلة: الجون دايمًا 1، والباقي من التشكيلة. */
+function formationCounts(t){
+  var f = (t && t.formation) || { def: 2, mid: 2, att: 1 };
+  return { gk: 1, def: Math.max(0, f.def || 0), mid: Math.max(0, f.mid || 0), att: Math.max(0, f.att || 0) };
+}
+/* --- أنيميشن دخول الفرقة (v52): الملعب يفتح، واللاعبين يظهروا واحد ورا
+   التاني بالترتيب: الجون الأول، وبعدين الدفاع، الوسط، الهجوم — وبعدين
+   الدكة، وفي الآخر عرض الكابتن. الدخول بيتلعب مرة واحدة بس لما الفرقة
+   تتفتح، مش مع كل تحديث لحظي (التحديث كل 30 ثانية والمزامنة بيعيدوا
+   الرسم من غير ما يعيدوا الأنيميشن). */
+/* ترتيب الظهور */
+var ENTRANCE_ORDER = ['gk', 'def', 'mid', 'att'];
+var ENTRANCE_BASE_MS = 350;   /* بعد ما الملعب يفتح */
+var ENTRANCE_STEP_MS = 90;    /* بين كل لاعب واللي بعده */
+var ENTRANCE_PLAYER_MS = 450; /* مدة ظهور اللاعب الواحد */
+/* خطة الدخول: تأخير كل لاعب أساسي، والوقت الكلي اللي بعده تظهر الدكة
+   وعرض الكابتن. دالة نقية عشان تتختبر لوحدها. */
+function pitchEntrancePlan(t){
+  var starters = (t.players || []).filter(function(p){ return p.starter; });
+  var delays = {};
+  var order = 0;
+  ENTRANCE_ORDER.forEach(function(role){
+    starters.filter(function(p){ return p.role === role; }).forEach(function(p){
+      delays[p.id] = ENTRANCE_BASE_MS + order * ENTRANCE_STEP_MS;
+      order++;
+    });
+  });
+  var total = ENTRANCE_BASE_MS + Math.max(0, order - 1) * ENTRANCE_STEP_MS + ENTRANCE_PLAYER_MS;
+  return { delays: delays, count: order, totalMs: total, benchDelayMs: total, captainDelayMs: total + 300 };
+}
+/* الكابتن الحالي للفرقة (واحد بس) — null لو مفيش كابتن معيّن. */
+function captainOf(t){
+  var cap = null;
+  (t.players || []).forEach(function(p){ if(p.captain) cap = p; });
+  return cap;
+}
+/* هل عرض الكابتن اتعرض خلاص للفرقة دي (عشان إعادة الرسم ما تخفيهوش). */
+var captainShown = {};
+var captainShowTimer = null;
+/* بانر «كابتن الفرقة»: صورته واسمه وشهرته ورقمه — مخفي لحد ما يتكشف
+   في آخر أنيميشن الدخول، أو ظاهر على طول لو اتعرض قبل كده. */
+function captainShowcaseHtml(t, shown){
+  var cap = captainOf(t);
+  if(!cap) return '';
+  var pl = (cap.name || '?').trim().charAt(0);
+  var av = cap.photo
+    ? '<img src="' + escapeHtml(cap.photo) + '" alt="">'
+    : '<div class="cap-show-avatar">' + escapeHtml(pl) + '</div>';
+  return '<div class="cap-show' + (shown ? ' show' : '') + '" data-team="' + escapeHtml(t.id) + '"' + (shown ? '' : ' hidden') + '>'
+    + '<div class="cap-show-badge">C</div>' + av
+    + '<div class="cap-show-who"><b>' + escapeHtml(cap.name || '') + '</b>'
+    + (cap.nick ? '<span>«' + escapeHtml(cap.nick) + '»</span>' : '')
+    + (cap.num ? '<span>#' + escapeHtml(cap.num) + '</span>' : '')
+    + '<i>كابتن الفرقة</i></div></div>';
+}
+/* إظهار عرض الكابتن: البانر يتبنى من الحالة الحالية (عشان لو الكابتن
+   اتغيّر أثناء الأنيميشن يظهر الجديد) + توهّج ذهبي على شريحته. */
+function revealCaptainShowcase(teamId){
+  var t = null;
+  getTeams().forEach(function(x){ if(x.id === teamId) t = x; });
+  if(!t) return;
+  var cap = captainOf(t);
+  if(!cap) return;
+  captainShown[teamId] = true;
+  document.querySelectorAll('.cap-show[data-team="' + teamId + '"]').forEach(function(el){
+    var tmp = document.createElement('div');
+    tmp.innerHTML = captainShowcaseHtml(t, true);
+    var fresh = tmp.firstChild;
+    if(fresh && el.parentNode) el.parentNode.replaceChild(fresh, el);
+  });
+  document.querySelectorAll('.pitch-player[data-player="' + cap.id + '"]').forEach(function(el){
+    el.classList.add('captain-glow');
+  });
+}
+function scheduleCaptainShowcase(teamId, delayMs){
+  if(captainShowTimer) clearTimeout(captainShowTimer);
+  captainShowTimer = null;
+  var t = null;
+  getTeams().forEach(function(x){ if(x.id === teamId) t = x; });
+  if(!t || !captainOf(t)) return;
+  captainShowTimer = setTimeout(function(){
+    captainShowTimer = null;
+    revealCaptainShowcase(teamId);
+  }, delayMs);
+}
+/* صفوف الملعب (هجوم/وسط/دفاع/جون من فوق لتحت) — مكوّن واحد مشترك بين
+   صفحة الفرقة العامة وملعب إدارة المهندس: كل صف فيه لاعبيه الأساسيين،
+   وباقي أماكن التشكيلة دوائر متقطعة باسم المركز (حتى لو مفيش لاعبين
+   خالص الملعب بيترسم كامل الـ 11 مكان). الأماكن الفاضية هدف سحب صالح
+   في الإدارة: الإفلات عليها بيدخل اللاعب أساسي بدور الصف.
+   plan (اختياري): خطة الدخول — كل لاعب بياخد تأخيره من --d. */
+function pitchRowsHtml(t, starters, plan){
+  var counts = formationCounts(t);
+  var html = '';
+  ['att', 'mid', 'def', 'gk'].forEach(function(role){
+    var count = counts[role];
+    if(!count) return;
+    var rp = starters.filter(function(p){ return p.role === role; });
+    html += '<div class="pitch-row" data-role="' + role + '">';
+    rp.forEach(function(p){
+      html += pitchPlayerHtml(t.id, p, plan ? plan.delays[p.id] : undefined);
+    });
+    for(var i = rp.length; i < count; i++){
+      html += '<div class="pitch-slot" data-role="' + role + '" data-slot="' + (i + 1) + '"><div class="slot-circle"><span>' + roleLabel(role) + '</span></div></div>';
+    }
+    html += '</div>';
+  });
+  return html;
+}
 /* صفحة الفرقة: التشكيلة مرسومة على الملعب — صفوف من فوق لتحت: الهجوم،
    الوسط، الدفاع، الجون — وتحت الملعب الدكة. */
 var currentTeamId = null;
+/* آخر فرقة اتلعب ليها أنيميشن الدخول في صفحة الفرقة — إعادة الرسم لنفس
+   الفرقة (تحديث لحظي/30 ثانية) بترسم من غير أنيميشن، بس إعادة الرسم
+   بعد الفتح بوقت قصير بتكمّل الأنيميشن بدل ما تقطعه. */
+var publicEntrance = { teamId: null, at: 0 };
 function renderTeamDetail(){
   var box = document.getElementById('team-detail');
   var t = null;
@@ -1393,33 +1568,30 @@ function renderTeamDetail(){
   var players = t.players || [];
   var starters = players.filter(function(p){ return p.starter; });
   var bench = players.filter(function(p){ return !p.starter; });
+  var freshEnter = (publicEntrance.teamId !== t.id);
+  if(freshEnter){ publicEntrance.teamId = t.id; publicEntrance.at = Date.now(); }
+  /* إعادة الرسم بعد الفتح بوقت قصير (إعادة توجيه/تحديث لحظي) بتكمّل
+     الأنيميشن بدل ما تقطعه — وبعد 600ms الرسم بيبقى عادي من غيره. */
+  var playEnter = freshEnter || (Date.now() - publicEntrance.at < 600);
+  var plan = playEnter ? pitchEntrancePlan(t) : null;
   var letter = (t.name || '?').trim().charAt(0);
   var headAvatar = t.photo
     ? '<img class="team-photo" src="' + escapeHtml(t.photo) + '" alt="">'
     : '<div class="team-avatar">' + escapeHtml(letter) + '</div>';
   var html = '<div class="team-head">' + headAvatar
     + '<div class="who"><b>' + escapeHtml(t.name || '') + '</b><span>' + formationLabel(t) + ' • ' + players.length + ' لاعب</span></div></div>';
-  html += '<div class="pitch">';
-  [['att'], ['mid'], ['def'], ['gk']].forEach(function(r){
-    var role = r[0];
-    var rp = starters.filter(function(p){ return p.role === role; });
-    if(!rp.length) return;
-    html += '<div class="pitch-row" data-role="' + role + '">';
-    rp.forEach(function(p){
-      var pl = (p.name || '?').trim().charAt(0);
-      var av = p.photo
-        ? '<img src="' + escapeHtml(p.photo) + '" alt="">'
-        : '<div class="pitch-avatar">' + escapeHtml(pl) + '</div>';
-      html += '<div class="pitch-player" data-team="' + escapeHtml(t.id) + '" data-player="' + escapeHtml(p.id) + '">' + av + (p.captain ? '<b class="cap-badge">C</b>' : '') + (p.num ? '<b class="num-badge">' + escapeHtml(p.num) + '</b>' : '') + '<span>' + escapeHtml(p.name || '') + '</span>' + (p.nick ? '<span class="nick">«' + escapeHtml(p.nick) + '»</span>' : '') + '</div>';
-    });
-    html += '</div>';
-  });
+  html += '<div class="pitch' + (playEnter ? ' pitch-enter' : '') + '">';
+  html += pitchRowsHtml(t, starters, plan);
   html += '</div>';
+  /* عرض الكابتن في الآخر — مخفي لحد ما يخلص دخول اللاعبين */
+  if(captainOf(t)) html += captainShowcaseHtml(t, captainShown[t.id] === true);
   html += '<h3 class="bench-title">الدكة</h3>';
+  var benchStyle = playEnter ? ' style="animation-delay:' + plan.benchDelayMs + 'ms"' : '';
+  var benchCls = playEnter ? ' bench-enter' : '';
   if(!bench.length){
-    html += '<div class="empty">مفيش لاعبين على الدكة.</div>';
+    html += '<div class="empty' + benchCls + '"' + benchStyle + '>مفيش لاعبين على الدكة.</div>';
   } else {
-    html += '<div class="team-list">';
+    html += '<div class="team-list' + benchCls + '"' + benchStyle + '>';
     bench.forEach(function(p){
       var pl = (p.name || '?').trim().charAt(0);
       var av = p.photo
@@ -1434,6 +1606,7 @@ function renderTeamDetail(){
   box.querySelectorAll('.pitch-player, .team-card').forEach(function(el){
     el.addEventListener('click', function(){ openPlayerModal(el.dataset.team, el.dataset.player); });
   });
+  if(freshEnter) scheduleCaptainShowcase(t.id, plan.captainDelayMs);
 }
 
 /* --- إدارة فريق العمل من لوحة التحكم --- */
@@ -1679,6 +1852,9 @@ function renderTeamsAdmin(){
 /* رسم ملعب إدارة الفرقة على ستايل بيس: الأساسيين في صفوف حسب الدور
    (هجوم/وسط/دفاع/جون من فوق لتحت)، والدكة شريط تحت الملعب — وكل شريحة
    لاعب بتتسحب بالماوس أو باللمس. */
+/* آخر فرقة اتلعب ليها أنيميشن الدخول في ملعب الإدارة — الحفظ والسحب
+   بيعيدوا الرسم من غير ما يعيدوا الأنيميشن. */
+var adminEntrance = { teamId: null };
 function renderTeam2Pitch(t){
   var pitch = document.getElementById('team2-pitch');
   var benchBox = document.getElementById('team2-bench');
@@ -1686,24 +1862,20 @@ function renderTeam2Pitch(t){
   var players = t.players || [];
   var starters = players.filter(function(p){ return p.starter; });
   var bench = players.filter(function(p){ return !p.starter; });
-  var html = '';
-  var anyStarter = false;
-  [['att'], ['mid'], ['def'], ['gk']].forEach(function(r){
-    var role = r[0];
-    var rp = starters.filter(function(p){ return p.role === role; });
-    if(!rp.length) return;
-    anyStarter = true;
-    html += '<div class="pitch-row" data-role="' + role + '">';
-    rp.forEach(function(p){ html += pitchPlayerHtml(t.id, p); });
-    html += '</div>';
-  });
-  if(!anyStarter) html = '<div class="pitch-empty">مفيش لاعبين أساسيين — ضيف لاعب أساسي من تحت أو اسحب واحد من الدكة.</div>';
-  pitch.innerHTML = html;
+  var playEnter = (adminEntrance.teamId !== t.id);
+  adminEntrance.teamId = t.id;
+  var plan = playEnter ? pitchEntrancePlan(t) : null;
+  pitch.classList.toggle('pitch-enter', playEnter);
+  pitch.innerHTML = pitchRowsHtml(t, starters, plan);
+  var capBox = document.getElementById('team2-captain');
+  if(capBox) capBox.innerHTML = captainOf(t) ? captainShowcaseHtml(t, captainShown[t.id] === true) : '';
   if(!bench.length){
     benchBox.innerHTML = '<div class="bench-empty">الدكة فاضية — اسحب لاعب من الملعب هنا.</div>';
   } else {
     var bh = '';
-    bench.forEach(function(p){ bh += pitchPlayerHtml(t.id, p); });
+    bench.forEach(function(p, i){
+      bh += pitchPlayerHtml(t.id, p, playEnter ? plan.benchDelayMs + i * 70 : undefined);
+    });
     benchBox.innerHTML = bh;
   }
   pitch.querySelectorAll('.pitch-player').forEach(function(el){
@@ -1712,14 +1884,20 @@ function renderTeam2Pitch(t){
   benchBox.querySelectorAll('.pitch-player').forEach(function(el){
     attachPitchDrag(el, t.id, el.dataset.player);
   });
+  if(playEnter) scheduleCaptainShowcase(t.id, plan.captainDelayMs);
 }
-/* شريحة لاعب واحدة (صورة دائرية + اسم) — زي صفحة الفرقة العامة بالظبط. */
-function pitchPlayerHtml(teamId, p){
+/* شريحة لاعب واحدة (صورة دائرية + اسم) — زي صفحة الفرقة العامة بالظبط.
+   delayMs (اختياري): تأخير ظهور الشريحة في أنيميشن الدخول (--d). */
+function pitchPlayerHtml(teamId, p, delayMs){
   var pl = (p.name || '?').trim().charAt(0);
   var av = p.photo
     ? '<img src="' + escapeHtml(p.photo) + '" alt="" draggable="false">'
     : '<div class="pitch-avatar">' + escapeHtml(pl) + '</div>';
-  return '<div class="pitch-player" data-team="' + escapeHtml(teamId) + '" data-player="' + escapeHtml(p.id) + '">' + av + (p.captain ? '<b class="cap-badge">C</b>' : '') + (p.num ? '<b class="num-badge">' + escapeHtml(p.num) + '</b>' : '') + '<span>' + escapeHtml(p.name || '') + '</span>' + (p.nick ? '<span class="nick">«' + escapeHtml(p.nick) + '»</span>' : '') + '</div>';
+  var cls = 'pitch-player'
+    + ((typeof delayMs === 'number') ? ' enter' : '')
+    + ((p.captain && captainShown[teamId]) ? ' captain-glow' : '');
+  var style = (typeof delayMs === 'number') ? ' style="--d:' + delayMs + 'ms"' : '';
+  return '<div class="' + cls + '"' + style + ' data-team="' + escapeHtml(teamId) + '" data-player="' + escapeHtml(p.id) + '">' + av + (p.captain ? '<b class="cap-badge">C</b>' : '') + (p.num ? '<b class="num-badge">' + escapeHtml(p.num) + '</b>' : '') + '<span>' + escapeHtml(p.name || '') + '</span>' + (p.nick ? '<span class="nick">«' + escapeHtml(p.nick) + '»</span>' : '') + '</div>';
 }
 /* منطق نقل لاعب في إدارة الفرق (بيس) — دالة نقية عشان تتختبر لوحدها:
    target: {type:'bench'} | {type:'zone', role} | {type:'player', playerId}
@@ -1810,6 +1988,10 @@ function resolveDropTarget(x, y){
   var chip = under.closest('.pitch-player[data-player]');
   if(chip && chip.closest('#team2-players')) return { type: 'player', playerId: chip.dataset.player };
   if(under.closest('#team2-bench')) return { type: 'bench' };
+  /* الإفلات على صف نفسه (لاعب أو مكان فاضي) = منطقة بدور الصف بالظبط،
+     من غير ما نعتمد على إحداثيات Y — أدق من حساب الصف من النقطة. */
+  var row = under.closest('.pitch-row[data-role]');
+  if(row && row.closest('#team2-pitch')) return { type: 'zone', role: row.dataset.role };
   if(under.closest('#team2-pitch')) return { type: 'zone', role: pitchRoleAtY(y) };
   return null;
 }
@@ -1887,6 +2069,8 @@ window.addEventListener('pointercancel', function(){
 function showTeam2Players(id){
   managingTeam2Id = id;
   cancelPlayerEdit();
+  /* فتح قسم اللاعبين = أنيميشن دخول جديد للملعب */
+  adminEntrance.teamId = null;
   renderTeamsAdmin();
   scrollToEl(document.getElementById('team2-players'));
 }
@@ -2015,6 +2199,8 @@ function router(){
   var hash = location.hash || '#/';
   var routeChanged = (hash !== lastRoute);
   lastRoute = hash;
+  /* الخروج من صفحة فرقة = أنيميشن دخول جديد لما ترجع لأي فرقة تاني */
+  if(hash.indexOf('#/team/') !== 0) publicEntrance.teamId = null;
   var pub = document.getElementById('view-public');
   var log = document.getElementById('view-login');
   var adm = document.getElementById('view-admin');
