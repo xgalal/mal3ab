@@ -111,9 +111,19 @@ export function watchVisits(fn){
 function notify() { listeners.forEach(function (fn) { try { fn(); } catch (e) {} }); }
 
 function toState(slots, fixed, settings, teams) {
-  var s = { version: 2, settings: settings, fixedWeekly: fixed, slots: {}, teams: teams || [] };
+  var s = { version: 2, settings: settings, fixedWeekly: fixed, slots: {}, teams: deepCopyTeams(teams) };
   slots.forEach(function (r) { s.slots[r.date + '|' + r.hour] = { status: r.status, team: r.team || '' }; });
   return s;
+}
+/* نسخة مستقلة من الفرق — لازم تبقى نسخة مش نفس المرجع: لو الحالة
+   والمرآة (parts) شاركوا نفس كائنات الفرق، أي تعديل في الواجهة
+   (إضافة لاعب، سحب لاعب، تغيير كابتن) كان بيعدّل المرآة نفسها،
+   فالمقارنة (diff) كانت بتلاقي مفيش فرق فبتتجاهل الكتابة خالص،
+   والفرق واللاعبين كانوا بيفضلوا في ذاكرة المتصفح بس — لا بيتحفظوا
+   في Firestore ولا بيتزامنوا ولا بيظهروا في الصفحة العامة.
+   الساعات متنسخة أصلًا (كائن جديد لكل ساعة) فمكانتش بتتأثر. */
+function deepCopyTeams(teams) {
+  return JSON.parse(JSON.stringify(teams || []));
 }
 
 export async function initFirebase(config) {
