@@ -176,6 +176,26 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 .pitch-player .pitch-avatar{width:52px; height:52px; border-radius:50%; background:linear-gradient(160deg,#17171C,#000); color:#fff; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:800; border:2px solid #fff; box-shadow:0 4px 12px rgba(0,0,0,.35); margin:0 auto;}
 .pitch-player span{display:block; font-size:11.5px; font-weight:700; color:#fff; line-height:1.4; margin-top:3px; text-shadow:0 1px 3px rgba(0,0,0,.5); word-break:break-word;}
 .pitch-player:active{transform:scale(.94);}
+/* ===== إدارة الفرق على ستايل بيس: ملعب للسحب والإفلات =====
+   الشرائح بتتسحب بالماوس أو باللمس (Pointer Events) — اللمس مش
+   بيسكرول الصفحة وهي ساحبة عشان touch-action:none على الشريحة. */
+.pitch-admin{margin-top:10px;}
+.pitch-admin .pitch-player, .admin-bench .pitch-player{touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none;}
+.pitch-admin .pitch-player img, .admin-bench .pitch-player img{-webkit-user-drag:none;}
+.pitch-admin .pitch-player:active, .admin-bench .pitch-player:active{cursor:grabbing;}
+.pitch-player.drag-src{opacity:.35;}
+.pitch-row.drop-hot, .admin-bench.drop-hot{outline:2px dashed #fff; outline-offset:-4px; background:rgba(255,255,255,.16);}
+.drag-ghost{position:fixed; z-index:300; width:64px; text-align:center; pointer-events:none; opacity:.95; transform:translate(-50%,-65%) scale(1.1); filter:drop-shadow(0 12px 18px rgba(0,0,0,.45));}
+.admin-bench{display:flex; gap:10px; overflow-x:auto; padding:10px; background:linear-gradient(180deg,#2E9E4F,#1F7A38); border:2px solid rgba(255,255,255,.35); border-radius:18px; margin-top:8px; box-shadow:0 10px 26px rgba(15,15,20,.12); min-height:86px; align-items:center;}
+.admin-bench .pitch-player{flex:none;}
+.pitch-empty, .bench-empty{color:#fff; font-weight:700; font-size:14.5px; text-align:center; padding:18px 10px; line-height:1.8; text-shadow:0 1px 3px rgba(0,0,0,.4);}
+.bench-empty{flex:1;}
+/* زرارا التعديل والحذف جوه نافذة اللاعب — باينين في إدارة المهندس بس */
+.member-modal-actions{display:flex; gap:10px; margin-top:20px;}
+.member-modal-actions[hidden]{display:none;}
+.member-modal-actions button{flex:1; border-radius:12px; padding:13px 6px; font-size:15.5px; font-weight:800; border:1.5px solid #D8D8DE; background:#fff; color:#1a1a1a;}
+.member-modal-actions button:active{transform:scale(.97);}
+.member-modal-actions .del{color:var(--red); border-color:#F5C2C2;}
 .switch-row{display:flex; justify-content:space-between; align-items:center; gap:10px; border:1.5px solid #D8D8DE; border-radius:12px; padding:13px 14px; margin-bottom:12px; font-size:15px; font-weight:700; background:#FBFBFC;}
 .switch{position:relative; width:52px; height:30px; flex:none;}
 .switch input{opacity:0; width:0; height:0;}
@@ -605,8 +625,12 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
       <button class="save-btn grey" type="button" id="team2-cancel-edit-btn" style="display:none; margin-top:10px">إلغاء التعديل</button>
       <div class="msg ok" id="team2-msg">تم الحفظ — ظهرت في صفحة «أبرز الفرق» فورًا.</div>
       <div id="team2-players" style="display:none; margin-top:18px;">
-        <h3 id="team2-players-title" style="font-size:17px; font-weight:800; margin-bottom:10px;">لاعبو الفرقة</h3>
-        <div id="team2-players-list"></div>
+        <h3 id="team2-players-title" style="font-size:17px; font-weight:800; margin-bottom:6px;">لاعبو الفرقة</h3>
+        <p class="hint" style="margin-bottom:10px;">اسحب أي لاعب من الملعب للدكة أو العكس — واللي يتسحب على لاعب تاني يبدّل معاه. دوس على اللاعب عشان تشوف تفاصيله.</p>
+        <div class="pitch pitch-admin" id="team2-pitch"></div>
+        <h3 class="bench-title">الدكة</h3>
+        <div class="admin-bench" id="team2-bench"></div>
+        <div style="height:18px"></div>
         <div class="field"><label for="player-name">اسم اللاعب</label>
           <input type="text" id="player-name" placeholder="مثال: أحمد">
         </div>
@@ -666,6 +690,10 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
     <div class="member-modal-photo" id="member-modal-photo"></div>
     <div class="member-modal-name" id="member-modal-name"></div>
     <div class="member-modal-role" id="member-modal-role"></div>
+    <div class="member-modal-actions" id="member-modal-actions" hidden>
+      <button type="button" id="member-modal-edit-btn">تعديل</button>
+      <button type="button" class="del" id="member-modal-del-btn">حذف</button>
+    </div>
   </div>
 </div>
 
@@ -1174,6 +1202,10 @@ function renderAbout(){
 /* --- نافذة منبثقة لعضو فريق العمل: دوس على الاسم في «تعرف علينا» ---
    نفس النافذة والمكوّن بيتستخدموا للاعب في صفحة الفرقة (showMemberModal
    بتاخد الاسم والصورة والدور، وopenMemberModal/openPlayerModal بيملوها). */
+/* اللاعب اللي نافذة تفاصيله مفتوحة من إدارة المهندس (عشان زراري
+   التعديل والحذف) — null في صفحة الفرقة العامة. */
+var modalPlayerTeamId = null;
+var modalPlayerId = null;
 function showMemberModal(name, photo, role){
   var photoEl = document.getElementById('member-modal-photo');
   var letter = (name || '?').trim().charAt(0);
@@ -1182,6 +1214,10 @@ function showMemberModal(name, photo, role){
     : '<div class="member-modal-avatar">' + escapeHtml(letter) + '</div>';
   document.getElementById('member-modal-name').textContent = name || '';
   document.getElementById('member-modal-role').textContent = role || '';
+  // زرارا التعديل والحذف مخفيين افتراضيًا — بيظهروا بس من إدارة المهندس
+  var act = document.getElementById('member-modal-actions');
+  if(act) act.hidden = true;
+  modalPlayerTeamId = null; modalPlayerId = null;
   var modal = document.getElementById('member-modal');
   modal.classList.remove('closing');
   modal.hidden = false;
@@ -1199,16 +1235,52 @@ function openPlayerModal(teamId, playerId){
   if(!p) return;
   showMemberModal(p.name, p.photo, roleLabel(p.role));
 }
+/* نافذة اللاعب من إدارة المهندس: نفس النافذة بس فيها زراري تعديل وحذف. */
+function openAdminPlayerModal(teamId, playerId){
+  var t = null;
+  getTeams().forEach(function(x){ if(x.id === teamId) t = x; });
+  if(!t) return;
+  var p = null;
+  (t.players || []).forEach(function(x){ if(x.id === playerId) p = x; });
+  if(!p) return;
+  openPlayerModal(teamId, playerId);
+  modalPlayerTeamId = teamId; modalPlayerId = playerId;
+  document.getElementById('member-modal-actions').hidden = false;
+}
 function closeMemberModal(){
   var modal = document.getElementById('member-modal');
   if(!modal || modal.hidden) return;
   modal.classList.add('closing');
   document.body.style.overflow = '';
+  var act = document.getElementById('member-modal-actions');
+  if(act) act.hidden = true;
+  modalPlayerTeamId = null; modalPlayerId = null;
   setTimeout(function(){ modal.hidden = true; modal.classList.remove('closing'); }, 240);
 }
 document.getElementById('member-modal-close').addEventListener('click', closeMemberModal);
 document.getElementById('member-modal-backdrop').addEventListener('click', closeMemberModal);
 document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeMemberModal(); });
+/* زرارا التعديل والحذف جوه نافذة اللاعب (إدارة المهندس بس) */
+document.getElementById('member-modal-edit-btn').addEventListener('click', function(){
+  if(!modalPlayerTeamId || !modalPlayerId) return;
+  var tid = modalPlayerTeamId, pid = modalPlayerId;
+  closeMemberModal();
+  managingTeam2Id = tid;
+  renderTeamsAdmin();
+  startPlayerEdit(pid);
+});
+document.getElementById('member-modal-del-btn').addEventListener('click', function(){
+  if(!modalPlayerTeamId || !modalPlayerId) return;
+  var team = null;
+  getTeams().forEach(function(x){ if(x.id === modalPlayerTeamId) team = x; });
+  var pid = modalPlayerId;
+  closeMemberModal();
+  if(!team) return;
+  team.players = (team.players || []).filter(function(p){ return p.id !== pid; });
+  if(editingPlayerId === pid) cancelPlayerEdit();
+  saveTeamsState();
+  renderTeamsAdmin();
+});
 /* --- أبرز فرق ملعب المحترف: الفرق والتشكيلة على الملعب والدكة --- */
 function getTeams(){
   var arr = state.teams || [];
@@ -1518,6 +1590,7 @@ function setPlayerPhoto(dataUrl){
   else { prev.removeAttribute('src'); prev.style.display = 'none'; rm.style.display = 'none'; }
 }
 function renderTeamsAdmin(){
+  if(dragState) return; // ما ترسمش من جديد والمهندس ساحب لاعب
   var box = document.getElementById('teams-admin-list');
   if(!box) return;
   var teams = getTeams();
@@ -1557,54 +1630,216 @@ function renderTeamsAdmin(){
   if(!mt){ if(sec) sec.style.display = 'none'; return; }
   if(sec) sec.style.display = 'block';
   document.getElementById('team2-players-title').textContent = 'لاعبو ' + (mt.name || '');
-  renderTeam2PlayersList(mt);
+  renderTeam2Pitch(mt);
 }
-function renderTeam2PlayersList(t){
-  var box = document.getElementById('team2-players-list');
-  if(!box) return;
+/* رسم ملعب إدارة الفرقة على ستايل بيس: الأساسيين في صفوف حسب الدور
+   (هجوم/وسط/دفاع/جون من فوق لتحت)، والدكة شريط تحت الملعب — وكل شريحة
+   لاعب بتتسحب بالماوس أو باللمس. */
+function renderTeam2Pitch(t){
+  var pitch = document.getElementById('team2-pitch');
+  var benchBox = document.getElementById('team2-bench');
+  if(!pitch || !benchBox) return;
   var players = t.players || [];
-  if(!players.length){
-    box.innerHTML = '<div class="empty">مفيش لاعبين لسه — ضيف أول لاعب من تحت.</div>';
-    return;
-  }
+  var starters = players.filter(function(p){ return p.starter; });
+  var bench = players.filter(function(p){ return !p.starter; });
   var html = '';
-  players.forEach(function(p){
-    html += '<div class="team-row"><b>' + escapeHtml(p.name || '') + '</b><span>' + escapeHtml(roleLabel(p.role)) + '</span>'
-      + '<button type="button" class="team-edit" data-id="' + escapeHtml(p.id) + '" data-act="place">' + (p.starter ? 'أساسي' : 'دكة') + '</button>'
-      + '<button type="button" class="team-edit" data-id="' + escapeHtml(p.id) + '" data-act="edit">تعديل</button>'
-      + '<button type="button" class="team-del" data-id="' + escapeHtml(p.id) + '">حذف</button></div>';
+  var anyStarter = false;
+  [['att'], ['mid'], ['def'], ['gk']].forEach(function(r){
+    var role = r[0];
+    var rp = starters.filter(function(p){ return p.role === role; });
+    if(!rp.length) return;
+    anyStarter = true;
+    html += '<div class="pitch-row" data-role="' + role + '">';
+    rp.forEach(function(p){ html += pitchPlayerHtml(t.id, p); });
+    html += '</div>';
   });
-  box.innerHTML = html;
-  box.querySelectorAll('.team-edit').forEach(function(b){
-    b.addEventListener('click', function(){
-      if(b.dataset.act === 'place') togglePlayerPlace(t.id, b.dataset.id);
-      else startPlayerEdit(b.dataset.id);
-    });
+  if(!anyStarter) html = '<div class="pitch-empty">مفيش لاعبين أساسيين — ضيف لاعب أساسي من تحت أو اسحب واحد من الدكة.</div>';
+  pitch.innerHTML = html;
+  if(!bench.length){
+    benchBox.innerHTML = '<div class="bench-empty">الدكة فاضية — اسحب لاعب من الملعب هنا.</div>';
+  } else {
+    var bh = '';
+    bench.forEach(function(p){ bh += pitchPlayerHtml(t.id, p); });
+    benchBox.innerHTML = bh;
+  }
+  pitch.querySelectorAll('.pitch-player').forEach(function(el){
+    attachPitchDrag(el, t.id, el.dataset.player);
   });
-  box.querySelectorAll('.team-del').forEach(function(b){
-    b.addEventListener('click', function(){
-      var id = b.dataset.id;
-      var team = null;
-      getTeams().forEach(function(x){ if(x.id === t.id) team = x; });
-      if(!team) return;
-      team.players = (team.players || []).filter(function(p){ return p.id !== id; });
-      if(editingPlayerId === id) cancelPlayerEdit();
-      saveTeamsState();
-      renderTeamsAdmin();
-    });
+  benchBox.querySelectorAll('.pitch-player').forEach(function(el){
+    attachPitchDrag(el, t.id, el.dataset.player);
   });
 }
-function togglePlayerPlace(teamId, playerId){
+/* شريحة لاعب واحدة (صورة دائرية + اسم) — زي صفحة الفرقة العامة بالظبط. */
+function pitchPlayerHtml(teamId, p){
+  var pl = (p.name || '?').trim().charAt(0);
+  var av = p.photo
+    ? '<img src="' + escapeHtml(p.photo) + '" alt="" draggable="false">'
+    : '<div class="pitch-avatar">' + escapeHtml(pl) + '</div>';
+  return '<div class="pitch-player" data-team="' + escapeHtml(teamId) + '" data-player="' + escapeHtml(p.id) + '">' + av + '<span>' + escapeHtml(p.name || '') + '</span></div>';
+}
+/* منطق نقل لاعب في إدارة الفرق (بيس) — دالة نقية عشان تتختبر لوحدها:
+   target: {type:'bench'} | {type:'zone', role} | {type:'player', playerId}
+   بترجّع true لو حصل تغيير فعلًا، false لو مفيش حاجة اتغيرت. */
+function movePlayer(team, playerId, target){
+  var players = team.players || [];
+  var p = null, q = null, i;
+  for(i = 0; i < players.length; i++){ if(players[i].id === playerId){ p = players[i]; break; } }
+  if(!p || !target) return false;
+  if(target.type === 'bench'){
+    if(!p.starter) return false;
+    p.starter = false;
+    return true;
+  }
+  if(target.type === 'zone'){
+    if(p.starter && p.role === target.role) return false;
+    p.starter = true;
+    p.role = target.role;
+    return true;
+  }
+  if(target.type === 'player'){
+    for(i = 0; i < players.length; i++){ if(players[i].id === target.playerId){ q = players[i]; break; } }
+    if(!q || q.id === p.id) return false;
+    if(p.starter && q.starter){
+      // أساسي على أساسي: تبديل الأدوار (ولو نفس الدور، تبديل ترتيبهم في الصف)
+      var rp = p.role, rq = q.role;
+      p.role = rq; q.role = rp;
+      if(rp === rq){
+        var ip = players.indexOf(p), iq = players.indexOf(q);
+        players[ip] = q; players[iq] = p;
+      }
+      return true;
+    }
+    if(!p.starter && !q.starter){
+      // دكة على دكة: تبديل ترتيبهم في الدكة
+      var ip2 = players.indexOf(p), iq2 = players.indexOf(q);
+      players[ip2] = q; players[iq2] = p;
+      return true;
+    }
+    // واحد أساسي والتاني دكة: تبادل الأماكن — اللي من الدكة يطلع أساسي بدور الأساسي
+    var starterRole = p.starter ? p.role : q.role;
+    var pWasStarter = p.starter;
+    p.starter = q.starter; q.starter = pWasStarter;
+    var nowStarter = p.starter ? p : q;
+    nowStarter.role = starterRole;
+    return true;
+  }
+  return false;
+}
+/* الدور من مكان الإفلات على الملعب: الصف اللي النقطة جواه، أو أقرب صف ليها،
+   ولو مفيش صفوف خالص (لسه مفيش أساسيين) الربع بتاع الملعب: فوق هجوم،
+   النص الفوقاني وسط، النص التحتاني دفاع، تحت جون. */
+function roleFromPitchFraction(f){
+  if(f < 0.25) return 'att';
+  if(f < 0.5) return 'mid';
+  if(f < 0.75) return 'def';
+  return 'gk';
+}
+function pitchRoleAtY(y){
+  var pitch = document.getElementById('team2-pitch');
+  var rows = pitch ? pitch.querySelectorAll('.pitch-row') : [];
+  var best = null, bestDist = Infinity;
+  for(var i = 0; i < rows.length; i++){
+    var rc = rows[i].getBoundingClientRect();
+    if(rc.height === 0) continue;
+    if(y >= rc.top && y <= rc.bottom) return rows[i].dataset.role;
+    var d = y < rc.top ? rc.top - y : y - rc.bottom;
+    if(d < bestDist){ bestDist = d; best = rows[i].dataset.role; }
+  }
+  if(best) return best;
+  if(pitch){
+    var pr = pitch.getBoundingClientRect();
+    if(pr.height > 0) return roleFromPitchFraction((y - pr.top) / pr.height);
+  }
+  return 'mid';
+}
+function rowForRole(role){
+  var rows = document.querySelectorAll('#team2-pitch .pitch-row');
+  for(var i = 0; i < rows.length; i++){ if(rows[i].dataset.role === role) return rows[i]; }
+  return document.getElementById('team2-pitch');
+}
+/* هدف الإفلات من إحداثيات المؤشر: لاعب تاني (تبديل)، الدكة، منطقة في
+   الملعب (أساسي بالدور بتاع المنطقة)، أو null لو برّه خالص. */
+function resolveDropTarget(x, y){
+  if(!document.elementFromPoint) return null;
+  var under = document.elementFromPoint(x, y);
+  if(!under || !under.closest) return null;
+  var chip = under.closest('.pitch-player[data-player]');
+  if(chip && chip.closest('#team2-players')) return { type: 'player', playerId: chip.dataset.player };
+  if(under.closest('#team2-bench')) return { type: 'bench' };
+  if(under.closest('#team2-pitch')) return { type: 'zone', role: pitchRoleAtY(y) };
+  return null;
+}
+/* --- سحب وإفلات لاعبين على ستايل بيس (إدارة الفرق) ---
+   Pointer Events عشان يشتغل بالماوس وباللمس — HTML5 drag-and-drop
+   مش بيشتغل باللمس خالص. الضغطة القصيرة (حركة أقل من 12px) بتفتح
+   تفاصيل اللاعب بدل ما تسحبه. */
+var dragState = null; // {teamId, playerId, el, ghost, startX, startY, moved, hot}
+var DRAG_MIN_PX = 12;
+function attachPitchDrag(el, teamId, playerId){
+  el.addEventListener('pointerdown', function(e){
+    if(e.pointerType === 'mouse' && e.button !== 0) return;
+    dragState = { teamId: teamId, playerId: playerId, el: el, ghost: null, startX: e.clientX, startY: e.clientY, moved: false, hot: null };
+  });
+}
+function updateDropHot(x, y){
+  if(!dragState) return;
+  var t = resolveDropTarget(x, y);
+  var el = null;
+  if(t && t.type === 'player'){
+    var chip = document.querySelector('#team2-players .pitch-player[data-player="' + t.playerId + '"]');
+    if(chip) el = chip.closest('.pitch-row') || chip.closest('.admin-bench') || chip;
+  } else if(t && t.type === 'bench'){
+    el = document.getElementById('team2-bench');
+  } else if(t && t.type === 'zone'){
+    el = rowForRole(t.role);
+  }
+  if(dragState.hot && dragState.hot !== el) dragState.hot.classList.remove('drop-hot');
+  if(el && el !== dragState.hot) el.classList.add('drop-hot');
+  dragState.hot = el || null;
+}
+window.addEventListener('pointermove', function(e){
+  if(!dragState) return;
+  var dx = e.clientX - dragState.startX, dy = e.clientY - dragState.startY;
+  if(!dragState.moved){
+    if(Math.sqrt(dx*dx + dy*dy) < DRAG_MIN_PX) return;
+    dragState.moved = true;
+    dragState.el.classList.add('drag-src');
+    var g = dragState.el.cloneNode(true);
+    g.classList.add('drag-ghost');
+    g.removeAttribute('data-player'); // الشبح مش هدف إفلات
+    document.body.appendChild(g);
+    dragState.ghost = g;
+  }
+  var gh = dragState.ghost;
+  if(gh){ gh.style.left = e.clientX + 'px'; gh.style.top = e.clientY + 'px'; }
+  updateDropHot(e.clientX, e.clientY);
+});
+window.addEventListener('pointerup', function(e){
+  if(!dragState) return;
+  var d = dragState;
+  dragState = null;
+  if(d.hot) d.hot.classList.remove('drop-hot');
+  if(d.ghost && d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
+  d.el.classList.remove('drag-src');
+  if(!d.moved){ openAdminPlayerModal(d.teamId, d.playerId); return; }
+  var target = resolveDropTarget(e.clientX, e.clientY);
+  if(!target) return;
   var team = null;
-  getTeams().forEach(function(x){ if(x.id === teamId) team = x; });
+  getTeams().forEach(function(x){ if(x.id === d.teamId) team = x; });
   if(!team) return;
-  var p = null;
-  (team.players || []).forEach(function(x){ if(x.id === playerId) p = x; });
-  if(!p) return;
-  p.starter = !p.starter;
-  saveTeamsState();
-  renderTeamsAdmin();
-}
+  if(movePlayer(team, d.playerId, target)){
+    saveTeamsState();
+    renderTeamsAdmin();
+  }
+});
+window.addEventListener('pointercancel', function(){
+  if(!dragState) return;
+  var d = dragState;
+  dragState = null;
+  if(d.hot) d.hot.classList.remove('drop-hot');
+  if(d.ghost && d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
+  d.el.classList.remove('drag-src');
+});
 function showTeam2Players(id){
   managingTeam2Id = id;
   cancelPlayerEdit();
@@ -1912,6 +2147,7 @@ setInterval(function(){
   var ae = document.activeElement;
   if(ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')) return;
   if(selectedSlot) return;
+  if(dragState) return; // المهندس ساحب لاعب — ما تقطعش عليه السحب
   var y = window.scrollY || 0;
   renderAll();
   try{ if(typeof window.scrollTo === 'function') window.scrollTo(0, y); }catch(e){}
