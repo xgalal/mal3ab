@@ -320,9 +320,10 @@ export async function initFirebase(config) {
     return {
       name: t.name || '',
       photo: t.photo || '',
+      about: t.about || '',
       formation: t.formation || { def: 2, mid: 2, att: 1 },
       players: (t.players || []).map(function (p) {
-        return { id: p.id, name: p.name || '', nick: p.nick || '', num: p.num || '', photo: p.photo || '', role: p.role || 'mid', starter: !!p.starter, captain: !!p.captain };
+        return { id: p.id, name: p.name || '', nick: p.nick || '', num: p.num || '', photo: p.photo || '', role: p.role || 'mid', starter: !!p.starter, captain: !!p.captain, rating: (typeof p.rating === 'number' ? p.rating : 0), phone: p.phone || '' };
       })
     };
   }
