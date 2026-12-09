@@ -205,17 +205,52 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 .pitch-slot{width:64px; text-align:center;}
 .pitch-slot .slot-circle{width:52px; height:52px; border-radius:50%; border:2px dashed rgba(255,255,255,.75); display:flex; align-items:center; justify-content:center; margin:0 auto; background:rgba(255,255,255,.08);}
 .pitch-slot .slot-circle span{font-size:10.5px; font-weight:800; color:rgba(255,255,255,.92); text-shadow:0 1px 3px rgba(0,0,0,.5);}
-/* ===== أنيميشن دخول الفرقة (v52): الملعب يفتح، اللاعبين يظهروا واحد
-   ورا التاني (الجون الأول وبعدين الدفاع والوسط والهجوم)، والدكة بعدهم،
-   وفي الآخر عرض الكابتن. التأخير بيتحدد من --d لكل لاعب.
-   (الشفافية والحركة جوه الـ keyframes بس — عشان تقليل الحركة
-   prefers-reduced-motion يلغي الأنيميشن واللاعبين يبانوا عادي.) */
-.pitch.pitch-enter{animation:pitchIn .55s ease both;}
-@keyframes pitchIn{from{opacity:0; transform:scale(.94);} to{opacity:1; transform:scale(1);}}
-.pitch-player.enter{animation:playerIn .45s ease both; animation-delay:var(--d, 0s);}
-@keyframes playerIn{from{opacity:0; transform:translateY(10px) scale(.6);} to{opacity:1; transform:translateY(0) scale(1);}}
+/* ===== أنيميشن دخول الفرقة (v53): الملعب بينزل من فوق بنطّة،
+   واللاعبين بيتساقطوا من السما واحد ورا التاني (الجون الأول وبعدين
+   الدفاع والوسط والهجوم) بنطّة وارتداد على الأرض، والدكة بعدهم،
+   وفي الآخر بطاقة كابتن الفرقة بتظهر كام ثانية وتروح. التأخير بيتحدد
+   من --d لكل لاعب. (الشفافية والحركة جوه الـ keyframes بس — عشان
+   تقليل الحركة prefers-reduced-motion يلغي الأنيميشن واللاعبين
+   يبانوا عادي.) */
+.pitch.pitch-enter{overflow:visible; animation:pitchDrop .7s cubic-bezier(.2,.9,.3,1.2) both;}
+@keyframes pitchDrop{
+  0%{opacity:0; transform:translateY(-48px) scale(.9);}
+  55%{opacity:1; transform:translateY(7px) scale(1.01);}
+  78%{transform:translateY(-2px) scale(1);}
+  100%{opacity:1; transform:translateY(0) scale(1);}
+}
+.pitch-player.enter{animation:playerFall .8s cubic-bezier(.25,.8,.3,1.25) both; animation-delay:var(--d, 0s);}
+@keyframes playerFall{
+  0%{opacity:0; transform:translateY(-120px) scale(.65) rotate(-7deg);}
+  55%{opacity:1; transform:translateY(12px) scale(1.07) rotate(2deg);}
+  78%{transform:translateY(-5px) scale(.99) rotate(0deg);}
+  100%{opacity:1; transform:translateY(0) scale(1) rotate(0deg);}
+}
 .bench-enter{animation:benchIn .4s ease both;}
 @keyframes benchIn{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);}}
+/* بطاقة كابتن الفرقة المؤقتة (v53): بتظهر فوق الملعب كام ثانية عند
+   دخول الفرقة وبعدين بتروح — إطار أحمر×ذهبي، ولوجو الملعب، ورقم كبير. */
+.captain-spot{position:fixed; inset:0; z-index:70; display:flex; align-items:center; justify-content:center; padding:20px;}
+.captain-spot[hidden]{display:none;}
+.captain-spot-backdrop{position:absolute; inset:0; background:rgba(5,5,10,.5); animation:spotFade .35s ease both;}
+.captain-spot-card{position:relative; width:min(320px,88vw); background:#fff; border-radius:26px; padding:20px 20px 22px; text-align:center; border:3px solid transparent; background:linear-gradient(#fff,#fff) padding-box, linear-gradient(135deg,#E30613,#F5B81E,#E30613) border-box; box-shadow:0 30px 70px rgba(0,0,0,.55); animation:spotPop .55s cubic-bezier(.2,1.4,.4,1) both; overflow:hidden;}
+.captain-spot.leaving .captain-spot-card{animation:spotOut .45s ease both;}
+.captain-spot.leaving .captain-spot-backdrop{animation:spotFadeOut .45s ease both;}
+@keyframes spotFade{from{opacity:0;} to{opacity:1;}}
+@keyframes spotFadeOut{from{opacity:1;} to{opacity:0;}}
+@keyframes spotPop{from{opacity:0; transform:scale(.6) translateY(34px) rotate(-3deg);} to{opacity:1; transform:scale(1) translateY(0) rotate(0);}}
+@keyframes spotOut{from{opacity:1; transform:scale(1) translateY(0);} to{opacity:0; transform:scale(.85) translateY(22px);}}
+.captain-spot-card::after{content:''; position:absolute; top:-10%; bottom:-10%; width:60px; background:linear-gradient(100deg, transparent, rgba(255,255,255,.6), transparent); transform:translateX(-140px) skewX(-18deg); animation:spotShine 1.3s ease .45s both; pointer-events:none;}
+@keyframes spotShine{from{transform:translateX(-140px) skewX(-18deg);} to{transform:translateX(420px) skewX(-18deg);}}
+.spot-top{display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;}
+.spot-logo{width:38px; height:38px; object-fit:contain;}
+.spot-num{font-size:42px; font-weight:900; line-height:1; background:linear-gradient(135deg,#E30613,#F5B81E); -webkit-background-clip:text; background-clip:text; color:transparent;}
+.spot-photo img{width:110px; height:110px; border-radius:50%; object-fit:cover; border:4px solid #F5B81E; box-shadow:0 0 0 3px #fff, 0 0 30px rgba(245,184,30,.8); margin:0 auto; display:block;}
+.spot-photo-avatar{width:110px; height:110px; border-radius:50%; background:linear-gradient(160deg,#17171C,#000); color:#fff; display:flex; align-items:center; justify-content:center; font-size:44px; font-weight:800; border:4px solid #F5B81E; box-shadow:0 0 0 3px #fff, 0 0 30px rgba(245,184,30,.8); margin:0 auto;}
+.spot-name{font-size:24px; font-weight:900; margin-top:12px;}
+.spot-nick{font-size:16px; font-weight:700; color:var(--red); margin-top:2px;}
+.spot-role{font-size:14px; font-weight:800; color:#8a6d00; margin-top:6px;}
+.spot-cap-badge{display:inline-block; margin-top:12px; background:linear-gradient(135deg,#F5B81E,#C78A00); color:#fff; font-weight:900; font-size:14px; padding:7px 18px; border-radius:999px; box-shadow:0 6px 18px rgba(245,184,30,.5);}
 /* عرض كابتن الفرقة: بانر ذهبي بصورته واسمه وشهرته — بيظهر في الآخر */
 .cap-show{display:flex; align-items:center; gap:12px; margin-top:12px; background:linear-gradient(135deg,#FFF7D6,#F5B81E 55%,#E8A100); border:2px solid #fff; border-radius:18px; padding:12px 16px; box-shadow:0 12px 30px rgba(245,184,30,.45);}
 .cap-show[hidden]{display:none;}
@@ -757,6 +792,12 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
       <button type="button" class="del" id="member-modal-del-btn">حذف</button>
     </div>
   </div>
+</div>
+
+<!-- بطاقة كابتن الفرقة المؤقتة — بتظهر كام ثانية عند دخول الفرقة وبعدين تروح -->
+<div class="captain-spot" id="captain-spot" hidden>
+  <div class="captain-spot-backdrop" id="captain-spot-backdrop"></div>
+  <div class="captain-spot-card" id="captain-spot-card" role="dialog" aria-label="كابتن الفرقة"></div>
 </div>
 
 <!-- محرر قص صورة عضو فريق العمل — بيتفتح لما تختار صورة جديدة -->
@@ -1345,6 +1386,15 @@ function closeMemberModal(){
 }
 document.getElementById('member-modal-close').addEventListener('click', closeMemberModal);
 document.getElementById('member-modal-backdrop').addEventListener('click', closeMemberModal);
+/* بطاقة الكابتن المؤقتة: دوسة عليها أو على الخلفية بتخفيها قبل وقتها */
+document.getElementById('captain-spot-backdrop').addEventListener('click', function(){
+  if(captainHideTimer){ clearTimeout(captainHideTimer); captainHideTimer = null; }
+  hideCaptainSpot();
+});
+document.getElementById('captain-spot-card').addEventListener('click', function(){
+  if(captainHideTimer){ clearTimeout(captainHideTimer); captainHideTimer = null; }
+  hideCaptainSpot();
+});
 document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeMemberModal(); });
 /* زرارا التعديل والحذف جوه نافذة اللاعب (إدارة المهندس بس) */
 document.getElementById('member-modal-edit-btn').addEventListener('click', function(){
@@ -1453,9 +1503,9 @@ function formationCounts(t){
    الرسم من غير ما يعيدوا الأنيميشن). */
 /* ترتيب الظهور */
 var ENTRANCE_ORDER = ['gk', 'def', 'mid', 'att'];
-var ENTRANCE_BASE_MS = 350;   /* بعد ما الملعب يفتح */
-var ENTRANCE_STEP_MS = 90;    /* بين كل لاعب واللي بعده */
-var ENTRANCE_PLAYER_MS = 450; /* مدة ظهور اللاعب الواحد */
+var ENTRANCE_BASE_MS = 300;   /* بعد ما الملعب ينزل */
+var ENTRANCE_STEP_MS = 110;   /* بين كل لاعب واللي بعده */
+var ENTRANCE_PLAYER_MS = 800; /* مدة تساقط اللاعب الواحد */
 /* خطة الدخول: تأخير كل لاعب أساسي، والوقت الكلي اللي بعده تظهر الدكة
    وعرض الكابتن. دالة نقية عشان تتختبر لوحدها. */
 function pitchEntrancePlan(t){
@@ -1526,6 +1576,65 @@ function scheduleCaptainShowcase(teamId, delayMs){
     revealCaptainShowcase(teamId);
   }, delayMs);
 }
+/* بطاقة كابتن الفرقة المؤقتة (v53) — صفحة الفرقة العامة بس: بتظهر فوق
+   الملعب بعد ما اللاعبين يتساقطوا، بتقعد 3 ثواني وبعدين بتروح لوحدها
+   (أو بدوسة عليها). الكابتن بيفضل متوهّج ذهبي على شريحته بعد ما تروح.
+   (بانر الإدارة الثابت captainShowcaseHtml بيفضل زي ما هو.) */
+var captainSpotTimer = null;
+var captainHideTimer = null;
+function captainSpotHtml(t){
+  var cap = captainOf(t);
+  if(!cap) return '';
+  var pl = (cap.name || '?').trim().charAt(0);
+  var av = cap.photo
+    ? '<img src="' + escapeHtml(cap.photo) + '" alt="">'
+    : '<div class="spot-photo-avatar">' + escapeHtml(pl) + '</div>';
+  return '<div class="spot-top"><img class="spot-logo" src="./logo.png" alt="">'
+    + (cap.num ? '<b class="spot-num">#' + escapeHtml(cap.num) + '</b>' : '<b class="spot-num">C</b>') + '</div>'
+    + '<div class="spot-photo">' + av + '</div>'
+    + '<div class="spot-name">' + escapeHtml(cap.name || '') + '</div>'
+    + (cap.nick ? '<div class="spot-nick">«' + escapeHtml(cap.nick) + '»</div>' : '')
+    + '<div class="spot-role">' + escapeHtml(roleLabel(cap.role)) + '</div>'
+    + '<span class="spot-cap-badge">© كابتن الفرقة</span>';
+}
+function showCaptainSpot(teamId){
+  var t = null;
+  getTeams().forEach(function(x){ if(x.id === teamId) t = x; });
+  if(!t) return;
+  var cap = captainOf(t);
+  if(!cap) return;
+  if(currentTeamId !== teamId) return; /* المستخدم ساب صفحة الفرقة */
+  captainShown[teamId] = true;
+  var spot = document.getElementById('captain-spot');
+  var card = document.getElementById('captain-spot-card');
+  if(!spot || !card) return;
+  card.innerHTML = captainSpotHtml(t);
+  spot.classList.remove('leaving');
+  spot.hidden = false;
+  /* توهّج ذهبي على شريحة الكابتن في الملعب (بيفضل بعد ما البطاقة تروح) */
+  document.querySelectorAll('.pitch-player[data-player="' + cap.id + '"]').forEach(function(el){
+    el.classList.add('captain-glow');
+  });
+  if(captainHideTimer) clearTimeout(captainHideTimer);
+  captainHideTimer = setTimeout(function(){ hideCaptainSpot(); }, 3000);
+}
+function hideCaptainSpot(){
+  var spot = document.getElementById('captain-spot');
+  if(!spot || spot.hidden) return;
+  spot.classList.add('leaving');
+  setTimeout(function(){ spot.hidden = true; spot.classList.remove('leaving'); }, 450);
+}
+function scheduleCaptainSpot(teamId, delayMs){
+  if(captainSpotTimer) clearTimeout(captainSpotTimer);
+  captainSpotTimer = null;
+  var t = null;
+  getTeams().forEach(function(x){ if(x.id === teamId) t = x; });
+  if(!t || !captainOf(t)) return;
+  captainSpotTimer = setTimeout(function(){
+    captainSpotTimer = null;
+    showCaptainSpot(teamId);
+  }, delayMs);
+}
 /* صفوف الملعب (هجوم/وسط/دفاع/جون من فوق لتحت) — مكوّن واحد مشترك بين
    صفحة الفرقة العامة وملعب إدارة المهندس: كل صف فيه لاعبيه الأساسيين،
    وباقي أماكن التشكيلة دوائر متقطعة باسم المركز (حتى لو مفيش لاعبين
@@ -1583,8 +1692,7 @@ function renderTeamDetail(){
   html += '<div class="pitch' + (playEnter ? ' pitch-enter' : '') + '">';
   html += pitchRowsHtml(t, starters, plan);
   html += '</div>';
-  /* عرض الكابتن في الآخر — مخفي لحد ما يخلص دخول اللاعبين */
-  if(captainOf(t)) html += captainShowcaseHtml(t, captainShown[t.id] === true);
+  /* بطاقة الكابتن المؤقتة (v53) بتتجدول تحت — مفيش بانر ثابت هنا. */
   html += '<h3 class="bench-title">الدكة</h3>';
   var benchStyle = playEnter ? ' style="animation-delay:' + plan.benchDelayMs + 'ms"' : '';
   var benchCls = playEnter ? ' bench-enter' : '';
@@ -1606,7 +1714,7 @@ function renderTeamDetail(){
   box.querySelectorAll('.pitch-player, .team-card').forEach(function(el){
     el.addEventListener('click', function(){ openPlayerModal(el.dataset.team, el.dataset.player); });
   });
-  if(freshEnter) scheduleCaptainShowcase(t.id, plan.captainDelayMs);
+  if(freshEnter) scheduleCaptainSpot(t.id, plan.captainDelayMs);
 }
 
 /* --- إدارة فريق العمل من لوحة التحكم --- */
