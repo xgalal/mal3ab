@@ -257,6 +257,19 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 .pitch-player .pstars .off{color:rgba(255,255,255,.45);}
 .member-modal-stars{font-size:24px; color:#F5B81E; letter-spacing:3px; margin-top:8px; text-align:center;}
 .member-modal-stars .off{color:#D8D8DE;}
+/* أنيميشن النجوم (v56): كل نجمة بتنطّ لوحدها بالترتيب — بتظهر متدرجة
+   بنطّة ولفّة خفيفة. --sd هو تأخير النجمة جوه الصف (0/100/200/300/400ms). */
+.st{display:inline-block;}
+/* في الملعب: النجوم بتنطّ بعد ما اللاعب يهبط (بعد --d + مدة السقوط 800ms) —
+   والأنيميشن بيشتغل بس وقت الدخول (enter)، مش مع كل تحديث لحظي. */
+.pitch-player.enter .st{animation:starPop .5s cubic-bezier(.2,1.6,.4,1) both; animation-delay:calc(var(--d, 0ms) + 800ms + var(--sd, 0ms));}
+/* في نافذة اللاعب وبطاقة الكابتن: بتنطّ لما النافذة تتفتح */
+.member-modal-stars .st{animation:starPop .5s cubic-bezier(.2,1.6,.4,1) both; animation-delay:calc(var(--sd, 0ms) + 150ms);}
+@keyframes starPop{
+  0%{opacity:0; transform:scale(0) rotate(-40deg);}
+  70%{opacity:1; transform:scale(1.4) rotate(10deg);}
+  100%{opacity:1; transform:scale(1) rotate(0deg);}
+}
 /* اختيار التقييم في نموذج اللاعب: 5 نجوم بتدوس عليها */
 .rating-pick{display:flex; gap:6px; direction:ltr;}
 .rating-pick button{flex:1; border:1.5px solid #D8D8DE; background:#fff; border-radius:12px; padding:8px 0; font-size:26px; line-height:1; color:#D8D8DE; cursor:pointer;}
@@ -1612,11 +1625,16 @@ function roleLabel(role){
   return { gk: 'حارس مرمى', def: 'دفاع', mid: 'وسط', att: 'هجوم' }[role] || '';
 }
 /* تقييم اللاعب بالنجوم (v55): 5 نجوم — الممتلئة ذهبي والفاضية باهتة.
-   rating 0 يعني من غير تقييم (مفيش نجوم أصلاً). */
+   rating 0 يعني من غير تقييم (مفيش نجوم أصلاً).
+   (v56) كل نجمة في span.st وليها --sd (تأخيرها جوه الصف) عشان أنيميشن
+   النجوم: كل نجمة بتنطّ لوحدها بالترتيب وبعدين بتلمع. */
 function starsHtml(rating){
   var r = Math.max(0, Math.min(5, Math.round(rating || 0)));
   var s = '';
-  for(var i = 1; i <= 5; i++) s += (i <= r) ? '★' : '<span class="off">☆</span>';
+  for(var i = 1; i <= 5; i++){
+    var filled = (i <= r);
+    s += '<span class="st' + (filled ? '' : ' off') + '" style="--sd:' + ((i - 1) * 100) + 'ms">' + (filled ? '★' : '☆') + '</span>';
+  }
   return s;
 }
 /* الفرقة اللي اسمها مطابق بالظبط لاسم الفرقة على الساعة المحجوزة —
