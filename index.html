@@ -173,12 +173,18 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 .seg button.on-bench{background:linear-gradient(135deg,#8A8F98,#5B6068); border-color:transparent; color:#fff;}
 .seg button.on-captain{background:linear-gradient(135deg,#F5B81E,#C78A00); border-color:transparent; color:#fff; box-shadow:0 10px 22px rgba(245,184,30,.35);}
 .pitch-player{position:relative;}
-/* سطر البيانات تحت الصورة (v63): المركز والرقم والكابتن — تحت الصورة مش
-   عليها؛ الصورة نضيفة خالص. النجوم مش هنا خالص — بس جوه بطاقة اللاعب. */
-.pitch-meta{display:flex; align-items:center; justify-content:center; gap:3px; width:max-content; max-width:96px; margin:4px auto 0;}
-.pitch-meta .pitch-pos{background:rgba(10,10,15,.92); color:#FFE9A8; font-size:10.5px; font-weight:800; padding:2px 6px; border-radius:999px; border:1px solid rgba(255,255,255,.5); line-height:1.4;}
-.pitch-meta .pitch-num{background:linear-gradient(135deg,#F5B81E,#E8A100); color:#1a1a1a; font-size:10.5px; font-weight:800; padding:2px 6px; border-radius:999px; line-height:1.4;}
-.pitch-meta .pitch-cap{background:var(--red); color:#fff; font-size:10.5px; font-weight:800; width:18px; height:18px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:1px solid #fff; line-height:1;}
+/* شارات على إطار الدايرة (v64): الرقم والمركز والكابتن قاعدين على حافة
+   الصورة نفسها — في أركان الدايرة، مش مغطيين وش اللاعب ومش واخدين
+   سطر لوحدهم تحت الصورة (عشان الشريحة تفضل مدمجة ومش زحمة). */
+.pitch-token .rim-badge{position:absolute; z-index:2; display:flex; align-items:center; justify-content:center; font-weight:800; line-height:1; box-shadow:0 2px 5px rgba(0,0,0,.45);}
+.pitch-token .rim-cap{top:-2px; inset-inline-end:-2px; width:20px; height:20px; border-radius:50%; background:var(--red); color:#fff; font-size:11px; border:1.5px solid #fff;}
+.pitch-token .rim-num{bottom:-2px; inset-inline-end:-2px; width:20px; height:20px; border-radius:50%; background:linear-gradient(135deg,#F5B81E,#E8A100); color:#1a1a1a; font-size:11px; border:1.5px solid #fff;}
+.pitch-token .rim-pos{bottom:-2px; inset-inline-start:-2px; padding:2px 6px; border-radius:999px; background:rgba(10,10,15,.92); color:#FFE9A8; font-size:10px; border:1px solid rgba(255,255,255,.55);}
+/* الدكة أصغر — الشارات بتصغر معاها */
+.public-bench .pitch-token .rim-cap, .public-bench .pitch-token .rim-num{width:16px; height:16px; font-size:9.5px;}
+.public-bench .pitch-token .rim-pos{font-size:9px; padding:1px 5px;}
+.admin-bench .pitch-token .rim-cap, .admin-bench .pitch-token .rim-num{width:17px; height:17px; font-size:10px;}
+.admin-bench .pitch-token .rim-pos{font-size:9.5px; padding:1px 5px;}
 /* ورقة اللاعب في النافذة: إطار متدرج + لوجو الملعب + رقم كبير */
 .player-card-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; animation:modalText .4s ease .1s both;}
 .player-card-logo{width:36px; height:36px; object-fit:contain;}
@@ -2765,17 +2771,16 @@ function pitchPlayerHtml(teamId, p, delayMs){
   var pillName = p.nick
     ? '<span class="nick">«' + escapeHtml(p.nick) + '»</span>'
     : '<span>' + escapeHtml(p.name || '') + '</span>';
-  /* صورة اللاعب نضيفة خالص (v63): مفيش أي حاجة عليها نهائي — لا رقم ولا
-     نجوم ولا كابتن ولا مركز. المركز والرقم والكابتن في سطر صغير تحت
-     الصورة، والنجوم بس جوه بطاقة اللاعب لما تدوس عليه. */
-  var meta = '<div class="pitch-meta">'
-    + '<span class="pitch-pos">' + playerPos(p) + '</span>'
-    + (p.num ? '<span class="pitch-num">' + escapeHtml(p.num) + '</span>' : '')
-    + (p.captain ? '<span class="pitch-cap">C</span>' : '')
-    + '</div>';
+  /* صورة اللاعب نضيفة خالص (v63): مفيش أي حاجة على وش الصورة — لا رقم
+     ولا نجوم ولا كابتن ولا مركز. المركز والرقم والكابتن شارات صغيرة
+     على إطار الدايرة (v64): المركز تحت شمال، الرقم تحت يمين، والـ C
+     فوق يمين — والاسم تحت الصورة على طول. النجوم بس جوه بطاقة اللاعب
+     لما تدوس عليه. */
+  var rim = '<span class="rim-badge rim-pos">' + playerPos(p) + '</span>'
+    + (p.num ? '<b class="rim-badge rim-num">' + escapeHtml(p.num) + '</b>' : '')
+    + (p.captain ? '<b class="rim-badge rim-cap">C</b>' : '');
   return '<div class="' + cls + '"' + style + ' data-team="' + escapeHtml(teamId) + '" data-player="' + escapeHtml(p.id) + '">'
-    + '<div class="' + tokenCls + '">' + av + '</div>'
-    + meta
+    + '<div class="' + tokenCls + '">' + av + rim + '</div>'
     + '<span class="pitch-name-pill">' + pillName + '</span>'
     + '</div>';
 }
