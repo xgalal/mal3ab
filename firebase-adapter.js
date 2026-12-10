@@ -353,7 +353,7 @@ export async function initFirebase(config) {
       rating: (typeof t.rating === 'number' ? t.rating : 0),
       formation: t.formation || { def: 2, mid: 2, att: 1 },
       players: (t.players || []).map(function (p) {
-        return { id: p.id, name: p.name || '', nick: p.nick || '', num: p.num || '', photo: p.photo || '', pos: p.pos || '', row: (typeof p.row === 'number' ? p.row : null), role: p.role || 'mid', starter: !!p.starter, captain: !!p.captain, rating: (typeof p.rating === 'number' ? p.rating : 0), phone: p.phone || '' };
+        return { id: p.id, name: p.name || '', nick: p.nick || '', num: p.num || '', photo: p.photo || '', pos: p.pos || '', x: (typeof p.x === 'number' ? p.x : null), y: (typeof p.y === 'number' ? p.y : null), role: p.role || 'mid', starter: !!p.starter, captain: !!p.captain, injured: !!p.injured, rating: (typeof p.rating === 'number' ? p.rating : 0), phone: p.phone || '' };
       })
     };
   }

@@ -172,18 +172,25 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 .seg button.on-starter{background:linear-gradient(135deg,#22B45A,#0E7A34); border-color:transparent; color:#fff; box-shadow:0 10px 22px rgba(22,163,74,.32);}
 .seg button.on-bench{background:linear-gradient(135deg,#8A8F98,#5B6068); border-color:transparent; color:#fff;}
 .seg button.on-captain{background:linear-gradient(135deg,#F5B81E,#C78A00); border-color:transparent; color:#fff; box-shadow:0 10px 22px rgba(245,184,30,.35);}
+.seg button.on-injured{background:linear-gradient(135deg,#E5484D,#B0050F); border-color:transparent; color:#fff; box-shadow:0 10px 22px rgba(229,72,77,.35);}
 .pitch-player{position:relative;}
 /* شارات على إطار الدايرة (v64): الرقم والمركز والكابتن قاعدين على حافة
    الصورة نفسها — في أركان الدايرة، مش مغطيين وش اللاعب ومش واخدين
    سطر لوحدهم تحت الصورة (عشان الشريحة تفضل مدمجة ومش زحمة). */
 .pitch-token .rim-badge{position:absolute; z-index:2; display:flex; align-items:center; justify-content:center; font-weight:800; line-height:1; box-shadow:0 2px 5px rgba(0,0,0,.45);}
 .pitch-token .rim-cap{top:-2px; inset-inline-end:-2px; width:20px; height:20px; border-radius:50%; background:var(--red); color:#fff; font-size:11px; border:1.5px solid #fff;}
+/* شارة الإصابة (v68): ✚ حمرا فوق شمال التوكن — دايرة اللاعب بتدل على الإصابة. */
+.pitch-token .rim-inj{top:-2px; inset-inline-start:-2px; width:20px; height:20px; border-radius:50%; background:#E5484D; color:#fff; font-size:12px; border:1.5px solid #fff;}
+/* حلقة الإصابة (v68): إطار أحمر حوالين صورة اللاعب المصاب. */
+.pitch-token.injured-ring img, .pitch-token.injured-ring .pitch-avatar{border:3px solid #E5484D; box-shadow:0 0 0 2px rgba(229,72,77,.55), 0 4px 12px rgba(0,0,0,.35);}
 .pitch-token .rim-num{bottom:-2px; inset-inline-end:-2px; width:20px; height:20px; border-radius:50%; background:linear-gradient(135deg,#F5B81E,#E8A100); color:#1a1a1a; font-size:11px; border:1.5px solid #fff;}
 .pitch-token .rim-pos{bottom:-2px; inset-inline-start:-2px; padding:2px 6px; border-radius:999px; background:rgba(10,10,15,.92); color:#FFE9A8; font-size:10px; border:1px solid rgba(255,255,255,.55);}
 /* الدكة أصغر — الشارات بتصغر معاها */
 .public-bench .pitch-token .rim-cap, .public-bench .pitch-token .rim-num{width:16px; height:16px; font-size:9.5px;}
+.public-bench .pitch-token .rim-inj{width:16px; height:16px; font-size:10px;}
 .public-bench .pitch-token .rim-pos{font-size:9px; padding:1px 5px;}
 .admin-bench .pitch-token .rim-cap, .admin-bench .pitch-token .rim-num{width:17px; height:17px; font-size:10px;}
+.admin-bench .pitch-token .rim-inj{width:17px; height:17px; font-size:10.5px;}
 .admin-bench .pitch-token .rim-pos{font-size:9.5px; padding:1px 5px;}
 /* ورقة اللاعب في النافذة: إطار متدرج + لوجو الملعب + رقم كبير */
 .player-card-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; animation:modalText .4s ease .1s both;}
@@ -198,23 +205,25 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 .team-head .who b{font-size:19px; color:#1a1a1a; display:block;}
 .bench-title{font-size:18px; font-weight:800; margin:20px 2px 2px;}
 /* ===== صفحة الفرقة — ملعب SVG نضيف (v59، ستايل البث التلفزيوني) =====
-   الملعب SVG مسطّح بمقاسات حقيقية (عرض 300 وحدة، والارتفاع حسب عدد سطور
-   التشكيلة: 432/516/580) — عشب مخطط أخضر فاتح/غامق على خلفية خضراء داكنة،
-   خطوط بيضاء (حدود، خط نص، دائرة نص، منطقتا جزاء وأقواس وركنيات). الصفوف
-   متوضعة بنسب مئوية محسوبة من هندسة الملعب (pitchRowCenters) فالخطوط بتمر
-   في الفراغات بين الصفوف، وحبة الاسم معتمة فالخط عمره ما يقطع نص. التوكن
-   والحبة بمقاسات نسبية (%) فالعرض مظبوط على أي عرض موبايل — (v59) الشريحة
+   الملعب SVG مسطّح بمقاسات ثابتة (عرض 300 وحدة وارتفاع 600 وحدة) —
+   عشب مخطط أخضر فاتح/غامق على خلفية خضراء داكنة، خطوط بيضاء (حدود،
+   خط نص، دائرة نص، منطقتا جزاء وأقواس وركنيات). اللاعبين متوضّعين
+   بإحداثيات حرة (v68) فمفيش صفوف — وحبة الاسم معتمة فالخط عمره ما
+   يقطع نص. التوكن والحبة بمقاسات نسبية (%) فالعرض مظبوط على أي عرض
+   موبايل — (v59) الشريحة
    19% والتوكن 90% منها (حوالي 61px على موبايل 390px) عشان تملا المساحات
    الفاضية، والحبة بعرض المحتوى (max-content) فالشهرة الكاملة تبان من غير
    قص، وكود المركز بقى شارة صغيرة على التوكن نفسه. */
 .pitch{position:relative; background:#0d3a21; border-radius:18px; margin-top:14px; overflow:hidden; border:2px solid rgba(255,255,255,.35); box-shadow:0 10px 26px rgba(15,15,20,.12); width:100%; max-width:440px; margin-inline:auto;}
 .pitch-svg{position:absolute; inset:0; width:100%; height:100%; display:block;}
-.pitch-row{position:absolute; left:4px; right:4px; z-index:1; display:flex; justify-content:space-evenly; align-items:flex-start; gap:4px;}
+/* مكان لاعب على الملعب الحر (v68): متوضّع بإحداثياته (left/top %) ومتمركز
+   على النقطة — الشريحة جواه (الأنيميشن على الشريحة نفسها، مش على الـ spot). */
+.pitch-spot{position:absolute; z-index:1; transform:translate(-50%,-50%); width:64px; text-align:center;}
+.pitch-spot .pitch-player{flex:none; width:100%; max-width:none;}
 .pitch-player{flex:0 0 19%; max-width:84px; min-width:0; text-align:center; cursor:pointer; touch-action:manipulation; display:flex; flex-direction:column; align-items:center;}
 .pitch-token{position:relative; width:100%; aspect-ratio:1; margin:0 auto;}
 .pitch-player img{width:100%; height:100%; border-radius:50%; object-fit:cover; border:2px solid #fff; box-shadow:0 4px 12px rgba(0,0,0,.35); display:block;}
 .pitch-player .pitch-avatar{width:100%; height:100%; border-radius:50%; background:linear-gradient(160deg,#17171C,#000); color:#fff; display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:800; border:2px solid #fff; box-shadow:0 4px 12px rgba(0,0,0,.35); margin:0 auto;}
-.pitch-token.gk-ring img, .pitch-token.gk-ring .pitch-avatar{border:3px solid #f2b705; box-shadow:0 0 0 2px rgba(242,183,5,.55), 0 4px 12px rgba(0,0,0,.35);}
 .pitch-token.cap-ring img, .pitch-token.cap-ring .pitch-avatar{border:3px solid #F5B81E; box-shadow:0 0 0 2px rgba(245,184,30,.8), 0 0 16px rgba(245,184,30,.65);}
 /* حبة الاسم (v59): الشهرة بس من غير كود المركز — بعرض المحتوى (max-content)
    فالشهرة الكاملة تبان من غير قص (مقاسة: «الغرباوي» 12px عريض ≈ 71px بما
@@ -231,7 +240,7 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 .pitch-admin .pitch-player img, #team2-players .admin-bench .pitch-player img{-webkit-user-drag:none;}
 .pitch-admin .pitch-player:active, #team2-players .admin-bench .pitch-player:active{cursor:grabbing;}
 .pitch-player.drag-src{opacity:.35;}
-.pitch-row.drop-hot, .admin-bench.drop-hot{outline:2px dashed #fff; outline-offset:-4px; background:rgba(255,255,255,.16);}
+.pitch.drop-hot, .admin-bench.drop-hot{outline:2px dashed #fff; outline-offset:-4px; background:rgba(255,255,255,.16);}
 .drag-ghost{position:fixed; z-index:300; width:72px; text-align:center; pointer-events:none; opacity:.95; transform:translate(-50%,-65%) scale(1.1); filter:drop-shadow(0 12px 18px rgba(0,0,0,.45));}
 .admin-bench{display:flex; gap:10px; overflow-x:auto; padding:10px; background:linear-gradient(180deg,#2E9E4F,#1F7A38); border:2px solid rgba(255,255,255,.35); border-radius:18px; margin-top:8px; box-shadow:0 10px 26px rgba(15,15,20,.12); min-height:86px; align-items:center;}
 .admin-bench .pitch-player{flex:0 0 64px; max-width:64px;}
@@ -241,16 +250,6 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 .public-bench .pitch-player{flex:0 0 56px; max-width:56px;}
 .public-bench .pitch-name-pill{font-size:11px; padding:2px 6px; margin-top:3px; max-width:66px;}
 .bench-empty{color:#fff; font-weight:700; font-size:14.5px; text-align:center; padding:18px 10px; line-height:1.8; text-shadow:0 1px 3px rgba(0,0,0,.4); flex:1;}
-/* مكان فاضي في التشكيلة: دايرة متقطعة باسم المركز — في الإدارة هدف سحب صالح */
-/* مكان فاضي في التشكيلة (v58): علامة مركز صغيرة وهادية — دايرة صغيرة معتمة
-   بكود المركز بس، مش دايرة متقطعة كبيرة بتسيطر على ملعب شبه فاضي. في
-   الإدارة لسه هدف سحب صالح (والصف كله هدف إفلات كمان). */
-.pitch-slot{flex:0 0 19%; max-width:84px; min-width:0; height:76px; display:flex; align-items:flex-start; justify-content:center; padding-top:8px; text-align:center;}
-.pitch-slot .slot-circle{width:54px; height:54px; border-radius:50%; border:1.5px solid rgba(255,255,255,.55); display:flex; align-items:center; justify-content:center; background:rgba(13,58,33,.94);}
-.pitch-slot .slot-circle span{font-size:13px; font-weight:800; color:rgba(255,255,255,.95); letter-spacing:.5px;}
-.pitch-slot.drop-hot .slot-circle{outline:2px dashed #fff; outline-offset:2px; background:rgba(255,255,255,.3);}
-.pitch-admin .pitch-slot .slot-circle{width:54px; height:54px;}
-.pitch-admin .pitch-slot .slot-circle span{font-size:14px;}
 /* ===== أنيميشن دخول الفرقة (v53): الملعب بينزل من فوق بنطّة،
    واللاعبين بيتساقطوا من السما واحد ورا التاني (الجون الأول وبعدين
    الدفاع والوسط والهجوم) بنطّة وارتداد على الأرض، والدكة بعدهم،
@@ -305,6 +304,9 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
    وعلى شريحة الملعب شارة ★n على التوكن (v58) بدل صف النجوم — باينة لكل الزوار. */
 .member-modal-stars{font-size:24px; color:#F5B81E; letter-spacing:3px; margin-top:8px; text-align:center;}
 .member-modal-stars .off{color:#D8D8DE;}
+/* نص نجمة في النافذة (v68): نجمة رمادية وفوقها نص نجمة ذهبية من الشمال. */
+.member-modal-stars .st.half{color:#D8D8DE; position:relative;}
+.member-modal-stars .st.half i{position:absolute; left:0; top:0; width:50%; overflow:hidden; color:#F5B81E; font-style:normal;}
 /* أنيميشن النجوم (v56): كل نجمة بتنطّ لوحدها بالترتيب — بتظهر متدرجة
    بنطّة ولفّة خفيفة. --sd هو تأخير النجمة جوه الصف (0/100/200/300/400ms). */
 .st{display:inline-block;}
@@ -321,6 +323,8 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 .rating-pick{display:flex; gap:6px; direction:ltr;}
 .rating-pick button{flex:1; border:1.5px solid #D8D8DE; background:#fff; border-radius:12px; padding:8px 0; font-size:26px; line-height:1; color:#D8D8DE; cursor:pointer;}
 .rating-pick button.on{color:#F5B81E; border-color:#F5B81E; background:#FFF7D6;}
+/* نص نجمة في المختار (v68): النجمة نفسها نصها ذهبي (شمال) ونصها رمادي. */
+.rating-pick button.half{color:transparent; background:linear-gradient(90deg, #F5B81E 50%, #D8D8DE 50%); -webkit-background-clip:text; background-clip:text; border-color:#F5B81E;}
 .rating-pick button:active{transform:scale(.94);}
 /* زرار الاتصال بالكابتن في نافذة اللاعب (v55): زي زرار الحجز بالظبط */
 .member-call-btn{display:flex; align-items:center; justify-content:center; gap:10px; margin-top:16px; background:linear-gradient(135deg,#FF2A3C,#B0050F); color:#fff; text-decoration:none; border-radius:999px; padding:14px 18px; font-size:16.5px; font-weight:800; box-shadow:0 8px 22px rgba(227,6,19,.4);}
@@ -531,6 +535,10 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
 .member-modal-name{font-size:24px; font-weight:800; color:#1a1a1a; line-height:1.5; animation:modalText .4s ease .18s both;}
 .member-modal-nick{font-size:17px; font-weight:700; color:var(--red); margin-top:2px; animation:modalText .4s ease .22s both;}
 .member-modal-role{font-size:15px; color:var(--muted); margin-top:2px; animation:modalText .4s ease .26s both;}
+/* بانر الإصابة في بطاقة اللاعب (v68): شريط أحمر واضح بنبضة خفيفة —
+   بيظهر بس لو اللاعب مصاب. */
+.member-modal-injured{display:inline-block; margin-top:10px; padding:6px 16px; border-radius:999px; background:#E5484D; color:#fff; font-size:15px; font-weight:800; box-shadow:0 4px 14px rgba(229,72,77,.45); animation:injPulse 1.6s ease-in-out infinite;}
+@keyframes injPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.06);}}
 @keyframes modalText{from{opacity:0; transform:translateY(12px);} to{opacity:1; transform:translateY(0);}}
 .member-modal-close{position:absolute; top:12px; inset-inline-start:12px; width:36px; height:36px; border-radius:50%; border:none; background:#F4F4F6; color:#333; font-size:16px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center;}
 .member-modal-close:active{transform:scale(.92);}
@@ -693,6 +701,7 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
     <h2 class="section-title">أبرز فرق ملعب المحترف <span>دوس على أي فرقة عشان تشوف تشكيلتها</span></h2>
     <p style="font-size:14.5px; color:#444; margin:4px 2px 0;">الفرق اللي بتلعب على الملعب — التشكيلة واللاعبين والدكة.</p>
     <div class="team-list" id="teams-list"></div>
+    <a class="call-btn" id="teams-contact-btn" href="tel:01026829385">اتصل بالمهندس جلال <span class="ring-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></span><small>للاستفسار عن إضافة فرقة أو لاعبين</small></a>
     <a class="btn-grey" href="#/">⬅ رجوع للجدول العام</a>
     <footer>
       <p>برمجة وتصميم المهندس</p>
@@ -877,6 +886,7 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
     <div class="member-modal-name" id="member-modal-name"></div>
     <div class="member-modal-nick" id="member-modal-nick" style="display:none"></div>
     <div class="member-modal-role" id="member-modal-role"></div>
+    <div class="member-modal-injured" id="member-modal-injured" style="display:none">✚ مصاب حاليًا</div>
     <div class="member-modal-stars" id="member-modal-stars" style="display:none"></div>
     <a class="member-call-btn" id="member-call-btn" href="#" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg><span>اتصال بالكابتن</span></a>
     <div class="member-modal-actions" id="member-modal-actions" hidden>
@@ -933,6 +943,7 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
         <button type="button" data-star="3" aria-label="3 نجوم">★</button>
         <button type="button" data-star="4" aria-label="4 نجوم">★</button>
         <button type="button" data-star="5" aria-label="5 نجوم">★</button>
+        <button type="button" data-star="6" aria-label="6 نجوم">★</button>
       </div>
     </div>
     <div class="field"><label>صورة اللاعب</label>
@@ -981,6 +992,12 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
       <div class="seg">
         <button type="button" id="player-captain-btn">مش كابتن</button>
       </div>
+    </div>
+    <div class="field"><label>الإصابة</label>
+      <div class="seg">
+        <button type="button" id="player-injured-btn">سليم</button>
+      </div>
+      <div class="hint">لو مصاب، دايرته على الملعب بتبقى حمرا بعلامة ✚، وبطاقته بتظهر ببانر «مصاب» واضح.</div>
     </div>
     <div class="field" id="player-phone-field" style="display:none"><label for="player-phone">رقم تليفون الكابتن</label>
       <input type="tel" id="player-phone" inputmode="tel" dir="ltr" placeholder="مثال: 01012345678">
@@ -1514,7 +1531,7 @@ var modalPlayerId = null;
 var modalOpenedAt = 0;
 var memberModalCloseTimer = null;
 var teamInfoCloseTimer = null;
-function showMemberModal(name, photo, role, nick, num, isPlayer, rating){
+function showMemberModal(name, photo, role, nick, num, isPlayer, rating, injured){
   var photoEl = document.getElementById('member-modal-photo');
   var letter = (name || '?').trim().charAt(0);
   photoEl.innerHTML = photo
@@ -1524,10 +1541,13 @@ function showMemberModal(name, photo, role, nick, num, isPlayer, rating){
   var nickEl = document.getElementById('member-modal-nick');
   if(nickEl){ nickEl.textContent = nick ? '«' + nick + '»' : ''; nickEl.style.display = nick ? 'block' : 'none'; }
   document.getElementById('member-modal-role').textContent = role || '';
-  /* تقييم اللاعب بالنجوم — بيظهر بس لو عنده تقييم */
+  /* بانر الإصابة (v68): بيظهر بس لو اللاعب مصاب. */
+  var injEl = document.getElementById('member-modal-injured');
+  if(injEl) injEl.style.display = injured ? 'inline-block' : 'none';
+  /* تقييم اللاعب بالنجوم — بيظهر بس لو عنده تقييم (6 نجوم، بنص نجمة) */
   var starsEl = document.getElementById('member-modal-stars');
   if(starsEl){
-    var r = Math.max(0, Math.min(5, Math.round(rating || 0)));
+    var r = Math.max(0, Math.min(6, Math.round((rating || 0) * 2) / 2));
     starsEl.innerHTML = r ? starsHtml(r) : '';
     starsEl.style.display = r ? 'block' : 'none';
   }
@@ -1569,7 +1589,7 @@ function openPlayerModal(teamId, playerId){
   if(!t) return;
   var p = (t.players || []).find(function(x){ return x.id === playerId; });
   if(!p) return;
-  showMemberModal(p.name, p.photo, positionLabel(p) + (p.captain ? ' • كابتن الفرقة' : ''), p.nick, p.num, true, p.rating);
+  showMemberModal(p.name, p.photo, positionLabel(p) + (p.captain ? ' • كابتن الفرقة' : ''), p.nick, p.num, true, p.rating, !!p.injured);
   /* زرار اتصال بالكابتن — بيظهر لكل الزوار لو الكابتن ليه رقم تليفون */
   var callBtn = document.getElementById('member-call-btn');
   if(callBtn){
@@ -1624,7 +1644,7 @@ function closeMemberModal(){
 function teamRating(t){
   var r = t && typeof t.rating === 'number' ? Math.round(t.rating) : 0;
   if(r < 0) return 0;
-  if(r > 5) return 5;
+  if(r > 6) return 6;
   return r;
 }
 /* نجمة ذهبية مميزة (v59): SVG بتدرج ذهبي وتوهج — مش علامة ★ العادية.
@@ -1635,13 +1655,13 @@ function goldStarSvg(filled){
 }
 /* صف النجوم في بطاقة الفرقة: المليانة بعدد التقييم بأنيميشن ظهور فاخر
    (واحدة ورا التانية بتوهج وتكبير خفيف)، والباقي إطار فاضي. التقييم 0
-   يعني الخمسة فاضيين لحد ما المهندس يحدده. */
+   يعني الستة فاضيين لحد ما المهندس يحدده. */
 function teamStarsHtml(rating){
   var r = typeof rating === 'number' ? Math.round(rating) : 0;
   if(r < 0) r = 0;
-  if(r > 5) r = 5;
+  if(r > 6) r = 6;
   var h = '';
-  for(var i = 0; i < 5; i++){
+  for(var i = 0; i < 6; i++){
     h += '<span class="team-info-star' + (i < r ? ' filled' : '') + '" style="--i:' + i + '">' + goldStarSvg(i < r) + '</span>';
   }
   return h;
@@ -1907,23 +1927,134 @@ function ensurePlayerPos(p){
   if (!p.pos || !POSITIONS[p.pos]) p.pos = defaultPosForRole(p.role);
   if (!p.role) p.role = zoneOfPos(p.pos);
 }
-/* ===== التشكيل بالسحب (v67): مفيش قايمة تشكيلات جاهزة — التشكيل
-   بيتحدد من سحب اللاعبين على الملعب. الشبكة الرئيسية للملعب: 7 سطور
-   (من قدام لورا)، كل سطر فيه خانات (مراكز). اللاعب لما يتسحب لخانة
-   بياخد مركزها وسطرها، والتشكيل بيتحسب تلقائي من السطور اللي فيها
-   لاعبين (من ورا لقدام، من غير الجون). مثال: 3-4-3 (دفاع 3، وسط 4،
-   هجوم 3) — لو سحبت مهاجم لسطر قدام لوحده، التشكيل بيبقى 3-4-2-1
-   تلقائي. أي دايرة في الشبكة بتقبل أي لاعب. */
-var PITCH_ROWS = [
-  { zone: 'att', positions: ['ST'] },
-  { zone: 'att', positions: ['RW', 'ST', 'ST', 'LW'] },
-  { zone: 'mid', positions: ['RW', 'CAM', 'CAM', 'LW'] },
-  { zone: 'mid', positions: ['RM', 'CM', 'CM', 'CM', 'LM'] },
-  { zone: 'mid', positions: ['CDM', 'CDM', 'CDM'] },
-  { zone: 'def', positions: ['RB', 'CB', 'CB', 'CB', 'LB'] },
-  { zone: 'gk',  positions: ['GK'] }
-];
-/* السطر الافتراضي لمركز معين (للاعب جديد، أو لاعب قديم من غير row). */
+/* ===== الوضع الحر (v68): التشكيل بالسحب على أي مكان في الملعب =====
+   مفيش قايمة تشكيلات ومفيش شبكة دواير ثابتة — كل لاعب أساسي مكانه
+   بيتخزن على الملعب (x و y نسبة مئوية: x من الشمال، y من فوق؛ فوق
+   خالص هجوم وتحت خالص حارس). مكان الإفلات هو اللي يحدد مركزه: الارتفاع
+   يحدد الخط (6 خطوط)، والعرض يحدد الجناح (يمين/نص/شمال). والتشكيل
+   بيتحسب تلقائي من الخطوط اللي فيها لاعبين (من ورا لقدام، من غير
+   الجون). مثال: 3-4-3 (دفاع 3، وسط 4، هجوم 3) — لو سحبت مهاجم خطوة
+   لتحت لخط صناعة اللعب، التشكيل بيبقى 3-4-2-1 تلقائي، ولو رجّعته فوق
+   ترجع 3-4-3. السحب جوه نفس الخط مش بيغيّر التشكيل — التغيير بيحصل
+   لما اللاعب يعدّي لخط تاني. */
+function clampNum(v, lo, hi){ v = Number(v); if(isNaN(v)) v = lo; return Math.max(lo, Math.min(hi, v)); }
+/* حدود الشريحة على الملعب (عشان التوكن + حبة الاسم ما يطلعوش برّه). */
+function clampXY(x, y){ return { x: clampNum(x, 8, 92), y: clampNum(y, 6, 94) }; }
+/* الخطوط: 6 خطوط متساوية (كل خط سدس ارتفاع الملعب)، من فوق لتحت. */
+function lineFromY(y){
+  y = clampNum(y, 0, 100);
+  if(y >= 83.33) return 'gk';
+  if(y >= 66.67) return 'def';
+  if(y >= 50) return 'cdm';
+  if(y >= 33.33) return 'mid';
+  if(y >= 16.67) return 'cam';
+  return 'att';
+}
+/* الخط من المركز (للترتيب التلقائي والترحيل): ST/RW/LW هجوم، CAM صانع
+   لعب، RM/LM/CM وسط، CDM ارتكاز، RB/LB/CB دفاع، GK حارس. */
+function lineFromPos(pos){
+  switch(pos){
+    case 'ST': case 'CF': case 'SS': case 'RW': case 'LW': return 'att';
+    case 'CAM': return 'cam';
+    case 'RM': case 'LM': case 'CM': return 'mid';
+    case 'CDM': return 'cdm';
+    case 'RB': case 'LB': case 'CB': case 'RWB': case 'LWB': case 'SW': return 'def';
+    case 'GK': return 'gk';
+    default: return 'mid';
+  }
+}
+/* المركز من الإحداثي: الخط من الارتفاع، والجناح من العرض. */
+function posFromXY(x, y){
+  var line = lineFromY(y);
+  if(line === 'gk') return 'GK';
+  if(line === 'cdm') return 'CDM';
+  var flank = x < 33.33 ? 'L' : (x > 66.67 ? 'R' : 'C');
+  if(line === 'att') return flank === 'L' ? 'LW' : flank === 'R' ? 'RW' : 'ST';
+  if(line === 'cam') return flank === 'C' ? 'CAM' : (flank === 'L' ? 'LW' : 'RW');
+  if(line === 'mid') return flank === 'L' ? 'LM' : flank === 'R' ? 'RM' : 'CM';
+  if(line === 'def') return flank === 'L' ? 'LB' : flank === 'R' ? 'RB' : 'CB';
+  return 'CM';
+}
+/* المكان الافتراضي لمركز معين (لاعب جديد، أو لاعب قديم من غير x/y):
+   الارتفاع من الخط، والعرض من الجناح (يمين 85، نص 50، شمال 15). */
+function defaultXYForPos(pos){
+  /* خط الهجوم الافتراضي y=12 (مش 8): عشان يبقى فيه مسافة كافية قدام
+     تسحب المهاجم ليها (لحد y=6) فينفصل في خط لوحده والتشكيل يتغير
+     (3-4-3 ← 3-4-2-1) — لو كان y=8، الفرق عن الحد الأدنى 6 وحدتين
+     بس، والتجميع (5%) كان هيعتبره نفس خط الهجوم. */
+  var y = { att: 12, cam: 25, mid: 42, cdm: 58, def: 75, gk: 92 }[lineFromPos(pos)];
+  if(y === undefined) y = 42;
+  var flank = flankOfPos(pos);
+  var x = flank === 'r' ? 85 : flank === 'l' ? 15 : 50;
+  return { x: x, y: y };
+}
+/* إحداثي اللاعب: المخزن (x/y) لو موجود وصحيح، وإلا الافتراضي من مركزه. */
+function playerXY(t, p){
+  if(p && typeof p.x === 'number' && typeof p.y === 'number') return clampXY(p.x, p.y);
+  return defaultXYForPos(playerPos(p));
+}
+function playerX(t, p){ return playerXY(t, p).x; }
+function playerY(t, p){ return playerXY(t, p).y; }
+/* التشكيل بيتحسب من الواقع (v68): بنجمّع الأساسيين (من غير الجون) في
+   خطوط حسب عمقهم — لاعبين على نفس العمق (فرق y أقل من 5%) خط واحد —
+   وبنعد كل خط من ورا لقدام. مثال جلال: 3-4-3 (دفاع 3، وسط 4، هجوم 3
+   على نفس العمق) — لو سحب مهاجم لقدام لوحده (عمق أقل بوضوح)، بقى خط
+   لوحده قدام والاتنين اللي وراه خط، فالتشكيل بيبقى 3-4-2-1 تلقائي.
+   والسحب جوه نفس الخط (نفس العمق تقريبًا) مش بيغيّر التشكيل. */
+function formationFromXY(t){
+  var ys = [];
+  (t.players || []).forEach(function(p){
+    if(!p.starter) return;
+    var y = playerY(t, p);
+    if(lineFromY(y) === 'gk') return;
+    ys.push(y);
+  });
+  if(!ys.length) return '';
+  ys.sort(function(a, b){ return a - b; });
+  var clusters = [];
+  var anchor = ys[0], count = 1;
+  for(var i = 1; i < ys.length; i++){
+    if(ys[i] - anchor <= 5){ count++; }
+    else { clusters.push(count); anchor = ys[i]; count = 1; }
+  }
+  clusters.push(count);
+  clusters.reverse();
+  return clusters.join('-');
+}
+/* ترحيل (v68): لاعب أساسي من غير x/y — بنحدد مكانه من سطره القديم
+   (v67) أو من تشكيلته القديمة، عشان شكل الفرقة ما يتغيرش لما نلغي
+   الشبكة. السطر بيحدد الارتفاع، واللاعبين اللي في نفس السطر بيتوزعوا
+   على العرض (اليمين الأول وبعدين النص وبعدين الشمال) فمفيش اتنين
+   فوق بعض. */
+var ROW_TO_Y = [12, 12, 25, 42, 58, 75, 92]; /* سطر v67 (0 قدام) ← ارتفاع % (خط الهجوم 12 عشان فيه مسافة قدام) */
+function migrateTeamXY(t){
+  migrateTeamRows(t); /* الأول: فرقة قديمة من غير row تاخد سطورها */
+  var starters = (t.players || []).filter(function(p){ return p.starter && (typeof p.x !== 'number' || typeof p.y !== 'number'); });
+  if(!starters.length) return;
+  var byRow = {};
+  starters.forEach(function(p){
+    var r = playerRow(t, p);
+    if(!byRow[r]) byRow[r] = [];
+    byRow[r].push(p);
+  });
+  Object.keys(byRow).forEach(function(r){
+    var ps = byRow[r];
+    /* اليمين الأول (أعلى x)، وبعدين النص، وبعدين الشمال. */
+    ps.sort(function(a, b){
+      var fa = flankOfPos(playerPos(a)), fb = flankOfPos(playerPos(b));
+      var oa = fa === 'r' ? 0 : fa === 'c' ? 1 : 2;
+      var ob = fb === 'r' ? 0 : fb === 'c' ? 1 : 2;
+      return oa - ob;
+    });
+    var y = ROW_TO_Y[Number(r)] !== undefined ? ROW_TO_Y[Number(r)] : 42;
+    ps.forEach(function(p, i){
+      var x = ps.length === 1 ? 50 : 100 - (i + 0.5) * (100 / ps.length);
+      var c = clampXY(x, y);
+      p.x = c.x; p.y = c.y;
+    });
+  });
+}
+/* السطر الافتراضي لمركز معين (للترحيل بس — من v67). */
 function rowForPos(pos){
   switch(pos){
     case 'ST': case 'CF': case 'SS': return 1;
@@ -1936,23 +2067,10 @@ function rowForPos(pos){
     default: return 3;
   }
 }
-/* سطر اللاعب: المخزن (row) لو موجود وصحيح، وإلا الافتراضي من مركزه. */
+/* سطر اللاعب (للترحيل بس): المخزن (row) لو موجود وصحيح، وإلا الافتراضي. */
 function playerRow(t, p){
-  if(p && typeof p.row === 'number' && p.row >= 0 && p.row < PITCH_ROWS.length) return p.row;
+  if(p && typeof p.row === 'number' && p.row >= 0 && p.row < 7) return p.row;
   return rowForPos(playerPos(p));
-}
-/* التشكيل بيتحسب من السطور (v67): عدد الأساسيين في كل سطر (من ورا
-   لقدام)، والسطور الفاضية بتتخطى، والجون مش في الرقم. */
-function formationFromRows(t){
-  var counts = [];
-  for(var r = PITCH_ROWS.length - 2; r >= 0; r--){
-    var n = 0;
-    (t.players || []).forEach(function(p){
-      if(p.starter && playerRow(t, p) === r) n++;
-    });
-    if(n > 0) counts.push(n);
-  }
-  return counts.join('-');
 }
 /* ترحيل (v67): فرقة قديمة من غير row — بنحدد سطر كل لاعب من سطر
    التشكيلة الحالي عشان شكل الفرقة ما يتغيرش لما نلغي قايمة التشكيلات.
@@ -1960,6 +2078,17 @@ function formationFromRows(t){
    سطر تشكيلة بيروح لأول سطر في الشبكة الرئيسية (نفس المنطقة) يقدر
    يستوعب كل لاعبيه. */
 function migrateTeamRows(t){
+  /* الشبكة القديمة (v67) — للترحيل بس: بنحوّل سطور التشكيلة القديمة
+     لسطور الشبكة دي، وبعدين migrateTeamXY بيحوّل السطور لإحداثيات. */
+  var MIGRATION_ROWS = [
+    { zone: 'att', positions: ['ST'] },
+    { zone: 'att', positions: ['RW', 'ST', 'ST', 'LW'] },
+    { zone: 'mid', positions: ['RW', 'CAM', 'CAM', 'LW'] },
+    { zone: 'mid', positions: ['RM', 'CM', 'CM', 'CM', 'LM'] },
+    { zone: 'mid', positions: ['CDM', 'CDM', 'CDM'] },
+    { zone: 'def', positions: ['RB', 'CB', 'CB', 'CB', 'LB'] },
+    { zone: 'gk',  positions: ['GK'] }
+  ];
   var lines = formationLines(t);
   var starters = (t.players || []).filter(function(p){ return p.starter && typeof p.row !== 'number'; });
   if(!starters.length) return;
@@ -1986,12 +2115,12 @@ function migrateTeamRows(t){
     if(!ps.length) return;
     var need = {};
     ps.forEach(function(p){ var pp = playerPos(p); need[pp] = (need[pp] || 0) + 1; });
-    for(var r = 0; r < PITCH_ROWS.length; r++){
-      if(PITCH_ROWS[r].zone !== line.zone) continue;
+    for(var r = 0; r < MIGRATION_ROWS.length; r++){
+      if(MIGRATION_ROWS[r].zone !== line.zone) continue;
       var ok = true;
       Object.keys(need).forEach(function(pp){
         var total = 0, taken = 0;
-        PITCH_ROWS[r].positions.forEach(function(sp){ if(sp === pp) total++; });
+        MIGRATION_ROWS[r].positions.forEach(function(sp){ if(sp === pp) total++; });
         (rowUsed[r] || []).forEach(function(ap){ if(ap === pp) taken++; });
         if(taken + need[pp] > total) ok = false;
       });
@@ -2003,8 +2132,8 @@ function migrateTeamRows(t){
       }
     }
     if(lineRow[li] === undefined){
-      for(var k = 0; k < PITCH_ROWS.length; k++){ if(PITCH_ROWS[k].zone === line.zone){ lineRow[li] = k; break; } }
-      if(lineRow[li] === undefined) lineRow[li] = PITCH_ROWS.length - 1;
+      for(var k = 0; k < MIGRATION_ROWS.length; k++){ if(MIGRATION_ROWS[k].zone === line.zone){ lineRow[li] = k; break; } }
+      if(lineRow[li] === undefined) lineRow[li] = MIGRATION_ROWS.length - 1;
     }
   });
   starters.forEach(function(p){
@@ -2029,83 +2158,71 @@ function formationLines(t){
   }
   return FORMATIONS[DEFAULT_FORMATION].lines;
 }
-/* خانات الشبكة الرئيسية (v67): كل خانة فيها المركز والمنطقة والسطر. */
-function formationSlots(t){
-  var slots = [];
-  PITCH_ROWS.forEach(function(row, ri){
-    row.positions.forEach(function(pos){ slots.push({ pos: pos, zone: row.zone, row: ri }); });
-  });
-  return slots;
-}
-/* التشكيلة: بتتحسب من السطور (v67) — مش من قايمة جاهزة. الجون دايمًا 1
+/* التشكيلة: بتتحسب من الخطوط (v68) — مش من قايمة جاهزة. الجون دايمًا 1
    ومش في الرقم. */
 function formationLabel(t){
-  var f = formationFromRows(t);
+  var f = formationFromXY(t);
   return f ? 'تشكيلة ' + f : 'تشكيلة —';
 }
-/* أول خانة فاضية في منطقة معينة (أو في أي منطقة لو مفيش منطقة) —
-   بترجّع {pos, row} عشان السحب يعرف السطر كمان. */
-function firstFreeSlot(team, zone){
-  var taken = {};
-  (team.players || []).forEach(function(p){
-    if(p.starter) taken[playerRow(team, p) + ':' + playerPos(p)] = true;
-  });
-  var slots = formationSlots(team);
-  for(var i = 0; i < slots.length; i++){
-    if((!zone || slots[i].zone === zone) && !taken[slots[i].row + ':' + slots[i].pos]) return { pos: slots[i].pos, row: slots[i].row };
+/* مكان فاضي قريب من النقطة دي: النقطة نفسها لو مفيش لاعب قريب منها،
+   وإلا أقرب إزاحة فاضية (عشان لاعب جديد ما يتحطش فوق لاعب تاني). */
+function freeSpotNear(team, x, y){
+  var c = clampXY(x, y);
+  function occupied(px, py){
+    return (team.players || []).some(function(q){
+      return q.starter && Math.abs(playerX(team, q) - px) < 9 && Math.abs(playerY(team, q) - py) < 9;
+    });
   }
-  return null;
+  if(!occupied(c.x, c.y)) return c;
+  var offsets = [[12,0],[-12,0],[0,10],[0,-10],[12,10],[-12,10],[12,-10],[-12,-10],[24,0],[-24,0],[0,20],[0,-20]];
+  for(var i = 0; i < offsets.length; i++){
+    var n = clampXY(c.x + offsets[i][0], c.y + offsets[i][1]);
+    if(!occupied(n.x, n.y)) return n;
+  }
+  return c;
 }
-function firstFreeSlotPos(team, zone){
-  var s = firstFreeSlot(team, zone);
-  return s ? s.pos : null;
-}
-/* إعادة ترتيب اللاعبين الأساسيين تلقائيًا على شكل التشكيلة: كل لاعب بياخد
-   أنسب خانة فاضية (نفس المركز أولًا، ثم نفس المنطقة والجناح، ثم نفس
-   المنطقة)، والحارس بياخد خانة الحارس بس، والزيادة عن الـ11 بتنزل دكة.
+/* إعادة ترتيب اللاعبين الأساسيين تلقائيًا على الملعب الحر: كل لاعب بياخد
+   مكانه من مركزه (الخط من المركز، والعرض بيتوزع جوه الخط: اليمين
+   الأول وبعدين النص وبعدين الشمال)، والزيادة عن الـ11 بتنزل دكة.
    الكابتن والأرقام صفات في اللاعب نفسه فبتفضل زي ما هي. */
 function autoArrangeTeam(team){
   var players = team.players || [];
   var starters = players.filter(function(p){ return p.starter; });
-  var slots = formationSlots(team);
-  var taken = {};
-  var assigned = {};
   var changed = false;
-  function slotScore(p, s){
-    var pp = playerPos(p);
-    if (pp === 'GK') return s.pos === 'GK' ? 100 : -1;
-    if (s.pos === 'GK') return -1;
-    if (pp === s.pos) return 100;
-    if (zoneOfPos(pp) === s.zone) return flankOfPos(pp) === flankOfPos(s.pos) ? 70 : 50;
-    if (flankOfPos(pp) !== 'c' && flankOfPos(pp) === flankOfPos(s.pos)) return 20;
-    return 5;
-  }
-  /* أولًا: كل لاعب مركزه موجود في التشكيلة بياخده. */
-  var assignedCount = 0;
+  var byLine = { att: [], cam: [], mid: [], cdm: [], def: [], gk: [] };
   starters.forEach(function(p){
     ensurePlayerPos(p);
-    if(assignedCount >= 11){ p.starter = false; changed = true; return; }
-    for (var i = 0; i < slots.length; i++){
-      if (!taken[i] && slots[i].pos === playerPos(p)){ taken[i] = true; assigned[p.id] = i; assignedCount++; p.row = slots[i].row; p.role = slots[i].zone; break; }
-    }
+    byLine[lineFromPos(playerPos(p))].push(p);
   });
-  /* ثانيًا: الباقي بياخد أنسب خانة فاضية، واللي ملهوش خانة بينزل دكة. */
-  starters.forEach(function(p){
-    if (assigned[p.id] !== undefined) return;
-    if(assignedCount >= 11){ if(p.starter){ p.starter = false; changed = true; } return; }
-    var best = -1, bestScore = -1;
-    for (var j = 0; j < slots.length; j++){
-      if (taken[j]) continue;
-      var sc = slotScore(p, slots[j]);
-      if (sc > bestScore){ bestScore = sc; best = j; }
+  /* الزيادة عن الـ11 (حارس + 10) بتنزل دكة — من أكتر خط زحمة الأول. */
+  var total = starters.length;
+  if(total > 11){
+    var order = ['att', 'cam', 'mid', 'cdm', 'def'];
+    while(total > 11){
+      var done = false;
+      for(var oi = 0; oi < order.length; oi++){
+        var arr = byLine[order[oi]];
+        if(arr.length > 1){ var extra = arr.pop(); extra.starter = false; changed = true; total--; done = true; break; }
+      }
+      if(!done) break;
     }
-    if (best >= 0 && bestScore >= 0){
-      taken[best] = true; assigned[p.id] = best; assignedCount++;
-      if (playerPos(p) !== slots[best].pos){ p.pos = slots[best].pos; p.role = slots[best].zone; changed = true; }
-      if (p.row !== slots[best].row){ p.row = slots[best].row; changed = true; }
-    } else if (p.starter){
-      p.starter = false; changed = true;
-    }
+  }
+  var lineY = { att: 12, cam: 25, mid: 42, cdm: 58, def: 75, gk: 92 };
+  Object.keys(byLine).forEach(function(line){
+    var ps = byLine[line];
+    ps.sort(function(a, b){
+      var fa = flankOfPos(playerPos(a)), fb = flankOfPos(playerPos(b));
+      var oa = fa === 'r' ? 0 : fa === 'c' ? 1 : 2;
+      var ob = fb === 'r' ? 0 : fb === 'c' ? 1 : 2;
+      return oa - ob;
+    });
+    ps.forEach(function(p, i){
+      var x = ps.length === 1 ? 50 : 100 - (i + 0.5) * (100 / ps.length);
+      var c = clampXY(x, lineY[line]);
+      if(p.x !== c.x || p.y !== c.y){ p.x = c.x; p.y = c.y; changed = true; }
+      var zr = zoneOfPos(playerPos(p));
+      if(p.role !== zr){ p.role = zr; changed = true; }
+    });
   });
   return changed;
 }
@@ -2113,16 +2230,20 @@ function autoArrangeTeam(team){
 function roleLabel(role){
   return { gk: 'حارس مرمى', def: 'دفاع', mid: 'وسط', att: 'هجوم' }[role] || '';
 }
-/* تقييم اللاعب بالنجوم (v55): 5 نجوم — الممتلئة ذهبي والفاضية باهتة.
-   rating 0 يعني من غير تقييم (مفيش نجوم أصلاً).
+/* تقييم اللاعب بالنجوم (v55، v68): 6 نجوم — الممتلئة ذهبي والفاضية
+   باهتة، و(من v68) النص نجمة: التقييم بخطوات نص نجمة (1.5، 2.5...).
+   rating 0 يعني من غير تقييم (مفيش نجوم أصلاً). النص نجمة بتترسم
+   بنجمة رمادية ☆ وفوقها نص نجمة ذهبية ★ (i.half-fill) من الشمال.
    (v56) كل نجمة في span.st وليها --sd (تأخيرها جوه الصف) عشان أنيميشن
    النجوم: كل نجمة بتنطّ لوحدها بالترتيب وبعدين بتلمع. */
 function starsHtml(rating){
-  var r = Math.max(0, Math.min(5, Math.round(rating || 0)));
+  var r = Math.max(0, Math.min(6, Math.round((rating || 0) * 2) / 2));
   var s = '';
-  for(var i = 1; i <= 5; i++){
-    var filled = (i <= r);
-    s += '<span class="st' + (filled ? '' : ' off') + '" style="--sd:' + ((i - 1) * 100) + 'ms">' + (filled ? '★' : '☆') + '</span>';
+  for(var i = 1; i <= 6; i++){
+    var v = r - (i - 1);
+    if(v >= 1) s += '<span class="st" style="--sd:' + ((i - 1) * 100) + 'ms">★</span>';
+    else if(v >= 0.5) s += '<span class="st half" style="--sd:' + ((i - 1) * 100) + 'ms"><i>★</i>☆</span>';
+    else s += '<span class="st off" style="--sd:' + ((i - 1) * 100) + 'ms">☆</span>';
   }
   return s;
 }
@@ -2170,20 +2291,16 @@ var ENTRANCE_STEP_MS = 220;   /* بين كل لاعب واللي بعده (v63: 
 var ENTRANCE_PLAYER_MS = 1100; /* مدة تساقط اللاعب الواحد (v63: أبطأ) */
 /* خطة الدخول: تأخير كل لاعب أساسي، والوقت الكلي اللي بعده تظهر الدكة
    وعرض الكابتن. دالة نقية عشان تتختبر لوحدها.
-   الترتيب: من ورا لقدام — الجون، الدفاع، الوسط، الهجوم — وجوّه كل منطقة
-   السطر اللي تحت (الأقرب للجون) الأول، وجوّه السطر من اليمين للشمال. */
+   الترتيب: من ورا لقدام — الجون (أعلى y) الأول، وبعدين الدفاع، الوسط،
+   الهجوم — وجوّه كل خط من اليمين للشمال (أعلى x الأول). */
 function pitchEntrancePlan(t){
   var starters = (t.players || []).filter(function(p){ return p.starter; });
-  function slotIdx(p){
-    var row = playerRow(t, p);
-    return PITCH_ROWS[row].positions.indexOf(playerPos(p));
-  }
-  /* ترتيب النزول (v67): السطر اللي ورا (رقم أكبر — الجون والدفاع) ينزل
-     الأول، وبعدين الوسط، وبعدين الهجوم — وجوه السطر بالترتيب. */
+  /* ترتيب النزول (v68): الأعلى y (الجون والدفاع) ينزل الأول، وبعدين
+     الوسط، وبعدين الهجوم — وجوّه الخط من اليمين للشمال. */
   var ordered = starters.slice().sort(function(a, b){
-    var ra = playerRow(t, a), rb = playerRow(t, b);
-    if(ra !== rb) return rb - ra;
-    return slotIdx(a) - slotIdx(b);
+    var ya = playerY(t, a), yb = playerY(t, b);
+    if(ya !== yb) return yb - ya;
+    return playerX(t, b) - playerX(t, a);
   });
   var delays = {};
   ordered.forEach(function(p, i){ delays[p.id] = ENTRANCE_BASE_MS + i * ENTRANCE_STEP_MS; });
@@ -2308,28 +2425,16 @@ function scheduleCaptainSpot(teamId, delayMs){
     showCaptainSpot(teamId);
   }, delayMs);
 }
-/* ===== هندسة الملعب الـSVG (v59، ستايل البث التلفزيوني) =====
-   الملعب مسطّح بمقاسات حقيقية: عرض 300 وحدة، والارتفاع بيتحدد بعدد سطور
-   التشكيلة (4 سطور: 432، 5: 516، 6: 580) عشان الصفوف ما تزحمش بعض.
-   الخطوط (خط النص في النص، دائرة النص، منطقتا الجزاء) بتترسم في الفراغات
-   بين الصفوف، وحبة الاسم معتمة فالخط عمره ما يقطع نص — ولو خط عدّى ورا
-   توكن فالتوكن المعتم بيخفيه (زي البث التلفزيوني)، مش بيقطعه.
-   دوال نقية عشان تتختبر لوحدها. */
-function pitchSvgHeight(lineCount){ return lineCount <= 4 ? 500 : lineCount === 5 ? 600 : lineCount === 6 ? 700 : 800; }
-/* مركز كل صف (مركز التوكن) بوحدات الـSVG، من فوق لتحت. الفواصل بين الصفوف
-   100 وحدة (v63: الشريحة أطول — التوكن + سطر البيانات + حبة الاسم)
-   فالشرايح ما تلمسش بعض، وصف الوسط والدفاع حوالين دائرة النص بفراغ كافي. */
-function pitchRowCenters(lineCount){
-  if(lineCount <= 4) return [110, 210, 310, 410];
-  if(lineCount === 5) return [110, 210, 310, 410, 510];
-  if(lineCount === 6) return [110, 210, 310, 410, 510, 610];
-  return [110, 210, 310, 410, 510, 610, 710];
-}
-/* رسم الملعب الـSVG: عشب مخطط، حدود، خط نص، دائرة نص، منطقتا جزاء
-   (كبيرة + صغيرة + نقطة جزاء + قوس)، وأقواس الركنيات. B هو حد الملعب
-   السفلي — تحته 24 وحدة «مريلة» خضراء داكنة لحبة اسم الحارس. */
-function pitchSvgHtml(lineCount){
-  var H = pitchSvgHeight(lineCount);
+/* ===== هندسة الملعب الـSVG (v68، ستايل البث التلفزيوني) =====
+   الملعب مسطّح بمقاسات ثابتة: عرض 300 وحدة وارتفاع 600 وحدة (نسبة
+   1:2 زي الملعب الحقيقي)، واللاعبين بيتحطوا عليه بإحداثيات حرة (x و y
+   نسبة مئوية). الخطوط (خط النص في النص، دائرة النص، منطقتا الجزاء)
+   بتترسم في أماكنها الثابتة، وحبة الاسم معتمة فالخط عمره ما يقطع نص.
+   خطوط الوضع الحر الستة (كل خط سدس الارتفاع) متوافقة مع الرسمة:
+   خط الهجوم جوه منطقة جزاء الخصم، وخط الجون جوه منطقة جزاءنا. */
+var PITCH_H = 600;
+function pitchSvgHtml(){
+  var H = PITCH_H;
   var B = H - 24;
   var mid = H / 2;
   var s = '<svg class="pitch-svg" viewBox="0 0 300 ' + H + '" preserveAspectRatio="none" aria-hidden="true">';
@@ -2355,42 +2460,21 @@ function pitchSvgHtml(lineCount){
   s += '<path d="M 284 ' + B + ' A 10 10 0 0 0 294 ' + (B - 10) + '" fill="none" stroke="#fff" stroke-width="2" stroke-opacity=".85"/>';
   return s + '</svg>';
 }
-/* فحص هندسي نقي (v59): بيرجع قايمة مشاكل (فاضية = سليم) لتشكيلة معينة —
-   بيحسب مستطيلات التوكن والحبة لكل خانة (التوكن 56 وحدة، وسطر البيانات
-   والحبة من +28 لـ +65 تحت مركزه) ويتأكد إن مفيش شريحتين بيلمسوا بعض
-   وإن كل الشرايح جوه الملعب. العرض الأفقي ±29 هو عرض التوكن — حبة الاسم
-   وسطر البيانات ممكن يزيدوا عنه كام وحدة في أزحم صف (5 لاعبين) عشان
-   الشهرة الكاملة تبان من غير قص (v63: مقصود)، فالفحص بيحرس التوكن
-   والامتداد الرأسي. الخطوط نفسها مش مشكلة: التوكن والحبة معتمين فأي خط
-   وراهم مخفي، مش قاطع نص. */
+/* فحص هندسي نقي (v68): بيرجع قايمة مشاكل (فاضية = سليم) لتشكيلة معينة —
+   بيحسب مستطيل كل شريحة أساسية (التوكن 64 وحدة عرض، والشريحة الكاملة
+   مع حبة الاسم حوالي 64×76 وحدة في ملعب 300×600) ويتأكد إن مفيش
+   شريحتين متداخلين وإن كل الشرايح جوه الملعب. */
 function pitchLayoutIssues(t){
   var issues = [];
-  /* الشبكة الرئيسية (v67): بنفحص كل السطور الـ7 (مش تشكيلة معينة). */
-  var rows = PITCH_ROWS;
-  var centers = pitchRowCenters(rows.length);
-  var H = pitchSvgHeight(rows.length);
-  var rects = [];
-  /* مراكز الخانات بتحاكي الـ flex الحقيقي لصف الملعب (.pitch-row:
-     left:4px right:4px، justify-content:space-evenly، gap:4px، والشريحة
-     flex:0 0 19%) — مش توزيع متساوي على الـ 300 كلها؛ والمستطيل ±29
-     هو عرض التوكن (والحبة/سطر البيانات ممكن يزيدوا عنه كام وحدة — شوف
-     التعليق فوق). */
-  rows.forEach(function(row, li){
-    var n = row.positions.length;
-    var contW = 292;
-    var slotW = contW * 0.19;
-    var gapU = 3.3;
-    var free = contW - n * slotW - (n - 1) * gapU;
-    var step = free / (n + 1);
-    for(var k = 0; k < n; k++){
-      var cx = 4 + step + slotW / 2 + k * (slotW + gapU + step);
-      var cy = centers[li];
-      rects.push({ x0: cx - 29, x1: cx + 29, y0: cy - 28, y1: cy + 65, what: row.positions[k] + ' سطر ' + li });
-    }
+  var starters = (t.players || []).filter(function(p){ return p.starter; });
+  var rects = starters.map(function(p){
+    var xy = playerXY(t, p);
+    var cx = xy.x / 100 * 300, cy = xy.y / 100 * PITCH_H;
+    return { x0: cx - 32, x1: cx + 32, y0: cy - 28, y1: cy + 48, what: (p.name || p.id) };
   });
   for(var a = 0; a < rects.length; a++){
-    if(rects[a].x0 < 2 || rects[a].x1 > 298 || rects[a].y0 < 2 || rects[a].y1 > H - 2){
-      issues.push('خانة برّه الملعب: ' + rects[a].what);
+    if(rects[a].x0 < 2 || rects[a].x1 > 298 || rects[a].y0 < 2 || rects[a].y1 > PITCH_H - 2){
+      issues.push('شريحة برّه الملعب: ' + rects[a].what);
     }
     for(var b = a + 1; b < rects.length; b++){
       var overlapX = Math.min(rects[a].x1, rects[b].x1) - Math.max(rects[a].x0, rects[b].x0);
@@ -2402,53 +2486,16 @@ function pitchLayoutIssues(t){
   }
   return issues;
 }
-/* صفوف الملعب (هجوم/وسط/دفاع/جون من فوق لتحت) — مكوّن واحد مشترك بين
-   صفحة الفرقة العامة وملعب إدارة المهندس: كل صف فيه لاعبيه الأساسيين،
-   وباقي أماكن التشكيلة علامات مركز صغيرة (حتى لو مفيش لاعبين خالص
-   الملعب بيترسم كامل الـ 11 مكان). الصف متوضّع بنسبة مئوية محسوبة من
-   هندسة الملعب (top:%) فمكانه ثابت مهما كان عرض الشاشة — والنسبة محسوبة
-   من مركز التوكن ناقص نصف قطره (25 وحدة) فمركز التوكن ييجي بالظبط على
-   مركز الصف. الأماكن الفاضية هدف سحب صالح في الإدارة: الإفلات عليها
-   بيدخل اللاعب أساسي بدور الصف. plan (اختياري): خطة الدخول — كل لاعب
-   بياخد تأخيره من --d. */
-/* سطور الملعب اللي هتترسم (v67): من الشبكة الرئيسية. showAll=true
-   (الإدارة) بيعرض كل السطور الـ7 عشان السحب لأي دايرة؛ showAll=false
-   (العامة) بيعرض بس السطور اللي فيها لاعبين عشان الشكل يفضل نضيف. */
-function pitchDisplayRows(t, showAll){
-  var rows = [];
-  PITCH_ROWS.forEach(function(r, idx){
-    var inRow = (t.players || []).filter(function(p){ return p.starter && playerRow(t, p) === idx; });
-    if(showAll || inRow.length) rows.push({ zone: r.zone, positions: r.positions, rowIdx: idx });
-  });
-  return rows;
-}
-function pitchRowsHtml(t, starters, plan, showAll){
-  var rows = pitchDisplayRows(t, showAll);
-  var centers = pitchRowCenters(rows.length);
-  var H = pitchSvgHeight(rows.length);
-  var placed = {};
+/* لاعبو الملعب (v68، وضع حر): كل لاعب أساسي في spot متوضّع بإحداثياته
+   (left/top %) — الشريحة متمركزة على النقطة (translate -50%). مفيش
+   صفوف ولا خانات فاضية: الملعب فاضي، والسحب لأي مكان فيه. plan
+   (اختياري): خطة الدخول — كل لاعب بياخد تأخيره من --d. */
+function pitchPlayersHtml(t, starters, plan){
   var html = '';
-  rows.forEach(function(row, li){
-    var topPct = ((centers[li] - 25) / H * 100).toFixed(1);
-    html += '<div class="pitch-row" data-role="' + row.zone + '" data-row="' + row.rowIdx + '" style="top:' + topPct + '%">';
-    row.positions.forEach(function(pos){
-      var p = null;
-      starters.forEach(function(x){ if(!p && playerPos(x) === pos && playerRow(t, x) === row.rowIdx && !placed[x.id]) p = x; });
-      if(p){
-        placed[p.id] = true;
-        html += pitchPlayerHtml(t.id, p, plan ? plan.delays[p.id] : undefined);
-      } else {
-        html += '<div class="pitch-slot" data-pos="' + pos + '" data-row="' + row.rowIdx + '" data-role="' + row.zone + '"><div class="slot-circle"><span>' + pos + '</span></div></div>';
-      }
-    });
-    /* لاعب أساسي في السطر ده بس مركزه مش من خانات السطر (اتعدّل مركزه
-       يدويًا) أو مركزه متكرر أكتر من خاناته — يفضل باين في سطره. */
-    starters.forEach(function(p){
-      if(placed[p.id] || playerRow(t, p) !== row.rowIdx) return;
-      placed[p.id] = true;
-      html += pitchPlayerHtml(t.id, p, plan ? plan.delays[p.id] : undefined);
-    });
-    html += '</div>';
+  starters.forEach(function(p){
+    var xy = playerXY(t, p);
+    html += '<div class="pitch-spot" style="left:' + xy.x.toFixed(1) + '%;top:' + xy.y.toFixed(1) + '%">'
+      + pitchPlayerHtml(t.id, p, plan ? plan.delays[p.id] : undefined) + '</div>';
   });
   return html;
 }
@@ -2470,9 +2517,9 @@ function renderTeamDetail(){
   var players = t.players || [];
   var starters = players.filter(function(p){ return p.starter; });
   var bench = players.filter(function(p){ return !p.starter; });
-  /* ترحيل (v67): فرقة قديمة من غير row — بنحدد سطور لاعبيها من
-     تشكيلتها الحالية عشان شكلها ما يتغيرش. */
-  migrateTeamRows(t);
+  /* ترحيل (v68): فرقة قديمة من غير x/y — بنحدد مكان لاعبيها من
+     تشكيلتها/سطورها القديمة عشان شكلها ما يتغيرش. */
+  migrateTeamXY(t);
   var freshEnter = (publicEntrance.teamId !== t.id);
   if(freshEnter){ publicEntrance.teamId = t.id; publicEntrance.at = Date.now(); }
   /* إعادة الرسم بعد الفتح بوقت قصير (إعادة توجيه/تحديث لحظي) بتكمّل
@@ -2485,10 +2532,9 @@ function renderTeamDetail(){
     : '<div class="team-avatar team-head-logo">' + escapeHtml(letter) + '</div>';
   var html = '<div class="team-head" role="button" tabindex="0">' + headAvatar
     + '<div class="who"><b>' + escapeHtml(t.name || '') + '</b></div></div>';
-  var pitchH = pitchSvgHeight(pitchDisplayRows(t, false).length);
-  html += '<div class="pitch' + (playEnter ? ' pitch-enter' : '') + '" style="aspect-ratio:300/' + pitchH + '">';
-  html += pitchSvgHtml(pitchDisplayRows(t, false).length);
-  html += pitchRowsHtml(t, starters, plan, false);
+  html += '<div class="pitch' + (playEnter ? ' pitch-enter' : '') + '" style="aspect-ratio:300/' + PITCH_H + '">';
+  html += pitchSvgHtml();
+  html += pitchPlayersHtml(t, starters, plan);
   html += '</div>';
   /* بطاقة الكابتن المؤقتة (v53) بتتجدول تحت — مفيش بانر ثابت هنا. */
   html += '<h3 class="bench-title">الدكة</h3>';
@@ -2698,25 +2744,30 @@ var editingPlayerId = null;     // id اللاعب اللي بيتعدل (null =
 var playerPhotoData = '';
 var playerStarter = true;       // أساسي ولا دكة في نموذج اللاعب
 var playerCaptain = false;      // كابتن الفرقة ولا لأ في نموذج اللاعب
+var playerInjured = false;      // مصاب ولا لأ في نموذج اللاعب (v68)
 var playerRating = 0;           // تقييم اللاعب بالنجوم (0 = من غير تقييم)
 function syncPlayerRatingUI(){
   var btns = document.querySelectorAll('#player-rating-pick button');
   btns.forEach(function(b){
     var n = parseInt(b.getAttribute('data-star'), 10) || 0;
-    b.className = (n <= playerRating) ? 'on' : '';
+    /* نجمة كاملة (on) لو رقمها أقل من التقييم أو يساويه، ونص نجمة
+       (half) لو التقييم واقف في نصها بالظبط (مثال: 2.5 → نجمتين on
+       والنجمة التالتة half). */
+    b.classList.toggle('on', n <= playerRating);
+    b.classList.toggle('half', n - 0.5 === playerRating);
   });
 }
-/* مختار تقييم الفرقة (v59): 5 نجوم SVG ذهبية في نموذج الفرقة — دوس على
-   نجمة عشان تحدد التقييم (1-5)، ودوس على نفس النجمة تاني عشان تلغيه (0). */
+/* مختار تقييم الفرقة (v59، v68): 6 نجوم SVG ذهبية في نموذج الفرقة — دوس على
+   نجمة عشان تحدد التقييم (1-6)، ودوس على نفس النجمة تاني عشان تلغيه (0). */
 var team2Rating = 0;
 function renderTeam2Rating(){
   var box = document.getElementById('team2-rating-pick');
   if(!box) return;
   var h = '';
-  for(var i = 1; i <= 5; i++){
+  for(var i = 1; i <= 6; i++){
     h += '<button type="button" class="team-rating-star" data-v="' + i + '" aria-label="تقييم ' + i + ' نجوم">' + goldStarSvg(i <= team2Rating) + '</button>';
   }
-  h += '<span class="team-rating-val">' + (team2Rating ? team2Rating + ' من 5' : 'لسه ما اتحددش') + '</span>';
+  h += '<span class="team-rating-val">' + (team2Rating ? team2Rating + ' من 6' : 'لسه ما اتحددش') + '</span>';
   box.innerHTML = h;
   box.querySelectorAll('.team-rating-star').forEach(function(b){
     b.addEventListener('click', function(){
@@ -2803,9 +2854,9 @@ function renderTeam2Pitch(t){
   var pitch = document.getElementById('team2-pitch');
   var benchBox = document.getElementById('team2-bench');
   if(!pitch || !benchBox) return;
-  /* ترحيل (v67): فرقة قديمة من غير row — بنحدد سطور لاعبيها من
-     تشكيلتها الحالية عشان شكلها ما يتغيرش. */
-  migrateTeamRows(t);
+  /* ترحيل (v68): فرقة قديمة من غير x/y — بنحدد مكان لاعبيها من
+     تشكيلتها/سطورها القديمة عشان شكلها ما يتغيرش. */
+  migrateTeamXY(t);
   var players = t.players || [];
   var starters = players.filter(function(p){ return p.starter; });
   var bench = players.filter(function(p){ return !p.starter; });
@@ -2813,8 +2864,8 @@ function renderTeam2Pitch(t){
   adminEntrance.teamId = t.id;
   var plan = playEnter ? pitchEntrancePlan(t) : null;
   pitch.classList.toggle('pitch-enter', playEnter);
-  pitch.style.aspectRatio = '300/' + pitchSvgHeight(pitchDisplayRows(t, true).length);
-  pitch.innerHTML = pitchSvgHtml(pitchDisplayRows(t, true).length) + pitchRowsHtml(t, starters, plan, true);
+  pitch.style.aspectRatio = '300/' + PITCH_H;
+  pitch.innerHTML = pitchSvgHtml() + pitchPlayersHtml(t, starters, plan);
   var capBox = document.getElementById('team2-captain');
   if(capBox) capBox.innerHTML = captainOf(t) ? captainShowcaseHtml(t, captainShown[t.id] === true) : '';
   if(!bench.length){
@@ -2835,10 +2886,11 @@ function renderTeam2Pitch(t){
   if(playEnter) scheduleCaptainShowcase(t.id, plan.captainDelayMs);
 }
 /* شريحة لاعب واحدة (v59، ستايل البث): توكن دائري بصورته وشاراته (الرقم،
-   التقييم، كود المركز في الركن العلوي)، والحارس بحلقة صفراء والكابتن
-   بحلقة ذهبية، وتحته حبة اسم معتمة فيها الشهرة بس (أو الاسم لو مفيش
-   شهرة) في سطر واحد — الحبة بعرض المحتوى فالشهرة الكاملة تبان من غير
-   قص. التقييم الكامل بالنجوم في نافذة اللاعب.
+   التقييم، كود المركز في الركن العلوي)، والكابتن بس بحلقة ذهبية
+   (v68: الحارس من غير حلقة صفراء — الإضاءة الدائرية للكابتن بس)،
+   وتحته حبة اسم معتمة فيها الشهرة بس (أو الاسم لو مفيش شهرة) في سطر
+   واحد — الحبة بعرض المحتوى فالشهرة الكاملة تبان من غير قص. التقييم
+   الكامل بالنجوم في نافذة اللاعب.
    delayMs (اختياري): تأخير ظهور الشريحة في أنيميشن الدخول (--d). */
 function pitchPlayerHtml(teamId, p, delayMs){
   var pl = (p.name || '?').trim().charAt(0);
@@ -2849,7 +2901,10 @@ function pitchPlayerHtml(teamId, p, delayMs){
     + ((typeof delayMs === 'number') ? ' enter' : '')
     + ((p.captain && captainShown[teamId]) ? ' captain-glow' : '');
   var style = (typeof delayMs === 'number') ? ' style="--d:' + delayMs + 'ms"' : '';
-  var tokenCls = 'pitch-token' + (playerPos(p) === 'GK' ? ' gk-ring' : '') + (p.captain ? ' cap-ring' : '');
+  /* الكابتن بس بحلقة ذهبية (v68: الحارس من غير حلقة صفراء). والمصاب
+     (v68) بحلقة حمرا وشارة ✚ حمرا فوق شمال التوكن — دايرته بتدل على
+     الإصابة من غير ما تفتح بطاقته. */
+  var tokenCls = 'pitch-token' + (p.captain ? ' cap-ring' : '') + (p.injured ? ' injured-ring' : '');
   /* الحبة بتعرض الشهرة (v48) بدل الاسم لو موجودة — هي الاسم اللي بيتعرف
      بيه اللاعب على الملعب (زي «الغرباوي»)، والاسم الكامل في نافذته. */
   var pillName = p.nick
@@ -2859,20 +2914,24 @@ function pitchPlayerHtml(teamId, p, delayMs){
      ولا نجوم ولا كابتن ولا مركز. المركز والرقم والكابتن شارات صغيرة
      على إطار الدايرة (v64): المركز تحت شمال، الرقم تحت يمين، والـ C
      فوق يمين — والاسم تحت الصورة على طول. النجوم بس جوه بطاقة اللاعب
-     لما تدوس عليه. */
+     لما تدوس عليه. وشارة الإصابة ✚ فوق شمال. */
   var rim = '<span class="rim-badge rim-pos">' + playerPos(p) + '</span>'
     + (p.num ? '<b class="rim-badge rim-num">' + escapeHtml(p.num) + '</b>' : '')
-    + (p.captain ? '<b class="rim-badge rim-cap">C</b>' : '');
+    + (p.captain ? '<b class="rim-badge rim-cap">C</b>' : '')
+    + (p.injured ? '<b class="rim-badge rim-inj">✚</b>' : '');
   return '<div class="' + cls + '"' + style + ' data-team="' + escapeHtml(teamId) + '" data-player="' + escapeHtml(p.id) + '">'
     + '<div class="' + tokenCls + '">' + av + rim + '</div>'
     + '<div class="pitch-name-pill">' + pillName + '</div>'
     + '</div>';
 }
 /* منطق نقل لاعب في إدارة الفرق (بيس) — دالة نقية عشان تتختبر لوحدها:
-   target: {type:'bench'} | {type:'slot', pos} | {type:'zone', role} | {type:'player', playerId}
+   target: {type:'bench'} | {type:'point', x, y} | {type:'player', playerId}
    بترجّع true لو حصل تغيير فعلًا، false لو مفيش حاجة اتغيرت.
-   الإفلات على خانة بيحط اللاعب في مركزها بالظبط، ولو الخانة مشغولة
-   صاحبها بياخد مكان اللي اتنقل (أو أول خانة فاضية في منطقته). */
+   الإفلات على أي نقطة في الملعب بيحط اللاعب فيها بالظبط، ومركزه
+   بيتحدد من النقطة (الخط من الارتفاع والجناح من العرض). الحارس
+   استثناء واحد: مينفعش يبقى فيه حارسين — اللي يتسحب لتحت لمنطقة
+   الحارس بيبدّل مع الحارس الحالي (الحارس القديم بياخد مكان اللي
+   اتنقل لو كان أساسي، أو بينزل دكة لو اللي اتنقل كان من الدكة). */
 function movePlayer(team, playerId, target){
   var players = team.players || [];
   var p = null, q = null, i;
@@ -2884,45 +2943,35 @@ function movePlayer(team, playerId, target){
     p.starter = false;
     return true;
   }
-  if(target.type === 'slot'){
-    var pos = target.pos;
-    var row = (typeof target.row === 'number') ? target.row : rowForPos(pos);
-    if(!pos || !POSITIONS[pos]) return false;
-    if(p.starter && playerPos(p) === pos && playerRow(team, p) === row) return false;
-    var oldPos = playerPos(p), oldRow = playerRow(team, p), wasStarter = p.starter;
-    /* اللي قاعد في الخانة دي بالظبط (نفس السطر ونفس المركز). */
-    for(i = 0; i < players.length; i++){ if(players[i].starter && players[i].id !== p.id && playerPos(players[i]) === pos && playerRow(team, players[i]) === row){ q = players[i]; break; } }
-    p.starter = true; p.pos = pos; p.row = row; p.role = zoneOfPos(pos);
-    if(q){
-      if(wasStarter){ q.pos = oldPos; q.row = oldRow; q.role = zoneOfPos(oldPos); }
-      else {
-        var free = firstFreeSlot(team, zoneOfPos(playerPos(q)));
-        if(free){ q.pos = free.pos; q.row = free.row; q.role = zoneOfPos(free.pos); }
+  if(target.type === 'point'){
+    var c = clampXY(target.x, target.y);
+    var newPos = posFromXY(c.x, c.y);
+    var newLine = lineFromY(c.y);
+    if(p.starter && playerX(team, p) === c.x && playerY(team, p) === c.y && playerPos(p) === newPos) return false;
+    var oldXY = playerXY(team, p), oldPos = playerPos(p), wasStarter = p.starter;
+    /* منطقة الحارس: لو فيه حارس تاني، بيبدّل معاه. */
+    if(newLine === 'gk'){
+      for(i = 0; i < players.length; i++){ if(players[i].starter && players[i].id !== p.id && playerPos(players[i]) === 'GK'){ q = players[i]; break; } }
+      if(q){
+        p.starter = true; p.x = c.x; p.y = c.y; p.pos = 'GK'; p.role = 'gk';
+        if(wasStarter){ q.x = oldXY.x; q.y = oldXY.y; q.pos = oldPos; q.role = zoneOfPos(oldPos); }
         else q.starter = false;
+        return true;
       }
     }
-    return true;
-  }
-  if(target.type === 'zone'){
-    if(p.starter && zoneOfPos(playerPos(p)) === target.role) return false;
-    var freeSlot = firstFreeSlot(team, target.role);
-    p.pos = freeSlot ? freeSlot.pos : defaultPosForRole(target.role);
-    p.row = freeSlot ? freeSlot.row : rowForPos(p.pos);
-    p.starter = true;
-    p.role = target.role;
+    p.starter = true; p.x = c.x; p.y = c.y; p.pos = newPos; p.role = zoneOfPos(newPos);
     return true;
   }
   if(target.type === 'player'){
     for(i = 0; i < players.length; i++){ if(players[i].id === target.playerId){ q = players[i]; break; } }
     if(!q || q.id === p.id) return false;
     if(p.starter && q.starter){
-      // أساسي على أساسي: تبديل المراكز والسطور (ولو نفس المركز ونفس السطر، تبديل ترتيبهم في الصف)
-      var pp = playerPos(p), qp = playerPos(q);
-      var pr = playerRow(team, p), qr = playerRow(team, q);
-      p.pos = qp; q.pos = pp;
-      p.row = qr; q.row = pr;
-      p.role = zoneOfPos(qp); q.role = zoneOfPos(pp);
-      if(pp === qp && pr === qr){
+      // أساسي على أساسي: تبديل الأماكن والمراكز (ولو نفس المكان، تبديل ترتيبهم)
+      var px = playerX(team, p), py = playerY(team, p), pp = playerPos(p);
+      var qx = playerX(team, q), qy = playerY(team, q), qp = playerPos(q);
+      p.x = qx; p.y = qy; p.pos = qp; p.role = zoneOfPos(qp);
+      q.x = px; q.y = py; q.pos = pp; q.role = zoneOfPos(pp);
+      if(px === qx && py === qy && pp === qp){
         var ip = players.indexOf(p), iq = players.indexOf(q);
         players[ip] = q; players[iq] = p;
       }
@@ -2934,51 +2983,19 @@ function movePlayer(team, playerId, target){
       players[ip2] = q; players[iq2] = p;
       return true;
     }
-    // واحد أساسي والتاني دكة: تبادل الأماكن — اللي من الدكة يطلع أساسي بمركز وسطر الأساسي
-    var spotPos = playerPos(p.starter ? p : q);
-    var spotRow = playerRow(team, p.starter ? p : q);
+    // واحد أساسي والتاني دكة: تبادل الأماكن — اللي من الدكة يطلع أساسي بمكان الأساسي
+    var spot = p.starter ? { x: playerX(team, p), y: playerY(team, p), pos: playerPos(p) } : { x: playerX(team, q), y: playerY(team, q), pos: playerPos(q) };
     var pWasStarter = p.starter;
     p.starter = q.starter; q.starter = pWasStarter;
     var nowStarter = p.starter ? p : q;
-    nowStarter.pos = spotPos; nowStarter.row = spotRow; nowStarter.role = zoneOfPos(spotPos);
+    nowStarter.x = spot.x; nowStarter.y = spot.y; nowStarter.pos = spot.pos; nowStarter.role = zoneOfPos(spot.pos);
     return true;
   }
   return false;
 }
-/* الدور من مكان الإفلات على الملعب: الصف اللي النقطة جواه، أو أقرب صف ليها،
-   ولو مفيش صفوف خالص (لسه مفيش أساسيين) الربع بتاع الملعب: فوق هجوم،
-   النص الفوقاني وسط، النص التحتاني دفاع، تحت جون. */
-function roleFromPitchFraction(f){
-  if(f < 0.25) return 'att';
-  if(f < 0.5) return 'mid';
-  if(f < 0.75) return 'def';
-  return 'gk';
-}
-function pitchRoleAtY(y){
-  var pitch = document.getElementById('team2-pitch');
-  var rows = pitch ? pitch.querySelectorAll('.pitch-row') : [];
-  var best = null, bestDist = Infinity;
-  for(var i = 0; i < rows.length; i++){
-    var rc = rows[i].getBoundingClientRect();
-    if(rc.height === 0) continue;
-    if(y >= rc.top && y <= rc.bottom) return rows[i].dataset.role;
-    var d = y < rc.top ? rc.top - y : y - rc.bottom;
-    if(d < bestDist){ bestDist = d; best = rows[i].dataset.role; }
-  }
-  if(best) return best;
-  if(pitch){
-    var pr = pitch.getBoundingClientRect();
-    if(pr.height > 0) return roleFromPitchFraction((y - pr.top) / pr.height);
-  }
-  return 'mid';
-}
-function rowForRole(role){
-  var rows = document.querySelectorAll('#team2-pitch .pitch-row');
-  for(var i = 0; i < rows.length; i++){ if(rows[i].dataset.role === role) return rows[i]; }
-  return document.getElementById('team2-pitch');
-}
-/* هدف الإفلات من إحداثيات المؤشر: لاعب تاني (تبديل)، الدكة، منطقة في
-   الملعب (أساسي بالدور بتاع المنطقة)، أو null لو برّه خالص. */
+/* هدف الإفلات من إحداثيات المؤشر (v68، وضع حر): لاعب تاني (تبديل)،
+   الدكة، أو أي نقطة في الملعب (أساسي في النقطة دي بالظبط — الإحداثي
+   بيتحسب من مكان المؤشر بالنسبة للملعب)، أو null لو برّه خالص. */
 function resolveDropTarget(x, y){
   if(!document.elementFromPoint) return null;
   var under = document.elementFromPoint(x, y);
@@ -2986,34 +3003,16 @@ function resolveDropTarget(x, y){
   var chip = under.closest('.pitch-player[data-player]');
   if(chip && chip.closest('#team2-players')) return { type: 'player', playerId: chip.dataset.player };
   if(under.closest('#team2-bench')) return { type: 'bench' };
-  /* الإفلات على خانة فاضية بيستهدف مركزها وسطرها بالظبط (مش منطقة الصف كلها). */
-  var slot = under.closest('.pitch-slot[data-pos]');
-  if(slot && slot.closest('#team2-pitch')) return { type: 'slot', pos: slot.dataset.pos, row: parseInt(slot.dataset.row || '3', 10) };
-  /* الإفلات على صف (مش على خانة) = أول خانة فاضية في الصف ده، ولو الصف
-     مليان أول خانة فاضية في نفس المنطقة، ولو المنطقة مليانة أي خانة فاضية. */
-  var row = under.closest('.pitch-row[data-role]');
-  if(row && row.closest('#team2-pitch')){
-    var team2 = null;
-    getTeams().forEach(function(x){ if(x.id === managingTeam2Id) team2 = x; });
-    var freeSlot = rowFreeSlot(row);
-    if(!freeSlot && team2) freeSlot = firstFreeSlot(team2, row.dataset.role) || firstFreeSlot(team2, null);
-    return freeSlot ? { type: 'slot', pos: freeSlot.pos, row: freeSlot.row } : null;
-  }
-  /* الإفلات على فراغ الملعب = أول خانة فاضية في أقرب منطقة للنقطة،
-     ولو المنطقة مليانة أي خانة فاضية. */
+  /* الإفلات على أي مكان في الملعب = النقطة دي بالظبط. */
   if(under.closest('#team2-pitch')){
-    var team = null;
-    getTeams().forEach(function(x){ if(x.id === managingTeam2Id) team = x; });
-    var zone = pitchRoleAtY(y);
-    var zp = team ? (firstFreeSlot(team, zone) || firstFreeSlot(team, null)) : null;
-    return zp ? { type: 'slot', pos: zp.pos, row: zp.row } : null;
+    var pitch = document.getElementById('team2-pitch');
+    var r = pitch ? pitch.getBoundingClientRect() : null;
+    if(r && r.width > 0 && r.height > 0){
+      var c = clampXY((x - r.left) / r.width * 100, (y - r.top) / r.height * 100);
+      return { type: 'point', x: c.x, y: c.y };
+    }
+    return null;
   }
-  return null;
-}
-/* أول خانة فاضية في سطر الملعب ده (من الـ DOM) — بترجّع {pos, row}. */
-function rowFreeSlot(row){
-  var slots = row.querySelectorAll('.pitch-slot[data-pos]');
-  for(var i = 0; i < slots.length; i++) return { pos: slots[i].dataset.pos, row: parseInt(slots[i].dataset.row || '3', 10) };
   return null;
 }
 /* --- سحب وإفلات لاعبين على ستايل بيس (إدارة الفرق) ---
@@ -3034,15 +3033,12 @@ function updateDropHot(x, y){
   var el = null;
   if(t && t.type === 'player'){
     var chip = document.querySelector('#team2-players .pitch-player[data-player="' + t.playerId + '"]');
-    if(chip) el = chip.closest('.pitch-row') || chip.closest('.admin-bench') || chip;
+    if(chip) el = chip.closest('.pitch-spot') || chip.closest('.admin-bench') || chip;
   } else if(t && t.type === 'bench'){
     el = document.getElementById('team2-bench');
-  } else if(t && t.type === 'slot'){
-    /* الخانة بتتحدد بالمركز والسطر معًا (نفس المركز ممكن يتكرر في سطور). */
-    var rowSel = (typeof t.row === 'number') ? '[data-row="' + t.row + '"]' : '';
-    el = document.querySelector('#team2-pitch .pitch-slot[data-pos="' + t.pos + '"]' + rowSel);
-  } else if(t && t.type === 'zone'){
-    el = rowForRole(t.role);
+  } else if(t && t.type === 'point'){
+    /* الإفلات على أي نقطة في الملعب — الملعب كله هو الهدف. */
+    el = document.getElementById('team2-pitch');
   }
   if(dragState.hot && dragState.hot !== el) dragState.hot.classList.remove('drop-hot');
   if(el && el !== dragState.hot) el.classList.add('drop-hot');
@@ -3173,6 +3169,13 @@ function syncPlayerCaptainUI(){
   var pf = document.getElementById('player-phone-field');
   if(pf) pf.style.display = playerCaptain ? 'block' : 'none';
 }
+/* زرار الإصابة في نموذج اللاعب (v68): «مصاب ✚» أحمر و«سليم» عادي. */
+function syncPlayerInjuredUI(){
+  var b = document.getElementById('player-injured-btn');
+  if(!b) return;
+  b.className = playerInjured ? 'on-injured' : '';
+  b.textContent = playerInjured ? 'مصاب ✚' : 'سليم';
+}
 function startPlayerEdit(id){
   var team = null;
   getTeams().forEach(function(x){ if(x.id === managingTeam2Id) team = x; });
@@ -3189,6 +3192,8 @@ function startPlayerEdit(id){
   syncPlayerPlaceUI();
   playerCaptain = !!p.captain;
   syncPlayerCaptainUI();
+  playerInjured = !!p.injured;
+  syncPlayerInjuredUI();
   playerRating = (typeof p.rating === 'number' ? p.rating : 0);
   syncPlayerRatingUI();
   document.getElementById('player-phone').value = p.phone || '';
@@ -3208,6 +3213,8 @@ function cancelPlayerEdit(){
   syncPlayerPlaceUI();
   playerCaptain = false;
   syncPlayerCaptainUI();
+  playerInjured = false;
+  syncPlayerInjuredUI();
   playerRating = 0;
   syncPlayerRatingUI();
   document.getElementById('player-phone').value = '';
@@ -3412,7 +3419,17 @@ document.getElementById('player-add-btn').addEventListener('click', function(){
   var pos = document.getElementById('player-role').value || 'CM';
   var role = zoneOfPos(pos);
   var phone = document.getElementById('player-phone').value.trim();
-  var rec = { id: editingPlayerId || newTeamId('p'), name: name, nick: nick, num: num, photo: playerPhotoData || '', pos: pos, role: role, starter: playerStarter, captain: playerCaptain, rating: playerRating, phone: phone };
+  /* الوضع الحر (v68): اللاعب الجديد الأساسي بياخد مكان افتراضي من مركزه
+     (قريب من مكانه الطبيعي، ولو مشغول بيتحط في أقرب مكان فاضي)؛ والتعديل
+     بيحافظ على مكان اللاعب الحالي. */
+  var xy = null;
+  if(editingPlayerId){
+    (team.players || []).forEach(function(x){ if(x.id === editingPlayerId) xy = { x: x.x, y: x.y }; });
+  }
+  if(!xy || typeof xy.x !== 'number' || typeof xy.y !== 'number'){
+    xy = playerStarter ? freeSpotNear(team, defaultXYForPos(pos).x, defaultXYForPos(pos).y) : { x: 50, y: 42 };
+  }
+  var rec = { id: editingPlayerId || newTeamId('p'), name: name, nick: nick, num: num, photo: playerPhotoData || '', pos: pos, role: role, x: xy.x, y: xy.y, starter: playerStarter, captain: playerCaptain, injured: playerInjured, rating: playerRating, phone: phone };
   team.players = team.players || [];
   /* كابتن واحد بس لكل فرقة: لو اللاعب ده اتعيّن كابتن، شيل الشارة من أي لاعب تاني */
   if(playerCaptain){
@@ -3440,12 +3457,17 @@ document.getElementById('player-photo-remove').addEventListener('click', functio
 document.getElementById('player-starter-btn').addEventListener('click', function(){ playerStarter = true; syncPlayerPlaceUI(); });
 document.getElementById('player-bench-btn').addEventListener('click', function(){ playerStarter = false; syncPlayerPlaceUI(); });
 document.getElementById('player-captain-btn').addEventListener('click', function(){ playerCaptain = !playerCaptain; syncPlayerCaptainUI(); });
+document.getElementById('player-injured-btn').addEventListener('click', function(){ playerInjured = !playerInjured; syncPlayerInjuredUI(); });
 /* اختيار التقييم بالنجوم: الدوسة على نجمة بتحدد التقييم، والدوسة على نفس
    النجمة تاني بتلغيه (من غير تقييم). */
 document.querySelectorAll('#player-rating-pick button').forEach(function(b){
   b.addEventListener('click', function(){
     var n = parseInt(b.getAttribute('data-star'), 10) || 0;
-    playerRating = (playerRating === n) ? 0 : n;
+    /* الدوسة على نجمة: كاملة ← نص ← إلغاء — عشان التقييم بنص نجمة
+       (v68): أول دوسة n، تاني دوسة على نفس النجمة n-0.5، تالت دوسة 0. */
+    if(playerRating === n) playerRating = n - 0.5;
+    else if(playerRating === n - 0.5) playerRating = 0;
+    else playerRating = n;
     syncPlayerRatingUI();
   });
 });
