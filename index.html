@@ -76,6 +76,16 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 /* ===== عنوان قسم ===== */
 .section-title{font-size:20px; font-weight:800; margin:20px 2px 2px; display:flex; align-items:baseline; justify-content:space-between; gap:10px; line-height:1.5;}
 .section-title span{font-size:12.5px; color:var(--muted); font-weight:400; font-family:'Noto Sans Arabic','Segoe UI',Tahoma,sans-serif;}
+/* زرار أبرز الفرق في مكان ظاهر (v60): فوق الجدول على طول — أول حاجة
+   تحت الهيدر — بدل ما كان لينك صغير في الفوتر تحت. */
+.teams-cta{display:flex; align-items:center; gap:12px; background:linear-gradient(135deg,#FF2A3C,#C00510); color:#fff; text-decoration:none; border-radius:18px; padding:14px 18px; margin:16px 2px 0; box-shadow:0 8px 22px rgba(227,6,19,.4); animation:teamsCtaPulse 2.4s ease-in-out infinite;}
+.teams-cta:hover{filter:brightness(1.08);}
+.teams-cta-ball{font-size:30px; line-height:1;}
+.teams-cta-text{display:flex; flex-direction:column; gap:1px;}
+.teams-cta-text b{font-size:18px; font-weight:800; line-height:1.4;}
+.teams-cta-text small{font-size:12.5px; opacity:.92; font-weight:400;}
+.teams-cta-arrow{margin-inline-start:auto; font-size:26px; font-weight:800; line-height:1; opacity:.9;}
+@keyframes teamsCtaPulse{0%,100%{box-shadow:0 8px 22px rgba(227,6,19,.4);} 50%{box-shadow:0 8px 26px rgba(227,6,19,.6), 0 0 0 5px rgba(227,6,19,.12);}}
 /* ===== شريط الأيام — حبوب ===== */
 .days{display:flex; gap:10px; overflow-x:auto; padding:14px 2px 8px; scrollbar-width:thin;}
 .day-btn{flex:1 0 88px; min-width:88px; border:1.5px solid var(--line); background:#fff; border-radius:16px; padding:12px 4px; text-align:center; line-height:1.5; box-shadow:0 4px 14px rgba(15,15,20,.05); transition:transform .18s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease;}
@@ -631,6 +641,7 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
 <main class="wrap">
   <!-- ===== الواجهة العامة ===== -->
   <section id="view-public" class="view">
+    <a class="teams-cta" href="#/teams"><span class="teams-cta-ball">⚽</span><span class="teams-cta-text"><b>أبرز الفرق</b><small>شوف الفرق والتشكيلات واللاعبين</small></span><span class="teams-cta-arrow">‹</span></a>
     <h2 class="section-title">جدول الأسبوع <span>اختار اليوم، وبعدين الساعة</span></h2>
     <div class="days" id="days" role="tablist" aria-label="أيام الأسبوع"></div>
     <div class="days-hint" id="days-hint"><span class="hint-arrow r">→</span> اسحب يمين أو شمال لعرض باقي أيام الأسبوع <span class="hint-arrow l">←</span></div>
