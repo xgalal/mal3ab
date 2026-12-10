@@ -178,24 +178,26 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
    الصورة نفسها — في أركان الدايرة، مش مغطيين وش اللاعب ومش واخدين
    سطر لوحدهم تحت الصورة (عشان الشريحة تفضل مدمجة ومش زحمة). */
 .pitch-token .rim-badge{position:absolute; z-index:2; display:flex; align-items:center; justify-content:center; font-weight:800; line-height:1; box-shadow:0 2px 5px rgba(0,0,0,.45);}
-.pitch-token .rim-cap{top:-2px; inset-inline-end:-2px; width:20px; height:20px; border-radius:50%; background:var(--red); color:#fff; font-size:11px; border:1.5px solid #fff;}
+.pitch-token .rim-cap{top:-2px; inset-inline-end:-2px; width:22px; height:22px; border-radius:50%; background:var(--red); color:#fff; font-size:12px; border:1.5px solid #fff;}
 /* شارة الإصابة (v68): ✚ حمرا فوق شمال التوكن — دايرة اللاعب بتدل على الإصابة. */
-.pitch-token .rim-inj{top:-2px; inset-inline-start:-2px; width:20px; height:20px; border-radius:50%; background:#E5484D; color:#fff; font-size:12px; border:1.5px solid #fff;}
+.pitch-token .rim-inj{top:-2px; inset-inline-start:-2px; width:22px; height:22px; border-radius:50%; background:#E5484D; color:#fff; font-size:13px; border:1.5px solid #fff;}
 /* حلقة الإصابة (v68): إطار أحمر حوالين صورة اللاعب المصاب. */
 .pitch-token.injured-ring img, .pitch-token.injured-ring .pitch-avatar{border:3px solid #E5484D; box-shadow:0 0 0 2px rgba(229,72,77,.55), 0 4px 12px rgba(0,0,0,.35);}
-.pitch-token .rim-num{bottom:-2px; inset-inline-end:-2px; width:20px; height:20px; border-radius:50%; background:linear-gradient(135deg,#F5B81E,#E8A100); color:#1a1a1a; font-size:11px; border:1.5px solid #fff;}
-.pitch-token .rim-pos{bottom:-2px; inset-inline-start:-2px; padding:2px 6px; border-radius:999px; background:rgba(10,10,15,.92); color:#FFE9A8; font-size:10px; border:1px solid rgba(255,255,255,.55);}
+.pitch-token .rim-num{bottom:-2px; inset-inline-end:-2px; width:22px; height:22px; border-radius:50%; background:linear-gradient(135deg,#F5B81E,#E8A100); color:#1a1a1a; font-size:12px; border:1.5px solid #fff;}
+.pitch-token .rim-pos{bottom:-2px; inset-inline-start:-2px; padding:3px 7px; border-radius:999px; background:rgba(10,10,15,.92); color:#FFE9A8; font-size:11px; border:1px solid rgba(255,255,255,.55);}
 /* الدكة أصغر — الشارات بتصغر معاها */
-.public-bench .pitch-token .rim-cap, .public-bench .pitch-token .rim-num{width:16px; height:16px; font-size:9.5px;}
-.public-bench .pitch-token .rim-inj{width:16px; height:16px; font-size:10px;}
-.public-bench .pitch-token .rim-pos{font-size:9px; padding:1px 5px;}
-.admin-bench .pitch-token .rim-cap, .admin-bench .pitch-token .rim-num{width:17px; height:17px; font-size:10px;}
-.admin-bench .pitch-token .rim-inj{width:17px; height:17px; font-size:10.5px;}
-.admin-bench .pitch-token .rim-pos{font-size:9.5px; padding:1px 5px;}
+.public-bench .pitch-token .rim-cap, .public-bench .pitch-token .rim-num{width:18px; height:18px; font-size:10.5px;}
+.public-bench .pitch-token .rim-inj{width:18px; height:18px; font-size:11px;}
+.public-bench .pitch-token .rim-pos{font-size:10px; padding:2px 6px;}
+.admin-bench .pitch-token .rim-cap, .admin-bench .pitch-token .rim-num{width:19px; height:19px; font-size:11px;}
+.admin-bench .pitch-token .rim-inj{width:19px; height:19px; font-size:11.5px;}
+.admin-bench .pitch-token .rim-pos{font-size:10.5px; padding:2px 6px;}
 /* ورقة اللاعب في النافذة: إطار متدرج + لوجو الملعب + رقم كبير */
 .player-card-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; animation:modalText .4s ease .1s both;}
-.player-card-logo{width:36px; height:36px; object-fit:contain;}
-.player-card-num{font-size:40px; font-weight:900; line-height:1; background:linear-gradient(135deg,#E30613,#F5B81E); -webkit-background-clip:text; background-clip:text; color:transparent;}
+.player-card-logo-wrap{width:52px; height:52px; flex:none; display:inline-flex; align-items:center; justify-content:center;}
+.player-card-logo{width:52px; height:52px; object-fit:cover; border-radius:50%; border:2px solid #F5B81E; box-shadow:0 4px 12px rgba(0,0,0,.22);}
+.player-card-logo-initial{width:52px; height:52px; border-radius:50%; background:linear-gradient(160deg,#17171C,#000); color:#fff; display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:800; border:2px solid #F5B81E;}
+.player-card-num{font-size:48px; font-weight:900; line-height:1; background:linear-gradient(135deg,#E30613,#F5B81E); -webkit-background-clip:text; background-clip:text; color:transparent;}
 .member-modal-card.player-card{border:3px solid transparent; background:linear-gradient(#fff,#fff) padding-box, linear-gradient(135deg,#E30613,#F5B81E,#E30613) border-box;}
 /* ===== صفحة الفرقة — رسم الملعب والتشكيلة ===== */
 /* هيدر الفرقة (v59): اللوجو واسم الفرقة بس — والهيدر كله قابل للضغط ويفتح
@@ -218,9 +220,9 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 .pitch-svg{position:absolute; inset:0; width:100%; height:100%; display:block;}
 /* مكان لاعب على الملعب الحر (v68): متوضّع بإحداثياته (left/top %) ومتمركز
    على النقطة — الشريحة جواه (الأنيميشن على الشريحة نفسها، مش على الـ spot). */
-.pitch-spot{position:absolute; z-index:1; transform:translate(-50%,-50%); width:64px; text-align:center;}
+.pitch-spot{position:absolute; z-index:1; transform:translate(-50%,-50%); width:88px; text-align:center;}
 .pitch-spot .pitch-player{flex:none; width:100%; max-width:none;}
-.pitch-player{flex:0 0 19%; max-width:84px; min-width:0; text-align:center; cursor:pointer; touch-action:manipulation; display:flex; flex-direction:column; align-items:center;}
+.pitch-player{flex:0 0 19%; max-width:88px; min-width:0; text-align:center; cursor:pointer; touch-action:manipulation; display:flex; flex-direction:column; align-items:center;}
 .pitch-token{position:relative; width:100%; aspect-ratio:1; margin:0 auto;}
 .pitch-player img{width:100%; height:100%; border-radius:50%; object-fit:cover; border:2px solid #fff; box-shadow:0 4px 12px rgba(0,0,0,.35); display:block;}
 .pitch-player .pitch-avatar{width:100%; height:100%; border-radius:50%; background:linear-gradient(160deg,#17171C,#000); color:#fff; display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:800; border:2px solid #fff; box-shadow:0 4px 12px rgba(0,0,0,.35); margin:0 auto;}
@@ -229,8 +231,6 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
    فالشهرة الكاملة تبان من غير قص (مقاسة: «الغرباوي» 12px عريض ≈ 71px بما
    فيها الحواف، وعرض الحبة الأقصى 70px فمفيش حبتين يغطوا على بعض)؛ والـ
    ellipsis أمان بس للأسماء الكاملة الطويلة اللي من غير شهرة. */
-.pitch-name-pill{display:flex; align-items:center; justify-content:center; gap:4px; background:rgba(10,10,15,.85); border-radius:999px; padding:3px 8px; margin-top:3px; font-size:12.5px; font-weight:700; color:#fff; line-height:1.35; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; box-shadow:0 2px 6px rgba(0,0,0,.35); width:max-content; max-width:84px; margin-inline:auto;}
-.pitch-name-pill span{overflow:hidden; text-overflow:ellipsis; min-width:0;}
 .pitch-player:active{transform:scale(.94);}
 /* ===== إدارة الفرق على ستايل بيس: ملعب للسحب والإفلات =====
    الشرائح بتتسحب بالماوس أو باللمس (Pointer Events) — اللمس مش
@@ -243,12 +243,11 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 .pitch.drop-hot, .admin-bench.drop-hot{outline:2px dashed #fff; outline-offset:-4px; background:rgba(255,255,255,.16);}
 .drag-ghost{position:fixed; z-index:300; width:72px; text-align:center; pointer-events:none; opacity:.95; transform:translate(-50%,-65%) scale(1.1); filter:drop-shadow(0 12px 18px rgba(0,0,0,.45));}
 .admin-bench{display:flex; gap:10px; overflow-x:auto; padding:10px; background:linear-gradient(180deg,#2E9E4F,#1F7A38); border:2px solid rgba(255,255,255,.35); border-radius:18px; margin-top:8px; box-shadow:0 10px 26px rgba(15,15,20,.12); min-height:86px; align-items:center;}
-.admin-bench .pitch-player{flex:0 0 64px; max-width:64px;}
+.admin-bench .pitch-player{flex:0 0 76px; max-width:76px;}
 /* دكة الجمهور (v58): شريط داكن مدمج مميز عن الملعب الأخضر — دواير صغيرة في
    صف واحد من غير زحمة، مش شريط أخضر فاضي كبير. */
 .public-bench{background:linear-gradient(160deg,#17171C,#000); border:1.5px solid rgba(255,255,255,.14); min-height:78px; padding:8px 10px; gap:12px;}
-.public-bench .pitch-player{flex:0 0 56px; max-width:56px;}
-.public-bench .pitch-name-pill{font-size:11px; padding:2px 6px; margin-top:3px; max-width:66px;}
+.public-bench .pitch-player{flex:0 0 68px; max-width:68px;}
 .bench-empty{color:#fff; font-weight:700; font-size:14.5px; text-align:center; padding:18px 10px; line-height:1.8; text-shadow:0 1px 3px rgba(0,0,0,.4); flex:1;}
 /* ===== أنيميشن دخول الفرقة (v53): الملعب بينزل من فوق بنطّة،
    واللاعبين بيتساقطوا من السما واحد ورا التاني (الجون الأول وبعدين
@@ -302,32 +301,41 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 .spot-cap-badge{display:inline-block; margin-top:12px; background:linear-gradient(135deg,#F5B81E,#C78A00); color:#fff; font-weight:900; font-size:14px; padding:7px 18px; border-radius:999px; box-shadow:0 6px 18px rgba(245,184,30,.5);}
 /* تقييم اللاعبين بالنجوم (v55): نجوم ذهبية في نافذة اللاعب وبطاقة الكابتن،
    وعلى شريحة الملعب شارة ★n على التوكن (v58) بدل صف النجوم — باينة لكل الزوار. */
-.member-modal-stars{font-size:24px; color:#F5B81E; letter-spacing:3px; margin-top:8px; text-align:center;}
-.member-modal-stars .off{color:#D8D8DE;}
-/* نص نجمة في النافذة (v68): نجمة رمادية وفوقها نص نجمة ذهبية من الشمال. */
-.member-modal-stars .st.half{color:#D8D8DE; position:relative;}
-.member-modal-stars .st.half i{position:absolute; left:0; top:0; width:50%; overflow:hidden; color:#F5B81E; font-style:normal;}
-/* أنيميشن النجوم (v56): كل نجمة بتنطّ لوحدها بالترتيب — بتظهر متدرجة
-   بنطّة ولفّة خفيفة. --sd هو تأخير النجمة جوه الصف (0/100/200/300/400ms). */
-.st{display:inline-block;}
-/* النجوم بتنطّ في نافذة اللاعب وبطاقة الكابتن لما تتفتح (v56) — على شريحة
-   الملعب مفيش صف نجوم من v58، التقييم شارة ★n على التوكن. */
-/* في نافذة اللاعب وبطاقة الكابتن: بتنطّ لما النافذة تتفتح */
-.member-modal-stars .st{animation:starPop .5s cubic-bezier(.2,1.6,.4,1) both; animation-delay:calc(var(--sd, 0ms) + 150ms);}
-@keyframes starPop{
-  0%{opacity:0; transform:scale(0) rotate(-40deg);}
-  70%{opacity:1; transform:scale(1.4) rotate(10deg);}
-  100%{opacity:1; transform:scale(1) rotate(0deg);}
+/* نجوم بطاقة اللاعب (v70): أيقونة SVG ذهبية متدرجة (مش حرف ★) — نفس
+   أيقونة نجوم الفرقة — ونص النجمة ذهبية من الشمال فوق رمادية.
+   التأثير مميز: النجوم بتنزل واحدة ورا التانية بوضوح — مش كلهم مرة
+   واحدة: بين كل نجمة والتانية 280ms، وكل نجمة بتنزل من فوق بلفة كاملة
+   وبترتدّ لما توصل مع وميض ذهبي، وبعدها المليانة بتلمع بتوهج نابض
+   على طول. --sd هو تأخير النجمة جوه الصف (0/280/560/840/1120/1400ms). */
+.member-modal-stars{margin-top:10px; text-align:center; line-height:1;}
+.member-modal-stars .st{display:inline-block; width:30px; height:30px; margin:0 1px; position:relative; vertical-align:middle; animation:starDrop .7s cubic-bezier(.2,1.4,.4,1) both; animation-delay:calc(var(--sd, 0ms) + 150ms);}
+.member-modal-stars .st svg{width:100%; height:100%; display:block;}
+.member-modal-stars .st-half-gold{position:absolute; left:0; top:0; width:50%; height:100%; overflow:hidden;}
+.member-modal-stars .st-half-gold svg{width:30px; height:30px; max-width:none;}
+.member-modal-stars .st.filled svg, .member-modal-stars .st.half .st-half-gold svg{animation:starGlow 1.8s ease-in-out infinite; animation-delay:calc(var(--sd, 0ms) + 800ms);}
+@keyframes starDrop{
+  0%{opacity:0; transform:translateY(-48px) scale(.2) rotate(-360deg); filter:drop-shadow(0 0 0 rgba(245,184,30,0));}
+  50%{opacity:1; transform:translateY(4px) scale(1.5) rotate(10deg); filter:drop-shadow(0 0 16px rgba(245,184,30,.95));}
+  72%{transform:translateY(-4px) scale(.94) rotate(-6deg); filter:drop-shadow(0 0 8px rgba(245,184,30,.7));}
+  100%{opacity:1; transform:translateY(0) scale(1) rotate(0deg); filter:drop-shadow(0 0 3px rgba(245,184,30,.45));}
+}
+@keyframes starGlow{
+  0%,100%{filter:drop-shadow(0 0 2px rgba(245,184,30,.35));}
+  50%{filter:drop-shadow(0 0 9px rgba(245,184,30,.95));}
 }
 /* اختيار التقييم في نموذج اللاعب: 5 نجوم بتدوس عليها */
 .rating-pick{display:flex; gap:6px; direction:ltr;}
-.rating-pick button{flex:1; border:1.5px solid #D8D8DE; background:#fff; border-radius:12px; padding:8px 0; font-size:26px; line-height:1; color:#D8D8DE; cursor:pointer;}
-.rating-pick button.on{color:#F5B81E; border-color:#F5B81E; background:#FFF7D6;}
-/* نص نجمة في المختار (v68): النجمة نفسها نصها ذهبي (شمال) ونصها رمادي. */
-.rating-pick button.half{color:transparent; background:linear-gradient(90deg, #F5B81E 50%, #D8D8DE 50%); -webkit-background-clip:text; background-clip:text; border-color:#F5B81E;}
+.rating-pick button{flex:1; border:1.5px solid #D8D8DE; background:#fff; border-radius:12px; padding:6px; height:52px; cursor:pointer; display:grid; place-items:center;}
+.rating-pick button svg{grid-area:1/1; width:100%; height:100%; max-width:38px; display:block;}
+.rating-pick button .pk-gold{opacity:0;}
+.rating-pick button.on{border-color:#F5B81E; background:#FFF7D6;}
+.rating-pick button.on .pk-gold{opacity:1;}
+/* نص نجمة في المختار (v70): الذهبي باين من الشمال بس (قص اليمين). */
+.rating-pick button.half{border-color:#F5B81E;}
+.rating-pick button.half .pk-gold{opacity:1; clip-path:inset(0 50% 0 0);}
 .rating-pick button:active{transform:scale(.94);}
 /* زرار الاتصال بالكابتن في نافذة اللاعب (v55): زي زرار الحجز بالظبط */
-.member-call-btn{display:flex; align-items:center; justify-content:center; gap:10px; margin-top:16px; background:linear-gradient(135deg,#FF2A3C,#B0050F); color:#fff; text-decoration:none; border-radius:999px; padding:14px 18px; font-size:16.5px; font-weight:800; box-shadow:0 8px 22px rgba(227,6,19,.4);}
+.member-call-btn{display:flex; align-items:center; justify-content:center; gap:10px; margin-top:18px; background:linear-gradient(135deg,#FF2A3C,#B0050F); color:#fff; text-decoration:none; border-radius:999px; padding:16px 20px; font-size:18px; font-weight:800; box-shadow:0 8px 22px rgba(227,6,19,.4);}
 .member-call-btn svg{width:22px; height:22px; flex:none; animation:ringShake 1.6s ease-in-out infinite;}
 .member-call-btn:active{transform:scale(.97);}
 /* رقم تليفون الكابتن في نافذة اللاعب (إدارة المهندس بس) */
@@ -385,7 +393,7 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 /* زرارا التعديل والحذف جوه نافذة اللاعب — باينين في إدارة المهندس بس */
 .member-modal-actions{display:flex; gap:10px; margin-top:20px;}
 .member-modal-actions[hidden]{display:none;}
-.member-modal-actions button{flex:1; border-radius:12px; padding:13px 6px; font-size:15.5px; font-weight:800; border:1.5px solid #D8D8DE; background:#fff; color:#1a1a1a;}
+.member-modal-actions button{flex:1; border-radius:12px; padding:15px 8px; font-size:17px; font-weight:800; border:1.5px solid #D8D8DE; background:#fff; color:#1a1a1a;}
 .member-modal-actions button:active{transform:scale(.97);}
 .member-modal-actions .del{color:var(--red); border-color:#F5C2C2;}
 .switch-row{display:flex; justify-content:space-between; align-items:center; gap:10px; border:1.5px solid #D8D8DE; border-radius:12px; padding:13px 14px; margin-bottom:12px; font-size:15px; font-weight:700; background:#FBFBFC;}
@@ -519,29 +527,34 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
    كل تحديث لحظي والأنيميشن كان هيتلعب كل مرة. */
 #teams-admin-list .team-card{animation:none;}
 #teams-admin-list .team-card .team-del{flex:none;}
-.member-modal{position:fixed; inset:0; z-index:150; display:flex; align-items:center; justify-content:center; padding:20px;}
+.member-modal{position:fixed; inset:0; z-index:150; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px;}
 .member-modal[hidden]{display:none;}
 .member-modal-backdrop{position:absolute; inset:0; background:rgba(10,10,15,.55); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); animation:modalFade .3s ease both;}
-.member-modal-card{position:relative; width:100%; max-width:340px; background:#fff; border-radius:28px; padding:28px 22px 26px; text-align:center; box-shadow:0 24px 60px rgba(0,0,0,.35); animation:modalPop .45s cubic-bezier(.34,1.56,.64,1) both;}
+.member-modal-card{position:relative; width:100%; max-width:360px; background:#fff; border-radius:28px; padding:32px 24px 30px; text-align:center; box-shadow:0 24px 60px rgba(0,0,0,.35); animation:modalPop .45s cubic-bezier(.34,1.56,.64,1) both;}
 /* بطاقة نموذج اللاعب (v63): النموذج طويل فالكارت أوسع وبيتسكرول جوه نفسه،
    والحقلو مظبوطة يمين زي باقي النماذج. */
 #player-form-modal .member-modal-card{max-width:400px; max-height:88vh; overflow-y:auto; text-align:right;}
 @keyframes modalFade{from{opacity:0;} to{opacity:1;}}
 @keyframes modalPop{from{opacity:0; transform:scale(.8) translateY(24px);} to{opacity:1; transform:scale(1) translateY(0);}}
-.member-modal-photo{width:128px; height:128px; margin:0 auto 16px; animation:modalPhoto .5s cubic-bezier(.34,1.56,.64,1) .08s both;}
+.member-modal-photo{width:168px; height:168px; margin:0 auto 18px; animation:modalPhoto .5s cubic-bezier(.34,1.56,.64,1) .08s both;}
 .member-modal-photo img{width:100%; height:100%; border-radius:50%; object-fit:cover; border:3px solid var(--red); box-shadow:0 10px 28px rgba(227,6,19,.3);}
-.member-modal-avatar{width:100%; height:100%; border-radius:50%; background:linear-gradient(160deg,#17171C,#000); color:#fff; display:flex; align-items:center; justify-content:center; font-size:52px; font-weight:800; border:3px solid var(--red); box-shadow:0 10px 28px rgba(227,6,19,.3);}
+.member-modal-avatar{width:100%; height:100%; border-radius:50%; background:linear-gradient(160deg,#17171C,#000); color:#fff; display:flex; align-items:center; justify-content:center; font-size:68px; font-weight:800; border:3px solid var(--red); box-shadow:0 10px 28px rgba(227,6,19,.3);}
 @keyframes modalPhoto{from{opacity:0; transform:scale(.5) rotate(-8deg);} to{opacity:1; transform:scale(1) rotate(0);}}
-.member-modal-name{font-size:24px; font-weight:800; color:#1a1a1a; line-height:1.5; animation:modalText .4s ease .18s both;}
-.member-modal-nick{font-size:17px; font-weight:700; color:var(--red); margin-top:2px; animation:modalText .4s ease .22s both;}
-.member-modal-role{font-size:15px; color:var(--muted); margin-top:2px; animation:modalText .4s ease .26s both;}
+.member-modal-name{font-size:28px; font-weight:800; color:#1a1a1a; line-height:1.5; animation:modalText .4s ease .18s both;}
+.member-modal-nick{font-size:19px; font-weight:700; color:var(--red); margin-top:2px; animation:modalText .4s ease .22s both;}
+.member-modal-role{font-size:17px; color:var(--muted); margin-top:2px; animation:modalText .4s ease .26s both;}
 /* بانر الإصابة في بطاقة اللاعب (v68): شريط أحمر واضح بنبضة خفيفة —
    بيظهر بس لو اللاعب مصاب. */
-.member-modal-injured{display:inline-block; margin-top:10px; padding:6px 16px; border-radius:999px; background:#E5484D; color:#fff; font-size:15px; font-weight:800; box-shadow:0 4px 14px rgba(229,72,77,.45); animation:injPulse 1.6s ease-in-out infinite;}
+.member-modal-injured{display:inline-block; margin-top:12px; padding:8px 20px; border-radius:999px; background:#E5484D; color:#fff; font-size:17px; font-weight:800; box-shadow:0 4px 14px rgba(229,72,77,.45); animation:injPulse 1.6s ease-in-out infinite;}
 @keyframes injPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.06);}}
 @keyframes modalText{from{opacity:0; transform:translateY(12px);} to{opacity:1; transform:translateY(0);}}
 .member-modal-close{position:absolute; top:12px; inset-inline-start:12px; width:36px; height:36px; border-radius:50%; border:none; background:#F4F4F6; color:#333; font-size:16px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center;}
 .member-modal-close:active{transform:scale(.92);}
+/* زرار الإغلاق تحت بطاقة اللاعب (v70): برّه البطاقة وتحتِها، دايرة حمرا
+   كبيرة (60px) بعلامة ✕ بيضا واضحة — في متناول إبهام المستخدم، مش فوق
+   في ركن البطاقة. بيظهر لنافذة اللاعب/الطاقم (#member-modal) بس. */
+.member-modal-close-below{position:relative; z-index:1; margin-top:18px; width:60px; height:60px; flex:none; border-radius:50%; border:3px solid rgba(255,255,255,.85); background:linear-gradient(135deg,#FF2A3C,#C00510); color:#fff; font-size:28px; font-weight:800; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 10px 28px rgba(0,0,0,.45); animation:modalPop .45s cubic-bezier(.34,1.56,.64,1) .12s both;}
+.member-modal-close-below:active{transform:scale(.9);}
 /* القفل: النافذة بتصغّر وتختفي بسلاسة */
 .member-modal.closing .member-modal-backdrop{animation:modalFadeOut .24s ease both;}
 .member-modal.closing .member-modal-card{animation:modalPopOut .24s ease both;}
@@ -877,9 +890,8 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
 <div class="member-modal" id="member-modal" hidden>
   <div class="member-modal-backdrop" id="member-modal-backdrop"></div>
   <div class="member-modal-card" role="dialog" aria-modal="true" aria-labelledby="member-modal-name">
-    <button type="button" class="member-modal-close" id="member-modal-close" aria-label="إغلاق">✕</button>
     <div class="player-card-head" id="player-card-head" style="display:none">
-      <img src="./logo.png" alt="" class="player-card-logo">
+      <span class="player-card-logo-wrap" id="player-card-logo-wrap"><img src="./logo.png" alt="" class="player-card-logo" id="player-card-logo"><b class="player-card-logo-initial" id="player-card-logo-initial" style="display:none"></b></span>
       <b class="player-card-num" id="player-card-num"></b>
     </div>
     <div class="member-modal-photo" id="member-modal-photo"></div>
@@ -902,6 +914,7 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
       </div>
     </div>
   </div>
+  <button type="button" class="member-modal-close-below" id="member-modal-close" aria-label="إغلاق">✕</button>
 </div>
 
 <!-- نافذة تفاصيل الفرقة — بتتفتح لما تدوس على هيدر الفرقة في صفحة الفرقة -->
@@ -938,12 +951,12 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
     </div>
     <div class="field"><label>تقييم اللاعب <span style="color:#888; font-weight:400">(اختياري — بالنجوم، بيظهر لكل الزوار)</span></label>
       <div class="rating-pick" id="player-rating-pick">
-        <button type="button" data-star="1" aria-label="نجمة واحدة">★</button>
-        <button type="button" data-star="2" aria-label="نجمتين">★</button>
-        <button type="button" data-star="3" aria-label="3 نجوم">★</button>
-        <button type="button" data-star="4" aria-label="4 نجوم">★</button>
-        <button type="button" data-star="5" aria-label="5 نجوم">★</button>
-        <button type="button" data-star="6" aria-label="6 نجوم">★</button>
+        <button type="button" data-star="1" aria-label="نجمة واحدة"><svg class="pk-star pk-grey" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" fill="rgba(0,0,0,.07)" stroke="#C9C9CF" stroke-width="1.4" stroke-linejoin="round"/></svg><svg class="pk-star pk-gold" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" fill="url(#goldStarGrad)"/></svg></button>
+        <button type="button" data-star="2" aria-label="نجمتين"><svg class="pk-star pk-grey" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" fill="rgba(0,0,0,.07)" stroke="#C9C9CF" stroke-width="1.4" stroke-linejoin="round"/></svg><svg class="pk-star pk-gold" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" fill="url(#goldStarGrad)"/></svg></button>
+        <button type="button" data-star="3" aria-label="3 نجوم"><svg class="pk-star pk-grey" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" fill="rgba(0,0,0,.07)" stroke="#C9C9CF" stroke-width="1.4" stroke-linejoin="round"/></svg><svg class="pk-star pk-gold" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" fill="url(#goldStarGrad)"/></svg></button>
+        <button type="button" data-star="4" aria-label="4 نجوم"><svg class="pk-star pk-grey" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" fill="rgba(0,0,0,.07)" stroke="#C9C9CF" stroke-width="1.4" stroke-linejoin="round"/></svg><svg class="pk-star pk-gold" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" fill="url(#goldStarGrad)"/></svg></button>
+        <button type="button" data-star="5" aria-label="5 نجوم"><svg class="pk-star pk-grey" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" fill="rgba(0,0,0,.07)" stroke="#C9C9CF" stroke-width="1.4" stroke-linejoin="round"/></svg><svg class="pk-star pk-gold" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" fill="url(#goldStarGrad)"/></svg></button>
+        <button type="button" data-star="6" aria-label="6 نجوم"><svg class="pk-star pk-grey" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" fill="rgba(0,0,0,.07)" stroke="#C9C9CF" stroke-width="1.4" stroke-linejoin="round"/></svg><svg class="pk-star pk-gold" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" fill="url(#goldStarGrad)"/></svg></button>
       </div>
     </div>
     <div class="field"><label>صورة اللاعب</label>
@@ -1531,7 +1544,7 @@ var modalPlayerId = null;
 var modalOpenedAt = 0;
 var memberModalCloseTimer = null;
 var teamInfoCloseTimer = null;
-function showMemberModal(name, photo, role, nick, num, isPlayer, rating, injured){
+function showMemberModal(name, photo, role, nick, num, isPlayer, rating, injured, teamPhoto, teamName){
   var photoEl = document.getElementById('member-modal-photo');
   var letter = (name || '?').trim().charAt(0);
   photoEl.innerHTML = photo
@@ -1556,12 +1569,20 @@ function showMemberModal(name, photo, role, nick, num, isPlayer, rating, injured
   if(callBtn) callBtn.style.display = 'none';
   var phoneRow = document.getElementById('member-phone-row');
   if(phoneRow) phoneRow.hidden = true;
-  /* ورقة اللاعب: لوجو الملعب + الرقم الكبير + إطار متدرج — للاعبين بس، مش لفريق العمل */
+  /* ورقة اللاعب (v70): لوجو الفرقة بتاعته واضح في رأس البطاقة بدل لوجو
+     التطبيق — والرقم الكبير + إطار متدرج. للاعبين بس، مش لفريق العمل.
+     لو الفرقة ملهاش لوجو، بيظهر أول حرف من اسمها في دايرة. */
   var headEl = document.getElementById('player-card-head');
   var numEl = document.getElementById('player-card-num');
+  var logoEl = document.getElementById('player-card-logo');
+  var logoInitEl = document.getElementById('player-card-logo-initial');
   var cardEl = document.querySelector('.member-modal-card');
   if(isPlayer){
     if(headEl) headEl.style.display = 'flex';
+    if(logoEl && logoInitEl){
+      if(teamPhoto){ logoEl.src = teamPhoto; logoEl.style.display = 'block'; logoInitEl.style.display = 'none'; }
+      else { logoEl.style.display = 'none'; logoInitEl.textContent = (teamName || '?').trim().charAt(0); logoInitEl.style.display = 'flex'; }
+    }
     if(numEl){ numEl.textContent = num ? '#' + num : ''; numEl.style.display = num ? 'block' : 'none'; }
     if(cardEl) cardEl.classList.add('player-card');
   } else {
@@ -1589,7 +1610,7 @@ function openPlayerModal(teamId, playerId){
   if(!t) return;
   var p = (t.players || []).find(function(x){ return x.id === playerId; });
   if(!p) return;
-  showMemberModal(p.name, p.photo, positionLabel(p) + (p.captain ? ' • كابتن الفرقة' : ''), p.nick, p.num, true, p.rating, !!p.injured);
+  showMemberModal(p.name, p.photo, positionLabel(p) + (p.captain ? ' • كابتن الفرقة' : ''), p.nick, p.num, true, p.rating, !!p.injured, t.photo, t.name);
   /* زرار اتصال بالكابتن — بيظهر لكل الزوار لو الكابتن ليه رقم تليفون */
   var callBtn = document.getElementById('member-call-btn');
   if(callBtn){
@@ -2236,14 +2257,16 @@ function roleLabel(role){
    بنجمة رمادية ☆ وفوقها نص نجمة ذهبية ★ (i.half-fill) من الشمال.
    (v56) كل نجمة في span.st وليها --sd (تأخيرها جوه الصف) عشان أنيميشن
    النجوم: كل نجمة بتنطّ لوحدها بالترتيب وبعدين بتلمع. */
+/* نجوم بطاقة اللاعب (v70): أيقونة SVG ذهبية متدرجة بدل حرف ★ — المليانة
+   ذهبية، والفاضية إطار رمادي، والنص ذهبية من الشمال فوق رمادية. */
 function starsHtml(rating){
   var r = Math.max(0, Math.min(6, Math.round((rating || 0) * 2) / 2));
   var s = '';
   for(var i = 1; i <= 6; i++){
     var v = r - (i - 1);
-    if(v >= 1) s += '<span class="st" style="--sd:' + ((i - 1) * 100) + 'ms">★</span>';
-    else if(v >= 0.5) s += '<span class="st half" style="--sd:' + ((i - 1) * 100) + 'ms"><i>★</i>☆</span>';
-    else s += '<span class="st off" style="--sd:' + ((i - 1) * 100) + 'ms">☆</span>';
+    if(v >= 1) s += '<span class="st filled" style="--sd:' + ((i - 1) * 280) + 'ms">' + goldStarSvg(true) + '</span>';
+    else if(v >= 0.5) s += '<span class="st half" style="--sd:' + ((i - 1) * 280) + 'ms">' + goldStarSvg(false) + '<span class="st-half-gold">' + goldStarSvg(true) + '</span></span>';
+    else s += '<span class="st off" style="--sd:' + ((i - 1) * 280) + 'ms">' + goldStarSvg(false) + '</span>';
   }
   return s;
 }
@@ -2905,11 +2928,8 @@ function pitchPlayerHtml(teamId, p, delayMs){
      (v68) بحلقة حمرا وشارة ✚ حمرا فوق شمال التوكن — دايرته بتدل على
      الإصابة من غير ما تفتح بطاقته. */
   var tokenCls = 'pitch-token' + (p.captain ? ' cap-ring' : '') + (p.injured ? ' injured-ring' : '');
-  /* الحبة بتعرض الشهرة (v48) بدل الاسم لو موجودة — هي الاسم اللي بيتعرف
-     بيه اللاعب على الملعب (زي «الغرباوي»)، والاسم الكامل في نافذته. */
-  var pillName = p.nick
-    ? '<span class="nick">«' + escapeHtml(p.nick) + '»</span>'
-    : '<span>' + escapeHtml(p.name || '') + '</span>';
+  /* (v70): الاسم/الشهرة اتشال من تحت الدايرة خالص — الشريحة بقت الدايرة
+     بس (أكبر)، والاسم الكامل والشهرة بيظهروا في بطاقة اللاعب لما تدوس عليه. */
   /* صورة اللاعب نضيفة خالص (v63): مفيش أي حاجة على وش الصورة — لا رقم
      ولا نجوم ولا كابتن ولا مركز. المركز والرقم والكابتن شارات صغيرة
      على إطار الدايرة (v64): المركز تحت شمال، الرقم تحت يمين، والـ C
@@ -2921,7 +2941,6 @@ function pitchPlayerHtml(teamId, p, delayMs){
     + (p.injured ? '<b class="rim-badge rim-inj">✚</b>' : '');
   return '<div class="' + cls + '"' + style + ' data-team="' + escapeHtml(teamId) + '" data-player="' + escapeHtml(p.id) + '">'
     + '<div class="' + tokenCls + '">' + av + rim + '</div>'
-    + '<div class="pitch-name-pill">' + pillName + '</div>'
     + '</div>';
 }
 /* منطق نقل لاعب في إدارة الفرق (بيس) — دالة نقية عشان تتختبر لوحدها:

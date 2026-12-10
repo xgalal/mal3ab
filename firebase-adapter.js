@@ -32,8 +32,12 @@ import {
 import {
   getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {
+  getStorage, ref as storageRef, uploadBytes, getDownloadURL
+} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
 var db = null;
 var auth = null;
+var storage = null;
 /* حساب المشرف في Firebase Auth: بلال بيدخل باسم المستخدم «بلال» في الواجهة،
    والتطبيق بيحوّلها للإيميل الداخلي ده — الإيميل لوحده مش سر، وكلمة السر
    متخزنة في Firebase بس ومش موجودة في الكود خالص. */
@@ -66,8 +70,57 @@ function getDb(config){
   var app = getApps().length ? getApp() : initializeApp(config);
   if(!db) db = getFirestore(app);
   if(!auth) auth = getAuth(app);
+  if(!storage) storage = getStorage(app);
   return db;
 }
+/* رفع صورة لـ Firebase Storage وإرجاع رابط التحميل (v70):
+   الصور كانت بتتخزن base64 جوّه وثائق Firestore نفسها، فالوثيقة كانت
+   ضخمة (الفرق 469KB منها 455KB صور) وكل تغيير كان بينزّل الصور كلها
+   تاني لكل المستخدمين — فظهور الفرق كان بيتأخر قوي.
+   دلوقتي الصورة بتترفع لـ Storage والوثيقة بتحفظ الرابط بس (كام كيلو)،
+   فالمزامنة بتبقى لحظية فعلًا والصور بتتحمل من CDN وبتتكاش في المتصفح.
+   لو الصورة رابط جاهز أو فاضية بترجع زي ما هي، ولو الرفع فشل بترجع
+   الـ base64 زي ما هو عشان الحفظ ما يبوظش. */
+async function uploadPhoto(dataUrl, path){
+  if(!dataUrl || typeof dataUrl !== 'string') return dataUrl || '';
+  if(dataUrl.indexOf('data:') !== 0) return dataUrl; // رابط جاهز
+  try{
+    var m = dataUrl.match(/^data:([^;]+);base64,(.*)$/);
+    if(!m) return dataUrl;
+    var bin = atob(m[2]);
+    var bytes = new Uint8Array(bin.length);
+    for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    var blob = new Blob([bytes], {type: m[1] || 'image/jpeg'});
+    var r = storageRef(storage, path);
+    await uploadBytes(r, blob, {contentType: m[1] || 'image/jpeg'});
+    return await getDownloadURL(r);
+  }catch(e){ return dataUrl; }
+}
+/* رفع كل صور base64 اللي في الحالة لـ Storage واستبدالها بروابط (v70):
+   بتتنادى أول الحفظ، قبل ما يتحسب الـ diff — فالـ diff والكتابة
+   بيتعاملوا مع الروابط بس، والحالة نفسها (والكاش) بيتبدلوا فيها
+   الروابط. المسارات ثابتة حسب الـ id فإعادة الرفع بتكتب فوق نفس
+   الملف وبترجع نفس الرابط. */
+async function uploadStatePhotos(state){
+  var jobs = [];
+  function up(holder, key, path){
+    var v = holder[key];
+    if(typeof v === 'string' && v.indexOf('data:') === 0){
+      jobs.push(uploadPhoto(v, path).then(function(url){ holder[key] = url; }));
+    }
+  }
+  (state.teams || []).forEach(function(t){
+    if(!t.id) return;
+    up(t, 'photo', 'teams/' + t.id + '/logo.jpg');
+    (t.players || []).forEach(function(pl){
+      if(pl.id) up(pl, 'photo', 'teams/' + t.id + '/players/' + pl.id + '.jpg');
+    });
+  });
+  var staff = state.settings && state.settings.team;
+  if(staff) staff.forEach(function(m, i){ up(m, 'photo', 'staff/' + i + '.jpg'); });
+  if(jobs.length) await Promise.all(jobs);
+}
+
 
 /* منطق العداد المشترك: قراءة العدد، وزيادة مرة واحدة في الجلسة.
    علامة الجلسة بتتحط قبل الكتابة عشان لو اتنده مرتين ورا بعض (البدري + العادي)
@@ -268,7 +321,8 @@ export async function initFirebase(config) {
     signInSupervisor: signInSupervisor,
     onAdminAuthChange: onAdminAuthChange,
     signOutAdmin: signOutAdmin,
-    countVisit: countVisit
+    countVisit: countVisit,
+    uploadPhoto: uploadPhoto
   };
 
   /* حفظ تدريجي (diff) بدل مسح كل حاجة وإعادة كتابتها:
@@ -286,6 +340,9 @@ export async function initFirebase(config) {
      بيحدّثها باستمرار — من غير قراءة getDocs قبل الكتابة — فكتابة
      الساعة بتطلع للسيرفر على طول من غير رحلة قراءة إضافية. */
   async function saveAll(state) {
+    /* (v70) ارفع أي صور base64 لـ Storage الأول واستبدلها بروابط — عشان
+       الـ diff والكتابة يتعاملوا مع الروابط بس مش مع الصور نفسها. */
+    await uploadStatePhotos(state);
     var ops = [];
     // الإعدادات (بدمج الحقول — عشان حقل زي بصمة الرقم السري ما يتمسحش
     // لو جهاز تاني كان محمّل نسخة قديمة من الإعدادات وحفظ بعدها).
