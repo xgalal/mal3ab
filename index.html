@@ -3305,6 +3305,16 @@ function doLogout(){
 document.getElementById('logout-btn').addEventListener('click', doLogout);
 document.getElementById('logout-btn2').addEventListener('click', doLogout);
 
+/* --- إعادة قراءة احتياطية من السيرفر (v61): لو المستمع اللحظي وقف
+   (الموبايل نام / الشبكة اتغيرت) البيانات بتفضل قديمة لحد الـ Refresh
+   اليدوي. لما التطبيق يرجع يظهر (المثبّت يفتحه من الشاشة الرئيسية)،
+   بنجيب أحدث بيانات فورًا من غير ما المستخدم يعمل Refresh. --- */
+document.addEventListener('visibilitychange', function(){
+  if(document.visibilityState === 'visible' && DB.refresh){
+    try{ DB.refresh(); }catch(e){}
+  }
+});
+
 /* --- تحديث تلقائي كل 30 ثانية: الساعة اللي خلص وقتها تختفي من الواجهة
    لوحدها من غير ما حد يعمل refresh — وما يقاطعش المشرف وهو بيعدّل ساعة أو بيكتب --- */
 setInterval(function(){
@@ -3314,6 +3324,9 @@ setInterval(function(){
   if(dragState) return; // المهندس ساحب لاعب — ما تقطعش عليه السحب
   var y = window.scrollY || 0;
   renderAll();
+  /* إعادة قراءة احتياطية من السيرفر (v61): حتى لو المستمع وقف،
+     البيانات بتتحدث خلال 30 ثانية من غير Refresh يدوي. */
+  if(DB.refresh){ try{ DB.refresh(); }catch(e){} }
   try{ if(typeof window.scrollTo === 'function') window.scrollTo(0, y); }catch(e){}
 }, 30000);
 

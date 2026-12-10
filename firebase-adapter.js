@@ -195,6 +195,33 @@ export async function initFirebase(config) {
     rebuildAndNotify();
   });
 
+  /* إعادة قراءة احتياطية من السيرفر (v61): المستمع اللحظي لو وقف
+     (الموبايل نام، الشبكة اتغيرت) البيانات بتفضل قديمة لحد ما المستخدم
+     يعمل Refresh يدوي. refresh() بتقرأ المجموعات الأربع من السيرفر
+     وتحدّث مرآة السيرفر parts من بيانات السيرفر بس — زي التحميل الأولي
+     بالظبط — وبعدين بتنادي rebuildAndNotify() فالواجهة تتحدث فورًا.
+     مهم: parts بتتحدث من السيرفر بس، أبدًا من الحالة المحلية
+     (درس v40/v51: لو حدّثنا المرآة من المحلي، الـ diff بيقارن الحالة
+     بنفسها وما بيكتبش حاجة). */
+  async function refreshFromServer(){
+    if(!parts) return;
+    try{
+      var sSnap = await getDocs(collection(db, 'slots'));
+      var fSnap = await getDocs(collection(db, 'fixed_teams'));
+      var setSnap = await getDoc(doc(db, 'settings', 'main'));
+      var tSnap = null;
+      try { tSnap = await getDocs(collection(db, 'teams')); } catch(e) { tSnap = null; }
+      parts.slots = sSnap.docs.map(function (d) { var r = d.data(); r._id = d.id; return r; });
+      parts.fixed = fSnap.docs.map(function (d) { var r = d.data(); r._id = d.id; return r; });
+      if(setSnap.exists()){
+        parts.settings = setSnap.data();
+        lastSettingsJSON = JSON.stringify(setSnap.data());
+      }
+      if(tSnap) parts.teams = tSnap.docs.map(function (d) { var r = d.data(); r._id = d.id; r.id = d.id; return r; });
+      rebuildAndNotify();
+    }catch(e){}
+  }
+
   /* طابور الحفظ: كل حفظ بيستنى اللي قبله يخلص.
      (الإعلان هنا قبل الـ return عشان القيم تتسجّل — اللي بعد return ما بيتنفّذش.) */
   var saveQueue = Promise.resolve();
@@ -219,6 +246,8 @@ export async function initFirebase(config) {
       return run;
     },
     onChange: function (fn) { listeners.push(fn); },
+    /* إعادة قراءة احتياطية من السيرفر (v61) — شوف refreshFromServer فوق. */
+    refresh: refreshFromServer,
     signInSupervisor: signInSupervisor,
     onAdminAuthChange: onAdminAuthChange,
     signOutAdmin: signOutAdmin,
