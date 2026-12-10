@@ -210,7 +210,7 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 .pitch{position:relative; background:#0d3a21; border-radius:18px; margin-top:14px; overflow:hidden; border:2px solid rgba(255,255,255,.35); box-shadow:0 10px 26px rgba(15,15,20,.12); width:100%; max-width:440px; margin-inline:auto;}
 .pitch-svg{position:absolute; inset:0; width:100%; height:100%; display:block;}
 .pitch-row{position:absolute; left:4px; right:4px; z-index:1; display:flex; justify-content:space-evenly; align-items:flex-start; gap:4px;}
-.pitch-player{flex:0 0 19%; max-width:84px; min-width:0; text-align:center; cursor:pointer; touch-action:manipulation;}
+.pitch-player{flex:0 0 19%; max-width:84px; min-width:0; text-align:center; cursor:pointer; touch-action:manipulation; display:flex; flex-direction:column; align-items:center;}
 .pitch-token{position:relative; width:100%; aspect-ratio:1; margin:0 auto;}
 .pitch-player img{width:100%; height:100%; border-radius:50%; object-fit:cover; border:2px solid #fff; box-shadow:0 4px 12px rgba(0,0,0,.35); display:block;}
 .pitch-player .pitch-avatar{width:100%; height:100%; border-radius:50%; background:linear-gradient(160deg,#17171C,#000); color:#fff; display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:800; border:2px solid #fff; box-shadow:0 4px 12px rgba(0,0,0,.35); margin:0 auto;}
@@ -485,6 +485,11 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
 /* زر التثبيت بينبض بخفة عشان يلفت النظر */
 .install-btn{animation:installPulse 2.4s ease-in-out infinite;}
 @keyframes installPulse{0%,100%{box-shadow:0 8px 22px rgba(227,6,19,.45);} 50%{box-shadow:0 8px 26px rgba(227,6,19,.65), 0 0 0 5px rgba(227,6,19,.14);}}
+/* بانر تحديث نسخة التطبيق (v65): شريط غامق ثابت فوق — بيظهر بس لما
+   ينزل كود جديد والتطبيق المثبّت لسه على القديم. */
+.update-banner{position:sticky; top:0; z-index:60; display:flex; align-items:center; gap:10px; background:#111; color:#fff; padding:10px 14px; font-size:14px; font-weight:700; box-shadow:0 4px 14px rgba(0,0,0,.25);}
+.update-banner span{flex:1; line-height:1.4;}
+.update-banner button{flex:none; background:linear-gradient(135deg,#FF2A3C,#C00510); color:#fff; border:none; border-radius:999px; padding:8px 16px; font-size:14px; font-weight:800; cursor:pointer;}
 /* يوم اليوم المختار بينط لما تدوس عليه */
 .day-btn.pop{animation:dayPop .35s ease;}
 @keyframes dayPop{0%{transform:translateY(-2px) scale(.94);} 60%{transform:translateY(-2px) scale(1.05);} 100%{transform:translateY(-2px) scale(1);}}
@@ -641,6 +646,12 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
     <button type="button" id="install-btn" class="install-btn"><span class="dl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0L6.5 9.5M12 15l5.5-5.5M4 20h16" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="install-label">تثبيت التطبيق</span><span class="device-icon" id="device-icon"></span></button>
   </div>
 </header>
+<!-- بانر تحديث نسخة التطبيق (v65): بيظهر بس لما ينزل كود جديد والتطبيق
+     المثبّت لسه شغال على القديم — دوسة واحدة بتجيب النسخة الجديدة. -->
+<div id="update-banner" class="update-banner" hidden>
+  <span>في تحديث جديد للتطبيق — دوس عشان يظهر</span>
+  <button type="button" id="update-banner-btn">حدّث دلوقتي</button>
+</div>
 <div id="install-sheet" class="install-sheet" hidden>
   <div class="install-sheet-card">
     <div class="install-sheet-title" id="install-sheet-title">تثبيت التطبيق</div>
@@ -2781,7 +2792,7 @@ function pitchPlayerHtml(teamId, p, delayMs){
     + (p.captain ? '<b class="rim-badge rim-cap">C</b>' : '');
   return '<div class="' + cls + '"' + style + ' data-team="' + escapeHtml(teamId) + '" data-player="' + escapeHtml(p.id) + '">'
     + '<div class="' + tokenCls + '">' + av + rim + '</div>'
-    + '<span class="pitch-name-pill">' + pillName + '</span>'
+    + '<div class="pitch-name-pill">' + pillName + '</div>'
     + '</div>';
 }
 /* منطق نقل لاعب في إدارة الفرق (بيس) — دالة نقية عشان تتختبر لوحدها:
@@ -3400,6 +3411,11 @@ document.addEventListener('visibilitychange', function(){
     try{ DB.refresh(); }catch(e){}
   }
 });
+/* لما النت يرجع أو النافذة ترجع للتركيز، زامن فورًا (v65): المستمع
+   اللحظي ممكن يكون وقف والموبايل نايم أو الشبكة اتغيرت، فالفرق
+   والتحديثات تظهر من غير ما المستخدم يعمل Refresh يدوي. */
+window.addEventListener('online', function(){ if(DB.refresh){ try{ DB.refresh(); }catch(e){} } });
+window.addEventListener('focus', function(){ if(DB.refresh){ try{ DB.refresh(); }catch(e){} } });
 
 /* --- تحديث تلقائي كل 30 ثانية: الساعة اللي خلص وقتها تختفي من الواجهة
    لوحدها من غير ما حد يعمل refresh — وما يقاطعش المشرف وهو بيعدّل ساعة أو بيكتب --- */
@@ -3553,7 +3569,19 @@ if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
   window.addEventListener('load', function(){
     navigator.serviceWorker.register('./sw.js').catch(function(){});
   });
+  /* بانر تحديث النسخة (v65): لما ينزل كود جديد، الـ Service Worker الجديد
+     بياخد التحكم (controllerchange) — البانر بيظهر عشان المستخدم يدوس
+     مرة واحدة وياخد النسخة الجديدة، بدل ما يفضل على الكود القديم في
+     الذاكرة ويفتكر إن التحديثات ما وصلتش. أول controllerchange بعد أول
+     تثبيت بنتجاهله (مكانش فيه متحكم قبل كده أصلًا). */
+  var hadSWController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', function(){
+    if(!hadSWController){ hadSWController = true; return; }
+    var b = document.getElementById('update-banner');
+    if(b) b.hidden = false;
+  });
 }
+document.getElementById('update-banner-btn').addEventListener('click', function(){ location.reload(); });
 /* تعبئة مختار التشكيلة المباشر تحت الملعب (v63 — بقى المختار الوحيد)
    من جدول التشكيلات العشر — مصدر واحد للحقيقة. */
 function initFormationSelects(){
