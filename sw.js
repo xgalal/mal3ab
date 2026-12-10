@@ -1,5 +1,5 @@
 /* ملعب المحترف — Service Worker: يشغّل الصفحة الرئيسية حتى لو النت ضعيف */
-var CACHE = 'mal3ab-v62';
+var CACHE = 'mal3ab-v63';
 var FILES = ['./', './index.html', './manifest.json', './logo.png', './icon-192.png', './icon-512.png', './firebase-config.js', './firebase-adapter.js'];
 
 self.addEventListener('install', function (e) {

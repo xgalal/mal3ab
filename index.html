@@ -172,17 +172,13 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 .seg button.on-starter{background:linear-gradient(135deg,#22B45A,#0E7A34); border-color:transparent; color:#fff; box-shadow:0 10px 22px rgba(22,163,74,.32);}
 .seg button.on-bench{background:linear-gradient(135deg,#8A8F98,#5B6068); border-color:transparent; color:#fff;}
 .seg button.on-captain{background:linear-gradient(135deg,#F5B81E,#C78A00); border-color:transparent; color:#fff; box-shadow:0 10px 22px rgba(245,184,30,.35);}
-/* شارة الكابتن (C) على صورة اللاعب في الملعب والدكة */
 .pitch-player{position:relative;}
-.pitch-token .cap-badge{position:absolute; top:-4px; inset-inline-end:-2px; width:22px; height:22px; border-radius:50%; background:var(--red); color:#fff; font-size:13px; font-weight:800; display:flex; align-items:center; justify-content:center; border:2px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,.3); z-index:2;}
-/* شارة رقم اللاعب على صورته في الملعب والدكة (ذهبية، عكس شارة الكابتن) */
-.pitch-token .num-badge{position:absolute; bottom:-2px; inset-inline-start:-2px; min-width:22px; height:22px; padding:0 4px; border-radius:999px; background:linear-gradient(135deg,#F5B81E,#E8A100); color:#1a1a1a; font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; border:2px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,.3); z-index:2;}
-/* شارة التقييم على التوكن (v58): نجمة ورقم بدل صف نجوم تحت الشريحة — التقييم
-   الكامل بالنجوم لسه في نافذة اللاعب وبطاقة الكابتن. */
-.pitch-token .rate-badge{position:absolute; bottom:-2px; inset-inline-end:-2px; min-width:22px; height:22px; padding:0 4px; border-radius:999px; background:linear-gradient(135deg,#F5B81E,#E8A100); color:#1a1a1a; font-size:11.5px; font-weight:800; display:flex; align-items:center; justify-content:center; border:2px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,.3); z-index:2;}
-/* شارة كود المركز على التوكن (v59): الركن العلوي الحر — كود المركز اتنقل
-   من حبة الاسم لهنا عشان الحبة تتسع للشهرة الكاملة من غير قص. */
-.pitch-token .pos-badge{position:absolute; top:-4px; inset-inline-start:-2px; min-width:22px; height:22px; padding:0 5px; border-radius:999px; background:rgba(10,10,15,.92); color:#FFE9A8; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; border:2px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,.3); z-index:2;}
+/* سطر البيانات تحت الصورة (v63): المركز والرقم والكابتن — تحت الصورة مش
+   عليها؛ الصورة نضيفة خالص. النجوم مش هنا خالص — بس جوه بطاقة اللاعب. */
+.pitch-meta{display:flex; align-items:center; justify-content:center; gap:3px; width:max-content; max-width:96px; margin:4px auto 0;}
+.pitch-meta .pitch-pos{background:rgba(10,10,15,.92); color:#FFE9A8; font-size:10.5px; font-weight:800; padding:2px 6px; border-radius:999px; border:1px solid rgba(255,255,255,.5); line-height:1.4;}
+.pitch-meta .pitch-num{background:linear-gradient(135deg,#F5B81E,#E8A100); color:#1a1a1a; font-size:10.5px; font-weight:800; padding:2px 6px; border-radius:999px; line-height:1.4;}
+.pitch-meta .pitch-cap{background:var(--red); color:#fff; font-size:10.5px; font-weight:800; width:18px; height:18px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:1px solid #fff; line-height:1;}
 /* ورقة اللاعب في النافذة: إطار متدرج + لوجو الملعب + رقم كبير */
 .player-card-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; animation:modalText .4s ease .1s both;}
 .player-card-logo{width:36px; height:36px; object-fit:contain;}
@@ -205,11 +201,11 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
    19% والتوكن 90% منها (حوالي 61px على موبايل 390px) عشان تملا المساحات
    الفاضية، والحبة بعرض المحتوى (max-content) فالشهرة الكاملة تبان من غير
    قص، وكود المركز بقى شارة صغيرة على التوكن نفسه. */
-.pitch{position:relative; background:#0d3a21; border-radius:18px; margin-top:14px; overflow:hidden; border:2px solid rgba(255,255,255,.35); box-shadow:0 10px 26px rgba(15,15,20,.12); width:100%; max-width:420px; margin-inline:auto;}
+.pitch{position:relative; background:#0d3a21; border-radius:18px; margin-top:14px; overflow:hidden; border:2px solid rgba(255,255,255,.35); box-shadow:0 10px 26px rgba(15,15,20,.12); width:100%; max-width:440px; margin-inline:auto;}
 .pitch-svg{position:absolute; inset:0; width:100%; height:100%; display:block;}
 .pitch-row{position:absolute; left:4px; right:4px; z-index:1; display:flex; justify-content:space-evenly; align-items:flex-start; gap:4px;}
-.pitch-player{flex:0 0 19%; max-width:78px; min-width:0; text-align:center; cursor:pointer; touch-action:manipulation;}
-.pitch-token{position:relative; width:90%; aspect-ratio:1; margin:0 auto;}
+.pitch-player{flex:0 0 19%; max-width:84px; min-width:0; text-align:center; cursor:pointer; touch-action:manipulation;}
+.pitch-token{position:relative; width:100%; aspect-ratio:1; margin:0 auto;}
 .pitch-player img{width:100%; height:100%; border-radius:50%; object-fit:cover; border:2px solid #fff; box-shadow:0 4px 12px rgba(0,0,0,.35); display:block;}
 .pitch-player .pitch-avatar{width:100%; height:100%; border-radius:50%; background:linear-gradient(160deg,#17171C,#000); color:#fff; display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:800; border:2px solid #fff; box-shadow:0 4px 12px rgba(0,0,0,.35); margin:0 auto;}
 .pitch-token.gk-ring img, .pitch-token.gk-ring .pitch-avatar{border:3px solid #f2b705; box-shadow:0 0 0 2px rgba(242,183,5,.55), 0 4px 12px rgba(0,0,0,.35);}
@@ -218,7 +214,7 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
    فالشهرة الكاملة تبان من غير قص (مقاسة: «الغرباوي» 12px عريض ≈ 71px بما
    فيها الحواف، وعرض الحبة الأقصى 70px فمفيش حبتين يغطوا على بعض)؛ والـ
    ellipsis أمان بس للأسماء الكاملة الطويلة اللي من غير شهرة. */
-.pitch-name-pill{display:flex; align-items:center; justify-content:center; gap:4px; background:rgba(10,10,15,.85); border-radius:999px; padding:3px 6px; margin-top:4px; font-size:12px; font-weight:700; color:#fff; line-height:1.35; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; box-shadow:0 2px 6px rgba(0,0,0,.35); width:max-content; max-width:70px; margin-inline:auto;}
+.pitch-name-pill{display:flex; align-items:center; justify-content:center; gap:4px; background:rgba(10,10,15,.85); border-radius:999px; padding:3px 8px; margin-top:3px; font-size:12.5px; font-weight:700; color:#fff; line-height:1.35; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; box-shadow:0 2px 6px rgba(0,0,0,.35); width:max-content; max-width:84px; margin-inline:auto;}
 .pitch-name-pill span{overflow:hidden; text-overflow:ellipsis; min-width:0;}
 .pitch-player:active{transform:scale(.94);}
 /* ===== إدارة الفرق على ستايل بيس: ملعب للسحب والإفلات =====
@@ -243,8 +239,8 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 /* مكان فاضي في التشكيلة (v58): علامة مركز صغيرة وهادية — دايرة صغيرة معتمة
    بكود المركز بس، مش دايرة متقطعة كبيرة بتسيطر على ملعب شبه فاضي. في
    الإدارة لسه هدف سحب صالح (والصف كله هدف إفلات كمان). */
-.pitch-slot{flex:0 0 19%; max-width:78px; min-width:0; height:76px; display:flex; align-items:flex-start; justify-content:center; padding-top:8px; text-align:center;}
-.pitch-slot .slot-circle{width:48px; height:48px; border-radius:50%; border:1.5px solid rgba(255,255,255,.55); display:flex; align-items:center; justify-content:center; background:rgba(13,58,33,.94);}
+.pitch-slot{flex:0 0 19%; max-width:84px; min-width:0; height:76px; display:flex; align-items:flex-start; justify-content:center; padding-top:8px; text-align:center;}
+.pitch-slot .slot-circle{width:54px; height:54px; border-radius:50%; border:1.5px solid rgba(255,255,255,.55); display:flex; align-items:center; justify-content:center; background:rgba(13,58,33,.94);}
 .pitch-slot .slot-circle span{font-size:13px; font-weight:800; color:rgba(255,255,255,.95); letter-spacing:.5px;}
 .pitch-slot.drop-hot .slot-circle{outline:2px dashed #fff; outline-offset:2px; background:rgba(255,255,255,.3);}
 .pitch-admin .pitch-slot .slot-circle{width:54px; height:54px;}
@@ -263,7 +259,7 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
   78%{transform:translateY(-2px) scale(1);}
   100%{opacity:1; transform:translateY(0) scale(1);}
 }
-.pitch-player.enter{animation:playerFall .8s cubic-bezier(.25,.8,.3,1.25) both; animation-delay:var(--d, 0s);}
+.pitch-player.enter{animation:playerFall 1.1s cubic-bezier(.25,.8,.3,1.25) both; animation-delay:var(--d, 0s);}
 @keyframes playerFall{
   0%{opacity:0; transform:translateY(-190%) scale(.65) rotate(-7deg);}
   55%{opacity:1; transform:translateY(12px) scale(1.07) rotate(2deg);}
@@ -517,6 +513,9 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
 .member-modal[hidden]{display:none;}
 .member-modal-backdrop{position:absolute; inset:0; background:rgba(10,10,15,.55); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); animation:modalFade .3s ease both;}
 .member-modal-card{position:relative; width:100%; max-width:340px; background:#fff; border-radius:28px; padding:28px 22px 26px; text-align:center; box-shadow:0 24px 60px rgba(0,0,0,.35); animation:modalPop .45s cubic-bezier(.34,1.56,.64,1) both;}
+/* بطاقة نموذج اللاعب (v63): النموذج طويل فالكارت أوسع وبيتسكرول جوه نفسه،
+   والحقلو مظبوطة يمين زي باقي النماذج. */
+#player-form-modal .member-modal-card{max-width:400px; max-height:88vh; overflow-y:auto; text-align:right;}
 @keyframes modalFade{from{opacity:0;} to{opacity:1;}}
 @keyframes modalPop{from{opacity:0; transform:scale(.8) translateY(24px);} to{opacity:1; transform:scale(1) translateY(0);}}
 .member-modal-photo{width:128px; height:128px; margin:0 auto 16px; animation:modalPhoto .5s cubic-bezier(.34,1.56,.64,1) .08s both;}
@@ -818,103 +817,30 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
         </div>
         <input type="file" id="team2-photo-input" accept="image/*" style="display:none">
       </div>
-      <div class="field"><label for="team2-formation">التشكيلة</label>
-        <select id="team2-formation"></select>
-        <div class="hint" id="team2-formation-hint"></div>
-      </div>
       <div class="field"><label>تقييم الفرقة</label>
         <div class="team-rating-pick" id="team2-rating-pick"></div>
         <div class="hint">بيظهر في بطاقة تفاصيل الفرقة — دوس على نجمة عشان تحدد التقييم، ودوس عليها تاني عشان تلغيه.</div>
       </div>
-      <button class="save-btn" type="button" id="team2-add-btn">إضافة الفرقة</button>
-      <button class="save-btn grey" type="button" id="team2-cancel-edit-btn" style="display:none; margin-top:10px">إلغاء التعديل</button>
-      <div class="msg ok" id="team2-msg">تم الحفظ — ظهرت في صفحة «أبرز الفرق» فورًا.</div>
       </div>
       <div id="team2-players" style="display:none; margin-top:18px;">
         <h3 id="team2-players-title" style="font-size:17px; font-weight:800; margin-bottom:6px;">لاعبو الفرقة</h3>
         <p class="hint" style="margin-bottom:10px;">اسحب أي لاعب من الملعب للدكة أو العكس — واللي يتسحب على لاعب تاني يبدّل معاه. دوس على اللاعب عشان تشوف تفاصيله.</p>
-        <div class="field" style="margin-bottom:8px"><label for="team2-formation-live">التشكيلة</label>
+        <div class="pitch pitch-admin" id="team2-pitch"></div>
+        <div id="team2-captain"></div>
+        <div class="field" style="margin-top:12px; margin-bottom:8px"><label for="team2-formation-live">التشكيلة</label>
           <select id="team2-formation-live"></select>
           <div class="hint" id="team2-formation-live-hint"></div>
         </div>
-        <div class="pitch pitch-admin" id="team2-pitch"></div>
-        <div id="team2-captain"></div>
         <h3 class="bench-title">الدكة</h3>
         <div class="admin-bench" id="team2-bench"></div>
-        <div style="height:18px"></div>
-        <div class="field"><label for="player-name">اسم اللاعب</label>
-          <input type="text" id="player-name" placeholder="مثال: أحمد">
-        </div>
-        <div class="field"><label for="player-nick">الشهرة <span style="color:#888; font-weight:400">(اختياري)</span></label>
-          <input type="text" id="player-nick" placeholder="مثال: أبو تريكة">
-        </div>
-        <div class="field"><label for="player-num">رقم اللاعب <span style="color:#888; font-weight:400">(اختياري)</span></label>
-          <input type="number" id="player-num" min="1" max="99" placeholder="مثال: 10">
-        </div>
-        <div class="field"><label>تقييم اللاعب <span style="color:#888; font-weight:400">(اختياري — بالنجوم، بيظهر لكل الزوار)</span></label>
-          <div class="rating-pick" id="player-rating-pick">
-            <button type="button" data-star="1" aria-label="نجمة واحدة">★</button>
-            <button type="button" data-star="2" aria-label="نجمتين">★</button>
-            <button type="button" data-star="3" aria-label="3 نجوم">★</button>
-            <button type="button" data-star="4" aria-label="4 نجوم">★</button>
-            <button type="button" data-star="5" aria-label="5 نجوم">★</button>
-          </div>
-        </div>
-        <div class="field"><label>صورة اللاعب</label>
-          <div class="photo-row">
-            <img id="player-photo-preview" class="team-photo-preview" alt="" style="display:none">
-            <label class="photo-pick" for="player-photo-input">اختار صورة</label>
-            <button type="button" class="photo-remove" id="player-photo-remove" style="display:none">إزالة الصورة</button>
-          </div>
-          <input type="file" id="player-photo-input" accept="image/*" style="display:none">
-          <div class="hint">صورة اللاعب بتتقصّ 384px عشان تفضل واضحة ومش تبكسل على الموبايل.</div>
-        </div>
-        <div class="field"><label for="player-role">المركز</label>
-          <select id="player-role">
-            <optgroup label="حراسة المرمى"><option value="GK">حارس مرمى (GK)</option></optgroup>
-            <optgroup label="الدفاع">
-              <option value="SW">ليبرو (SW)</option>
-              <option value="CB">قلب دفاع (CB)</option>
-              <option value="RB">ظهير أيمن (RB)</option>
-              <option value="LB">ظهير أيسر (LB)</option>
-              <option value="RWB">ظهير جناح أيمن (RWB)</option>
-              <option value="LWB">ظهير جناح أيسر (LWB)</option>
-            </optgroup>
-            <optgroup label="الوسط">
-              <option value="CDM">لاعب وسط دفاعي (CDM)</option>
-              <option value="CM" selected>لاعب وسط محوري (CM)</option>
-              <option value="CAM">لاعب وسط مهاجم (CAM)</option>
-              <option value="RM">لاعب وسط أيمن (RM)</option>
-              <option value="LM">لاعب وسط أيسر (LM)</option>
-            </optgroup>
-            <optgroup label="الهجوم">
-              <option value="RW">جناح أيمن (RW)</option>
-              <option value="LW">جناح أيسر (LW)</option>
-              <option value="SS">مهاجم ثاني (SS)</option>
-              <option value="CF">مهاجم وهمي (CF)</option>
-              <option value="ST">رأس حربة (ST)</option>
-            </optgroup>
-          </select>
-        </div>
-        <div class="field"><label>المكان</label>
-          <div class="seg">
-            <button type="button" id="player-starter-btn" class="on-starter">أساسي</button>
-            <button type="button" id="player-bench-btn">دكة</button>
-          </div>
-        </div>
-        <div class="field"><label>كابتن الفرقة</label>
-          <div class="seg">
-            <button type="button" id="player-captain-btn">مش كابتن</button>
-          </div>
-        </div>
-        <div class="field" id="player-phone-field" style="display:none"><label for="player-phone">رقم تليفون الكابتن</label>
-          <input type="tel" id="player-phone" inputmode="tel" dir="ltr" placeholder="مثال: 01012345678">
-          <div class="hint">الرقم ده بيظهر زرار «اتصال بالكابتن» لكل الزوار لما يدوسوا على الكابتن.</div>
-        </div>
-        <button class="save-btn" type="button" id="player-add-btn">إضافة لاعب</button>
-        <button class="save-btn grey" type="button" id="player-cancel-edit-btn" style="display:none; margin-top:10px">إلغاء التعديل</button>
+        <button class="save-btn" type="button" id="player-new-btn" style="margin-top:14px">+ إضافة لاعب</button>
         <div class="msg ok" id="player-msg">تم الحفظ — ظهر في صفحة الفرقة فورًا.</div>
       </div>
+      <div id="team2-actions" style="display:none; margin-top:18px;">
+        <button class="save-btn" type="button" id="team2-add-btn">إضافة الفرقة</button>
+        <button class="save-btn grey" type="button" id="team2-cancel-edit-btn" style="display:none; margin-top:10px">إلغاء التعديل</button>
+      </div>
+      <div class="msg ok" id="team2-msg">تم الحفظ — ظهرت في صفحة «أبرز الفرق» فورًا.</div>
     </div>
     <footer><p>إعدادات لوحة تحكم المهندس جلال — التعديلات بتظهر فورًا.</p></footer>
   </section>
@@ -978,6 +904,88 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
     <div class="team-info-formation" id="team-info-formation"></div>
     <div class="team-info-captain" id="team-info-captain"></div>
     <div class="team-info-about" id="team-info-about"></div>
+  </div>
+</div>
+
+<!-- بطاقة إضافة/تعديل لاعب (v63): نموذج اللاعب بقى بطاقة منبثقة — بتتفتح
+   بس لما تدوس «+ إضافة لاعب» أو «تعديل» من نافذة اللاعب، وباقي الوقت
+   بيظهر الملعب واللاعبين بس. -->
+<div class="member-modal" id="player-form-modal" hidden>
+  <div class="member-modal-backdrop" id="player-form-backdrop"></div>
+  <div class="member-modal-card" role="dialog" aria-modal="true" aria-labelledby="player-form-title">
+    <button type="button" class="member-modal-close" id="player-form-close" aria-label="إغلاق">✕</button>
+    <h3 id="player-form-title" style="font-size:18px; font-weight:800; margin-bottom:10px; text-align:right;">إضافة لاعب</h3>
+    <div class="field"><label for="player-name">اسم اللاعب</label>
+      <input type="text" id="player-name" placeholder="مثال: أحمد">
+    </div>
+    <div class="field"><label for="player-nick">الشهرة <span style="color:#888; font-weight:400">(اختياري)</span></label>
+      <input type="text" id="player-nick" placeholder="مثال: أبو تريكة">
+    </div>
+    <div class="field"><label for="player-num">رقم اللاعب <span style="color:#888; font-weight:400">(اختياري)</span></label>
+      <input type="number" id="player-num" min="1" max="99" placeholder="مثال: 10">
+    </div>
+    <div class="field"><label>تقييم اللاعب <span style="color:#888; font-weight:400">(اختياري — بالنجوم، بيظهر لكل الزوار)</span></label>
+      <div class="rating-pick" id="player-rating-pick">
+        <button type="button" data-star="1" aria-label="نجمة واحدة">★</button>
+        <button type="button" data-star="2" aria-label="نجمتين">★</button>
+        <button type="button" data-star="3" aria-label="3 نجوم">★</button>
+        <button type="button" data-star="4" aria-label="4 نجوم">★</button>
+        <button type="button" data-star="5" aria-label="5 نجوم">★</button>
+      </div>
+    </div>
+    <div class="field"><label>صورة اللاعب</label>
+      <div class="photo-row">
+        <img id="player-photo-preview" class="team-photo-preview" alt="" style="display:none">
+        <label class="photo-pick" for="player-photo-input">اختار صورة</label>
+        <button type="button" class="photo-remove" id="player-photo-remove" style="display:none">إزالة الصورة</button>
+      </div>
+      <input type="file" id="player-photo-input" accept="image/*" style="display:none">
+      <div class="hint">صورة اللاعب بتتقصّ 384px عشان تفضل واضحة ومش تبكسل على الموبايل.</div>
+    </div>
+    <div class="field"><label for="player-role">المركز</label>
+      <select id="player-role">
+        <optgroup label="حراسة المرمى"><option value="GK">حارس مرمى (GK)</option></optgroup>
+        <optgroup label="الدفاع">
+          <option value="SW">ليبرو (SW)</option>
+          <option value="CB">قلب دفاع (CB)</option>
+          <option value="RB">ظهير أيمن (RB)</option>
+          <option value="LB">ظهير أيسر (LB)</option>
+          <option value="RWB">ظهير جناح أيمن (RWB)</option>
+          <option value="LWB">ظهير جناح أيسر (LWB)</option>
+        </optgroup>
+        <optgroup label="الوسط">
+          <option value="CDM">لاعب وسط دفاعي (CDM)</option>
+          <option value="CM" selected>لاعب وسط محوري (CM)</option>
+          <option value="CAM">لاعب وسط مهاجم (CAM)</option>
+          <option value="RM">لاعب وسط أيمن (RM)</option>
+          <option value="LM">لاعب وسط أيسر (LM)</option>
+        </optgroup>
+        <optgroup label="الهجوم">
+          <option value="RW">جناح أيمن (RW)</option>
+          <option value="LW">جناح أيسر (LW)</option>
+          <option value="SS">مهاجم ثاني (SS)</option>
+          <option value="CF">مهاجم وهمي (CF)</option>
+          <option value="ST">رأس حربة (ST)</option>
+        </optgroup>
+      </select>
+    </div>
+    <div class="field"><label>المكان</label>
+      <div class="seg">
+        <button type="button" id="player-starter-btn" class="on-starter">أساسي</button>
+        <button type="button" id="player-bench-btn">دكة</button>
+      </div>
+    </div>
+    <div class="field"><label>كابتن الفرقة</label>
+      <div class="seg">
+        <button type="button" id="player-captain-btn">مش كابتن</button>
+      </div>
+    </div>
+    <div class="field" id="player-phone-field" style="display:none"><label for="player-phone">رقم تليفون الكابتن</label>
+      <input type="tel" id="player-phone" inputmode="tel" dir="ltr" placeholder="مثال: 01012345678">
+      <div class="hint">الرقم ده بيظهر زرار «اتصال بالكابتن» لكل الزوار لما يدوسوا على الكابتن.</div>
+    </div>
+    <button class="save-btn" type="button" id="player-add-btn">إضافة لاعب</button>
+    <button class="save-btn grey" type="button" id="player-cancel-edit-btn" style="display:none; margin-top:10px">إلغاء التعديل</button>
   </div>
 </div>
 
@@ -1675,6 +1683,33 @@ function closeTeamInfoModal(){
   if(teamInfoCloseTimer) clearTimeout(teamInfoCloseTimer);
   teamInfoCloseTimer = setTimeout(function(){ modal.hidden = true; modal.classList.remove('closing'); teamInfoCloseTimer = null; }, 240);
 }
+/* بطاقة نموذج اللاعب (v63): بتتفتح بس لما تدوس «+ إضافة لاعب» أو «تعديل»
+   من نافذة اللاعب — وباقي الوقت بيظهر الملعب واللاعبين بس. */
+function openPlayerFormModal(){
+  var modal = document.getElementById('player-form-modal');
+  if(!modal) return;
+  modal.classList.remove('closing');
+  modal.hidden = false;
+  modalOpenedAt = Date.now();
+  void modal.offsetWidth;
+  document.body.style.overflow = 'hidden';
+}
+function closePlayerFormModal(){
+  var modal = document.getElementById('player-form-modal');
+  if(!modal || modal.hidden) return;
+  modal.classList.add('closing');
+  document.body.style.overflow = '';
+  setTimeout(function(){ modal.hidden = true; modal.classList.remove('closing'); }, 240);
+}
+document.getElementById('player-form-close').addEventListener('click', function(){ closePlayerFormModal(); });
+document.getElementById('player-form-backdrop').addEventListener('click', function(){ if(Date.now() - modalOpenedAt < 400) return; closePlayerFormModal(); });
+/* زرار «+ إضافة لاعب» (v63): بيفتح بطاقة النموذج فاضية للاعب جديد. */
+document.getElementById('player-new-btn').addEventListener('click', function(){
+  if(!managingTeam2Id){ alert('اختار فرقة الأول من قايمة الفرق.'); return; }
+  cancelPlayerEdit();
+  document.getElementById('player-form-title').textContent = 'إضافة لاعب';
+  openPlayerFormModal();
+});
 document.getElementById('member-modal-close').addEventListener('click', closeMemberModal);
 document.getElementById('member-modal-backdrop').addEventListener('click', function(){ if(Date.now() - modalOpenedAt < 400) return; closeMemberModal(); });
 /* بطاقة الكابتن المؤقتة: دوسة على الكارت نفسه بتخفيها قبل وقتها (الخلفية
@@ -1683,7 +1718,7 @@ document.getElementById('captain-spot-card').addEventListener('click', function(
   if(captainHideTimer){ clearTimeout(captainHideTimer); captainHideTimer = null; }
   hideCaptainSpot();
 });
-document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ closeMemberModal(); closeTeamInfoModal(); } });
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ closeMemberModal(); closeTeamInfoModal(); closePlayerFormModal(); } });
 document.getElementById('team-info-close').addEventListener('click', closeTeamInfoModal);
 document.getElementById('team-info-backdrop').addEventListener('click', function(){ if(Date.now() - modalOpenedAt < 400) return; closeTeamInfoModal(); });
 /* زرارا التعديل والحذف جوه نافذة اللاعب (إدارة المهندس بس) */
@@ -1985,12 +2020,6 @@ function formationHintText(t){
   if (d) s += ' — ' + d;
   return s + ': حارس ' + c.gk + '، دفاع ' + c.def + '، وسط ' + c.mid + '، هجوم ' + c.att;
 }
-function updateFormationHint(){
-  var sel = document.getElementById('team2-formation');
-  var hint = document.getElementById('team2-formation-hint');
-  if (!sel || !hint) return;
-  hint.textContent = formationHintText({ formation: sel.value || DEFAULT_FORMATION });
-}
 function roleLabel(role){
   return { gk: 'حارس مرمى', def: 'دفاع', mid: 'وسط', att: 'هجوم' }[role] || '';
 }
@@ -2047,8 +2076,8 @@ function renderTeams(){
    الرسم من غير ما يعيدوا الأنيميشن). */
 /* توقيت الدخول */
 var ENTRANCE_BASE_MS = 300;   /* بعد ما الملعب ينزل */
-var ENTRANCE_STEP_MS = 140;   /* بين كل لاعب واللي بعده (v58: زي تصميم البث المختار) */
-var ENTRANCE_PLAYER_MS = 800; /* مدة تساقط اللاعب الواحد */
+var ENTRANCE_STEP_MS = 220;   /* بين كل لاعب واللي بعده (v63: أبطأ — واحد ورا التاني على مهله) */
+var ENTRANCE_PLAYER_MS = 1100; /* مدة تساقط اللاعب الواحد (v63: أبطأ) */
 /* خطة الدخول: تأخير كل لاعب أساسي، والوقت الكلي اللي بعده تظهر الدكة
    وعرض الكابتن. دالة نقية عشان تتختبر لوحدها.
    الترتيب: من ورا لقدام — الجون، الدفاع، الوسط، الهجوم — وجوّه كل منطقة
@@ -2201,14 +2230,14 @@ function scheduleCaptainSpot(teamId, delayMs){
    بين الصفوف، وحبة الاسم معتمة فالخط عمره ما يقطع نص — ولو خط عدّى ورا
    توكن فالتوكن المعتم بيخفيه (زي البث التلفزيوني)، مش بيقطعه.
    دوال نقية عشان تتختبر لوحدها. */
-function pitchSvgHeight(lineCount){ return lineCount <= 4 ? 432 : lineCount === 5 ? 516 : 580; }
+function pitchSvgHeight(lineCount){ return lineCount <= 4 ? 500 : lineCount === 5 ? 600 : 700; }
 /* مركز كل صف (مركز التوكن) بوحدات الـSVG، من فوق لتحت. الفواصل بين الصفوف
-   84 وحدة على الأقل (التوكن 50 + الحبة 20 + فراغ) فالشرايح ما تلمسش بعض،
-   وصف الوسط والدفاع حوالين دائرة النص بفراغ كافي. */
+   100 وحدة (v63: الشريحة أطول — التوكن + سطر البيانات + حبة الاسم)
+   فالشرايح ما تلمسش بعض، وصف الوسط والدفاع حوالين دائرة النص بفراغ كافي. */
 function pitchRowCenters(lineCount){
-  if(lineCount <= 4) return [100, 184, 288, 372];
-  if(lineCount === 5) return [100, 184, 288, 372, 456];
-  return [100, 184, 268, 352, 436, 520];
+  if(lineCount <= 4) return [110, 210, 310, 410];
+  if(lineCount === 5) return [110, 210, 310, 410, 510];
+  return [110, 210, 310, 410, 510, 610];
 }
 /* رسم الملعب الـSVG: عشب مخطط، حدود، خط نص، دائرة نص، منطقتا جزاء
    (كبيرة + صغيرة + نقطة جزاء + قوس)، وأقواس الركنيات. B هو حد الملعب
@@ -2241,10 +2270,13 @@ function pitchSvgHtml(lineCount){
   return s + '</svg>';
 }
 /* فحص هندسي نقي (v59): بيرجع قايمة مشاكل (فاضية = سليم) لتشكيلة معينة —
-   بيحسب مستطيلات التوكن والحبة لكل خانة (التوكن 50 وحدة، والحبة من
-   +28 لـ +48 تحت مركزه، وعرضها الأقصى 60 وحدة) ويتأكد إن مفيش شريحتين
-   بيلمسوا بعض وإن كل الشرايح جوه الملعب. الخطوط نفسها مش مشكلة: التوكن
-   والحبة معتمين فأي خط وراهم مخفي، مش قاطع نص. */
+   بيحسب مستطيلات التوكن والحبة لكل خانة (التوكن 56 وحدة، وسطر البيانات
+   والحبة من +28 لـ +65 تحت مركزه) ويتأكد إن مفيش شريحتين بيلمسوا بعض
+   وإن كل الشرايح جوه الملعب. العرض الأفقي ±29 هو عرض التوكن — حبة الاسم
+   وسطر البيانات ممكن يزيدوا عنه كام وحدة في أزحم صف (5 لاعبين) عشان
+   الشهرة الكاملة تبان من غير قص (v63: مقصود)، فالفحص بيحرس التوكن
+   والامتداد الرأسي. الخطوط نفسها مش مشكلة: التوكن والحبة معتمين فأي خط
+   وراهم مخفي، مش قاطع نص. */
 function pitchLayoutIssues(t){
   var issues = [];
   var lines = formationLines(t);
@@ -2254,7 +2286,8 @@ function pitchLayoutIssues(t){
   /* مراكز الخانات بتحاكي الـ flex الحقيقي لصف الملعب (.pitch-row:
      left:4px right:4px، justify-content:space-evenly، gap:4px، والشريحة
      flex:0 0 19%) — مش توزيع متساوي على الـ 300 كلها؛ والمستطيل ±29
-     هو عرض الحبة عند أقصى عرض (70px على ملعب 362px)، والتوكن أضيق. */
+     هو عرض التوكن (والحبة/سطر البيانات ممكن يزيدوا عنه كام وحدة — شوف
+     التعليق فوق). */
   lines.forEach(function(line, li){
     var n = line.positions.length;
     var contW = 292;
@@ -2265,7 +2298,7 @@ function pitchLayoutIssues(t){
     for(var k = 0; k < n; k++){
       var cx = 4 + step + slotW / 2 + k * (slotW + gapU + step);
       var cy = centers[li];
-      rects.push({ x0: cx - 29, x1: cx + 29, y0: cy - 25, y1: cy + 48, what: line.positions[k] + ' سطر ' + li });
+      rects.push({ x0: cx - 29, x1: cx + 29, y0: cy - 28, y1: cy + 65, what: line.positions[k] + ' سطر ' + li });
     }
   });
   for(var a = 0; a < rects.length; a++){
@@ -2562,6 +2595,7 @@ function cancelTeamEdit(){
    اللاعب: اسم + صورة + مركز + أساسي/دكة — والتبديل بين الأساسي والدكة
    بزرار واحد. الحفظ عن طريق الأدابتر (diff save) زي باقي البيانات. */
 var editingTeam2Id = null;      // id الفرقة اللي بتتعدل (null = إضافة جديدة)
+var team2EditSnapshot = null; // نسخة من الفرقة زي ما كانت قبل التعديل (v63) — «إلغاء التعديل» بيرجّعها ويلغي كل تغييرات الجلسة دي (اسم، شعار، تقييم، لاعبين، تشكيلة)
 var managingTeam2Id = null;     // id الفرقة اللي لاعبيها معروضين تحت
 var team2PhotoData = '';
 var editingPlayerId = null;     // id اللاعب اللي بيتعدل (null = إضافة جديدة)
@@ -2731,13 +2765,17 @@ function pitchPlayerHtml(teamId, p, delayMs){
   var pillName = p.nick
     ? '<span class="nick">«' + escapeHtml(p.nick) + '»</span>'
     : '<span>' + escapeHtml(p.name || '') + '</span>';
+  /* صورة اللاعب نضيفة خالص (v63): مفيش أي حاجة عليها نهائي — لا رقم ولا
+     نجوم ولا كابتن ولا مركز. المركز والرقم والكابتن في سطر صغير تحت
+     الصورة، والنجوم بس جوه بطاقة اللاعب لما تدوس عليه. */
+  var meta = '<div class="pitch-meta">'
+    + '<span class="pitch-pos">' + playerPos(p) + '</span>'
+    + (p.num ? '<span class="pitch-num">' + escapeHtml(p.num) + '</span>' : '')
+    + (p.captain ? '<span class="pitch-cap">C</span>' : '')
+    + '</div>';
   return '<div class="' + cls + '"' + style + ' data-team="' + escapeHtml(teamId) + '" data-player="' + escapeHtml(p.id) + '">'
-    + '<div class="' + tokenCls + '">' + av
-    + (p.captain ? '<b class="cap-badge">C</b>' : '')
-    + '<b class="pos-badge">' + playerPos(p) + '</b>'
-    + (p.num ? '<b class="num-badge">' + escapeHtml(p.num) + '</b>' : '')
-    + (p.rating ? '<b class="rate-badge">★' + escapeHtml(p.rating) + '</b>' : '')
-    + '</div>'
+    + '<div class="' + tokenCls + '">' + av + '</div>'
+    + meta
     + '<span class="pitch-name-pill">' + pillName + '</span>'
     + '</div>';
 }
@@ -2968,12 +3006,15 @@ function showTeam2Players(id, noScroll){
    (الاسم، الصورة، التشكيلة، تقييم الفرقة) + قسم اللاعبين — كل حاجة
    ظاهرة مرة واحدة، من غير ما تدوس «لاعبون» وبعدين «تعديل» — وبعدين
    سكرول سلس لمنطقة الإدارة. */
-function showTeam2Form(){ var f = document.getElementById('team2-form'); if(f) f.style.display = 'block'; }
-function hideTeam2Form(){ var f = document.getElementById('team2-form'); if(f) f.style.display = 'none'; }
+/* زرارا حفظ/إلغاء تعديل الفرقة تحت خالص (v63): بعد اللاعبين — فبيظهروا
+   ويختفوا مع النموذج. */
+function showTeam2Form(){ var f = document.getElementById('team2-form'); if(f) f.style.display = 'block'; var a = document.getElementById('team2-actions'); if(a) a.style.display = 'block'; }
+function hideTeam2Form(){ var f = document.getElementById('team2-form'); if(f) f.style.display = 'none'; var a = document.getElementById('team2-actions'); if(a) a.style.display = 'none'; }
 function openTeam2Manage(id){
   var t = null;
   getTeams().forEach(function(x){ if(x.id === id) t = x; });
   if(!t) return;
+  team2EditSnapshot = JSON.parse(JSON.stringify(t));
   showTeam2Form();
   startTeam2Edit(id, true);
   showTeam2Players(id, true);
@@ -2985,12 +3026,6 @@ function startTeam2Edit(id, noScroll){
   if(!t) return;
   editingTeam2Id = id;
   document.getElementById('team2-name').value = t.name || '';
-  var fSel = document.getElementById('team2-formation');
-  if(fSel){
-    var fKey = (typeof t.formation === 'string' && FORMATIONS[t.formation]) ? t.formation : '';
-    fSel.innerHTML = formationOptionsHtml(fKey, fKey ? '' : formationLabel(t) + ' (مخصصة) — اختار تشكيلة جاهزة');
-    updateFormationHint();
-  }
   team2Rating = teamRating(t);
   renderTeam2Rating();
   setTeam2Photo(t.photo || '');
@@ -2998,17 +3033,35 @@ function startTeam2Edit(id, noScroll){
   document.getElementById('team2-cancel-edit-btn').style.display = 'block';
   if(!noScroll) scrollToEl(document.getElementById('team2-name'));
 }
-function cancelTeam2Edit(){
+/* قفل محرر الفرقة (v63): بيرجّع لقايمة الفرق — النموذج واللاعبين
+   والزرارين بيتقفلوا، والفرقة المختارة بتتلغي. */
+function closeTeam2Editor(){
   editingTeam2Id = null;
+  team2EditSnapshot = null;
+  managingTeam2Id = null;
   document.getElementById('team2-name').value = '';
-  var fSel = document.getElementById('team2-formation');
-  if(fSel){ fSel.innerHTML = formationOptionsHtml(DEFAULT_FORMATION, ''); updateFormationHint(); }
   team2Rating = 0;
   renderTeam2Rating();
   setTeam2Photo('');
   document.getElementById('team2-add-btn').textContent = 'إضافة الفرقة';
   document.getElementById('team2-cancel-edit-btn').style.display = 'none';
   hideTeam2Form();
+  cancelPlayerEdit();
+  renderTeamsAdmin();
+}
+function cancelTeam2Edit(){
+  /* «إلغاء التعديل» بيلغي كل تغييرات الجلسة دي (اسم، شعار، تقييم،
+     لاعبين، تشكيلة) ويرجّع الفرقة زي ما كانت قبل ما تتفتح. */
+  if(team2EditSnapshot){
+    var snap = team2EditSnapshot;
+    var teams = getTeams();
+    for(var i = 0; i < teams.length; i++){
+      if(teams[i].id === snap.id){ teams[i] = JSON.parse(JSON.stringify(snap)); break; }
+    }
+    state.teams = teams;
+    saveTeamsState();
+  }
+  closeTeam2Editor();
 }
 function syncPlayerPlaceUI(){
   var s = document.getElementById('player-starter-btn'), b = document.getElementById('player-bench-btn');
@@ -3045,7 +3098,8 @@ function startPlayerEdit(id){
   setPlayerPhoto(p.photo || '');
   document.getElementById('player-add-btn').textContent = 'حفظ التعديل';
   document.getElementById('player-cancel-edit-btn').style.display = 'block';
-  scrollToEl(document.getElementById('player-name'));
+  document.getElementById('player-form-title').textContent = 'تعديل لاعب';
+  openPlayerFormModal();
 }
 function cancelPlayerEdit(){
   editingPlayerId = null;
@@ -3063,6 +3117,7 @@ function cancelPlayerEdit(){
   setPlayerPhoto('');
   document.getElementById('player-add-btn').textContent = 'إضافة لاعب';
   document.getElementById('player-cancel-edit-btn').style.display = 'none';
+  closePlayerFormModal();
 }
 
 /* --- الرقم السري لإعدادات لوحة تحكم المهندس جلال ---
@@ -3207,34 +3262,27 @@ document.getElementById('team-photo-remove').addEventListener('click', function(
 document.getElementById('team2-add-btn').addEventListener('click', function(){
   var name = document.getElementById('team2-name').value.trim();
   if(!name){ alert('اكتب اسم الفرقة الأول.'); return; }
-  var formationSel = document.getElementById('team2-formation').value || '';
   var teams = getTeams();
-  var newId = null;
   if(editingTeam2Id){
     var t = null;
     teams.forEach(function(x){ if(x.id === editingTeam2Id) t = x; });
     if(t){
       t.name = name;
-      /* تغيير التشكيلة بيرتّب اللاعبين تلقائيًا على الشكل الجديد؛
-         ولو المختار فاضي (تشكيلة مخصصة قديمة) التشكيلة بتفضل زي ما هي. */
-      var newFormation = formationSel || t.formation;
-      if(t.formation !== newFormation){
-        t.formation = newFormation;
-        autoArrangeTeam(t);
-      }
+      /* التشكيلة بقت من المختار المباشر تحت الملعب بس (v63) — بيتغيّر
+         وبيتسجّل فورًا لما يتغيّر، فالحفظ هنا مبيغيّرش التشكيلة. */
       t.photo = team2PhotoData || '';
       t.rating = team2Rating;
     }
   } else {
-    newId = newTeamId('t');
-    teams.push({ id: newId, name: name, photo: team2PhotoData || '', formation: formationSel || DEFAULT_FORMATION, rating: team2Rating, players: [] });
+    teams.push({ id: newTeamId('t'), name: name, photo: team2PhotoData || '', formation: DEFAULT_FORMATION, rating: team2Rating, players: [] });
   }
   state.teams = teams;
   saveTeamsState();
-  cancelTeam2Edit();
-  // الفرقة الجديدة تتفتح لاعبوها على طول عشان تضيف لاعبينها
-  if(newId) managingTeam2Id = newId;
-  renderTeamsAdmin();
+  /* «حفظ التعديل» بيحفظ كل اللي اتعدّل في الفرقة (الاسم والشعار والتقييم
+     من هنا، واللاعبين والتشكيلة بيتسجّلوا لحظيًا وهم بيتعدّلوا) وبعدين
+     بيقفل كل حاجة ويرجّع لقايمة الفرق — من غير ما يفتح لاعبي الفرقة
+     الجديدة تلقائيًا؛ دوس على كارتها عشان تضيف لاعبينها. */
+  closeTeam2Editor();
   var m = document.getElementById('team2-msg'); m.style.display='block';
   setTimeout(function(){ m.style.display='none'; }, 3000);
 });
@@ -3501,15 +3549,9 @@ if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
     navigator.serviceWorker.register('./sw.js').catch(function(){});
   });
 }
-/* تعبئة مختارات التشكيلة (نموذج الفرقة + المختار المباشر في قسم اللاعبين)
+/* تعبئة مختار التشكيلة المباشر تحت الملعب (v63 — بقى المختار الوحيد)
    من جدول التشكيلات العشر — مصدر واحد للحقيقة. */
 function initFormationSelects(){
-  var sel = document.getElementById('team2-formation');
-  if(sel){
-    sel.innerHTML = formationOptionsHtml(DEFAULT_FORMATION, '');
-    sel.addEventListener('change', updateFormationHint);
-    updateFormationHint();
-  }
   /* المختار المباشر: تغيير التشكيلة من قسم اللاعبين بيرتّب اللاعبين
      على الشكل الجديد فورًا وبيحفظ. */
   var liveSel = document.getElementById('team2-formation-live');
