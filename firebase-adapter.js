@@ -315,12 +315,13 @@ export async function initFirebase(config) {
     await Promise.all(tOps);
   }
   /* بيانات الفرقة اللي بتتخزن في Firestore — من غير _id (مفتاح الوثيقة)،
-     وبتشكيلة افتراضية 2-2-1 لو مش محددة. */
+     وبتشكيلة افتراضية 2-2-1 لو مش محددة، وتقييم 0 لو مش محدد. */
   function teamData(t) {
     return {
       name: t.name || '',
       photo: t.photo || '',
       about: t.about || '',
+      rating: (typeof t.rating === 'number' ? t.rating : 0),
       formation: t.formation || { def: 2, mid: 2, att: 1 },
       players: (t.players || []).map(function (p) {
         return { id: p.id, name: p.name || '', nick: p.nick || '', num: p.num || '', photo: p.photo || '', pos: p.pos || '', role: p.role || 'mid', starter: !!p.starter, captain: !!p.captain, rating: (typeof p.rating === 'number' ? p.rating : 0), phone: p.phone || '' };
