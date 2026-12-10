@@ -129,7 +129,18 @@ function deepCopyTeams(teams) {
 export async function initFirebase(config) {
   getDb(config);
 
-  var settingsSnap = await getDoc(doc(db, 'settings', 'main'));
+  /* تحميل أولي متوازي (v69): القراءات الأربع كانت ورا بعض بالتسلسل —
+     الإعدادات (286KB) الأول، وبعدها الساعات، وبعدها الثابتة، وبعدها الفرق
+     (469KB) — فظهور الفرق للمستخدمين كان بيستنى مجموع الأربع.
+     دلوقتي الأربع بيتحملوا في نفس الوقت، فالفرق بتظهر أول ما بياناتها
+     هي توصل، مش بعد ما الكل يخلص. الفرق فشلها متسامح زي قبل كده. */
+  var initResults = await Promise.all([
+    getDoc(doc(db, 'settings', 'main')),
+    getDocs(collection(db, 'slots')),
+    getDocs(collection(db, 'fixed_teams')),
+    getDocs(collection(db, 'teams')).catch(function(){ return null; })
+  ]);
+  var settingsSnap = initResults[0];
   var settings = settingsSnap.exists() ? settingsSnap.data() : {
     supervisorPhone: '',
     team: [
@@ -139,12 +150,11 @@ export async function initFirebase(config) {
       {name: 'بلال رفعت (الكابتانو)', role: 'المشرف العام لملعب المحترف'}
     ]
   };
-  var slotsSnap = await getDocs(collection(db, 'slots'));
-  var fixedSnap = await getDocs(collection(db, 'fixed_teams'));
+  var slotsSnap = initResults[1];
+  var fixedSnap = initResults[2];
   /* الفرق: لو قواعد teams لسه ما اتنشرتش (أو المجموعة لسه ما اتعملتش)،
      القراءة بتفشل — اعتبر الفرق فاضية وما توقّعش التطبيق. */
-  var teamsSnap = null;
-  try { teamsSnap = await getDocs(collection(db, 'teams')); } catch(e) { teamsSnap = null; }
+  var teamsSnap = initResults[3];
   parts = {
     slots: slotsSnap.docs.map(function (d) { var r = d.data(); r._id = d.id; return r; }),
     fixed: fixedSnap.docs.map(function (d) { var r = d.data(); r._id = d.id; return r; }),
@@ -206,11 +216,18 @@ export async function initFirebase(config) {
   async function refreshFromServer(){
     if(!parts) return;
     try{
-      var sSnap = await getDocs(collection(db, 'slots'));
-      var fSnap = await getDocs(collection(db, 'fixed_teams'));
-      var setSnap = await getDoc(doc(db, 'settings', 'main'));
-      var tSnap = null;
-      try { tSnap = await getDocs(collection(db, 'teams')); } catch(e) { tSnap = null; }
+      /* متوازي (v69) — زي التحميل الأولي: الأربع قراءات في نفس الوقت
+         بدل التسلسل، عشان التحديث الاحتياطي ما يأخّرش ظهور الفرق. */
+      var r = await Promise.all([
+        getDocs(collection(db, 'slots')),
+        getDocs(collection(db, 'fixed_teams')),
+        getDoc(doc(db, 'settings', 'main')),
+        getDocs(collection(db, 'teams')).catch(function(){ return null; })
+      ]);
+      var sSnap = r[0];
+      var fSnap = r[1];
+      var setSnap = r[2];
+      var tSnap = r[3];
       parts.slots = sSnap.docs.map(function (d) { var r = d.data(); r._id = d.id; return r; });
       parts.fixed = fSnap.docs.map(function (d) { var r = d.data(); r._id = d.id; return r; });
       if(setSnap.exists()){
