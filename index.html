@@ -508,6 +508,11 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
 /* ===== نافذة منبثقة لعضو فريق العمل — بتتفتح لما تدوس على الاسم في «تعرف علينا» ===== */
 .team-card{cursor:pointer; transition:transform .15s ease;}
 .team-card:active{transform:scale(.98);}
+/* كروت الفرق في لوحة المهندس (v62): نفس شكل الصفحة العامة — اللوجو
+   والاسم — ومن غير أنيميشن دخول متكرر، عشان القايمة بتتعاد رسمها مع
+   كل تحديث لحظي والأنيميشن كان هيتلعب كل مرة. */
+#teams-admin-list .team-card{animation:none;}
+#teams-admin-list .team-card .team-del{flex:none;}
 .member-modal{position:fixed; inset:0; z-index:150; display:flex; align-items:center; justify-content:center; padding:20px;}
 .member-modal[hidden]{display:none;}
 .member-modal-backdrop{position:absolute; inset:0; background:rgba(10,10,15,.55); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); animation:modalFade .3s ease both;}
@@ -800,6 +805,8 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
     <div class="panel-card">
       <h2>فرق الملعب — صفحة «أبرز فرق ملعب المحترف»</h2>
       <div id="teams-admin-list"></div>
+      <button class="save-btn red" type="button" id="team2-new-btn" style="margin-top:4px">+ إضافة فرقة</button>
+      <div id="team2-form" style="display:none; margin-top:16px;">
       <div class="field"><label for="team2-name">اسم الفرقة</label>
         <input type="text" id="team2-name" placeholder="مثال: فريق النجوم">
       </div>
@@ -819,12 +826,10 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
         <div class="team-rating-pick" id="team2-rating-pick"></div>
         <div class="hint">بيظهر في بطاقة تفاصيل الفرقة — دوس على نجمة عشان تحدد التقييم، ودوس عليها تاني عشان تلغيه.</div>
       </div>
-      <div class="field"><label for="team2-about">تفاصيل عن الفرقة <span style="color:#888; font-weight:400">(اختياري — بتظهر لما حد يدوس على هيدر الفرقة)</span></label>
-        <textarea id="team2-about" rows="3" placeholder="مثال: فرقة من قرية 11، بتلعب كل جمعة، كسبت دورة رمضان 2025..."></textarea>
-      </div>
       <button class="save-btn" type="button" id="team2-add-btn">إضافة الفرقة</button>
       <button class="save-btn grey" type="button" id="team2-cancel-edit-btn" style="display:none; margin-top:10px">إلغاء التعديل</button>
       <div class="msg ok" id="team2-msg">تم الحفظ — ظهرت في صفحة «أبرز الفرق» فورًا.</div>
+      </div>
       <div id="team2-players" style="display:none; margin-top:18px;">
         <h3 id="team2-players-title" style="font-size:17px; font-weight:800; margin-bottom:6px;">لاعبو الفرقة</h3>
         <p class="hint" style="margin-bottom:10px;">اسحب أي لاعب من الملعب للدكة أو العكس — واللي يتسحب على لاعب تاني يبدّل معاه. دوس على اللاعب عشان تشوف تفاصيله.</p>
@@ -2620,21 +2625,26 @@ function renderTeamsAdmin(){
   } else {
     var html = '';
     teams.forEach(function(t){
+      var letter = (t.name || '?').trim().charAt(0);
+      var avatar = t.photo
+        ? '<img class="team-photo" src="' + escapeHtml(t.photo) + '" alt="">'
+        : '<div class="team-avatar">' + escapeHtml(letter) + '</div>';
       var n = (t.players || []).length;
-      html += '<div class="team-row"><b>' + escapeHtml(t.name || '') + '</b><span>' + n + ' لاعب • ' + formationLabel(t) + '</span>'
-        + '<span class="team-row-btns"><button type="button" class="team-edit" data-id="' + escapeHtml(t.id) + '" data-act="players">اللاعبون</button>'
-        + '<button type="button" class="team-edit" data-id="' + escapeHtml(t.id) + '" data-act="edit">تعديل</button>'
-        + '<button type="button" class="team-del" data-id="' + escapeHtml(t.id) + '">حذف</button></span></div>';
+      html += '<div class="team-card team-admin-card" data-id="' + escapeHtml(t.id) + '">'
+        + avatar
+        + '<div class="who"><b>' + escapeHtml(t.name || '') + '</b><span>' + n + ' لاعب • ' + formationLabel(t) + '</span></div>'
+        + '<button type="button" class="team-del" data-id="' + escapeHtml(t.id) + '">حذف</button></div>';
     });
     box.innerHTML = html;
-    box.querySelectorAll('.team-edit').forEach(function(b){
-      b.addEventListener('click', function(){
-        if(b.dataset.act === 'players') showTeam2Players(b.dataset.id);
-        else startTeam2Edit(b.dataset.id);
+    box.querySelectorAll('.team-admin-card').forEach(function(card){
+      card.addEventListener('click', function(e){
+        if(e.target.closest('.team-del')) return; // الحذف زرار لوحده
+        openTeam2Manage(card.dataset.id);
       });
     });
     box.querySelectorAll('.team-del').forEach(function(b){
-      b.addEventListener('click', function(){
+      b.addEventListener('click', function(e){
+        e.stopPropagation();
         var id = b.dataset.id;
         state.teams = getTeams().filter(function(t){ return t.id !== id; });
         if(editingTeam2Id === id) cancelTeam2Edit();
@@ -2946,15 +2956,30 @@ window.addEventListener('pointercancel', function(){
   if(d.ghost && d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
   d.el.classList.remove('drag-src');
 });
-function showTeam2Players(id){
+function showTeam2Players(id, noScroll){
   managingTeam2Id = id;
   cancelPlayerEdit();
   /* فتح قسم اللاعبين = أنيميشن دخول جديد للملعب */
   adminEntrance.teamId = null;
   renderTeamsAdmin();
-  scrollToEl(document.getElementById('team2-players'));
+  if(!noScroll) scrollToEl(document.getElementById('team2-players'));
 }
-function startTeam2Edit(id){
+/* فتح إدارة فرقة (v62): الدوسة على كارت الفرقة بتفتح نموذج الفرقة مملّي
+   (الاسم، الصورة، التشكيلة، تقييم الفرقة) + قسم اللاعبين — كل حاجة
+   ظاهرة مرة واحدة، من غير ما تدوس «لاعبون» وبعدين «تعديل» — وبعدين
+   سكرول سلس لمنطقة الإدارة. */
+function showTeam2Form(){ var f = document.getElementById('team2-form'); if(f) f.style.display = 'block'; }
+function hideTeam2Form(){ var f = document.getElementById('team2-form'); if(f) f.style.display = 'none'; }
+function openTeam2Manage(id){
+  var t = null;
+  getTeams().forEach(function(x){ if(x.id === id) t = x; });
+  if(!t) return;
+  showTeam2Form();
+  startTeam2Edit(id, true);
+  showTeam2Players(id, true);
+  scrollToEl(document.getElementById('team2-form'));
+}
+function startTeam2Edit(id, noScroll){
   var t = null;
   getTeams().forEach(function(x){ if(x.id === id) t = x; });
   if(!t) return;
@@ -2966,25 +2991,24 @@ function startTeam2Edit(id){
     fSel.innerHTML = formationOptionsHtml(fKey, fKey ? '' : formationLabel(t) + ' (مخصصة) — اختار تشكيلة جاهزة');
     updateFormationHint();
   }
-  document.getElementById('team2-about').value = t.about || '';
   team2Rating = teamRating(t);
   renderTeam2Rating();
   setTeam2Photo(t.photo || '');
   document.getElementById('team2-add-btn').textContent = 'حفظ التعديل';
   document.getElementById('team2-cancel-edit-btn').style.display = 'block';
-  scrollToEl(document.getElementById('team2-name'));
+  if(!noScroll) scrollToEl(document.getElementById('team2-name'));
 }
 function cancelTeam2Edit(){
   editingTeam2Id = null;
   document.getElementById('team2-name').value = '';
   var fSel = document.getElementById('team2-formation');
   if(fSel){ fSel.innerHTML = formationOptionsHtml(DEFAULT_FORMATION, ''); updateFormationHint(); }
-  document.getElementById('team2-about').value = '';
   team2Rating = 0;
   renderTeam2Rating();
   setTeam2Photo('');
   document.getElementById('team2-add-btn').textContent = 'إضافة الفرقة';
   document.getElementById('team2-cancel-edit-btn').style.display = 'none';
+  hideTeam2Form();
 }
 function syncPlayerPlaceUI(){
   var s = document.getElementById('player-starter-btn'), b = document.getElementById('player-bench-btn');
@@ -3184,7 +3208,6 @@ document.getElementById('team2-add-btn').addEventListener('click', function(){
   var name = document.getElementById('team2-name').value.trim();
   if(!name){ alert('اكتب اسم الفرقة الأول.'); return; }
   var formationSel = document.getElementById('team2-formation').value || '';
-  var about = document.getElementById('team2-about').value.trim();
   var teams = getTeams();
   var newId = null;
   if(editingTeam2Id){
@@ -3200,12 +3223,11 @@ document.getElementById('team2-add-btn').addEventListener('click', function(){
         autoArrangeTeam(t);
       }
       t.photo = team2PhotoData || '';
-      t.about = about;
       t.rating = team2Rating;
     }
   } else {
     newId = newTeamId('t');
-    teams.push({ id: newId, name: name, photo: team2PhotoData || '', about: about, formation: formationSel || DEFAULT_FORMATION, rating: team2Rating, players: [] });
+    teams.push({ id: newId, name: name, photo: team2PhotoData || '', formation: formationSel || DEFAULT_FORMATION, rating: team2Rating, players: [] });
   }
   state.teams = teams;
   saveTeamsState();
@@ -3217,6 +3239,17 @@ document.getElementById('team2-add-btn').addEventListener('click', function(){
   setTimeout(function(){ m.style.display='none'; }, 3000);
 });
 document.getElementById('team2-cancel-edit-btn').addEventListener('click', cancelTeam2Edit);
+/* زرار «إضافة فرقة» (v62): بيفتح نموذج الفرقة فاضي لفرقة جديدة —
+   النموذج مخفي افتراضيًا، والدوسة على كارت فرقة بتفتحه مملّي للتعديل. */
+document.getElementById('team2-new-btn').addEventListener('click', function(){
+  cancelTeam2Edit(); // بيفضّي النموذج ويرجّع زرار الحفظ لـ «إضافة الفرقة»
+  managingTeam2Id = null; // مفيش فرقة مختارة — قسم اللاعبين يتقفل
+  cancelPlayerEdit();
+  renderTeamsAdmin();
+  showTeam2Form();
+  scrollToEl(document.getElementById('team2-form'));
+  document.getElementById('team2-name').focus();
+});
 document.getElementById('team2-photo-input').addEventListener('change', function(){ processPhotoFile(this.files && this.files[0], 512, 0.92, setTeam2Photo); });
 document.getElementById('team2-photo-remove').addEventListener('click', function(){
   setTeam2Photo('');
