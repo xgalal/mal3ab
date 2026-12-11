@@ -34,7 +34,7 @@ body{
   background-image:radial-gradient(640px 320px at 88% -6%, rgba(227,6,19,.09), transparent 62%), radial-gradient(520px 280px at 4% 0%, rgba(10,10,12,.06), transparent 60%);
   color:#1a1a1a; line-height:1.8; min-height:100vh;
 }
-h1,h2,h3,.kufi{font-family:'Noto Kufi Arabic','Noto Sans Arabic','Segoe UI',Tahoma,sans-serif;}
+h1,h2,h3{font-family:'Noto Kufi Arabic','Noto Sans Arabic','Segoe UI',Tahoma,sans-serif;}
 img{max-width:100%;}
 button{font-family:inherit; cursor:pointer;}
 input,select{font-family:inherit;}
@@ -71,8 +71,6 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 .live-dot{width:9px; height:9px; border-radius:50%; background:#22C55E; flex:none; animation:pulse 1.8s ease-out infinite;}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.55);}70%{box-shadow:0 0 0 8px rgba(34,197,94,0);}100%{box-shadow:0 0 0 0 rgba(34,197,94,0);}}
 /* ===== شريط النسخة التجريبية — واضح وأنيق ===== */
-.demo-bar{background:linear-gradient(90deg,#FFF6C9,#FFE082); color:#5B4300; border-bottom:1px solid #E8C86A; font-size:13px; text-align:center; padding:10px 14px; line-height:1.7; font-weight:600;}
-.demo-bar b{color:#8A6400;}
 /* ===== عنوان قسم ===== */
 .section-title{font-size:20px; font-weight:800; margin:20px 2px 2px; display:flex; align-items:baseline; justify-content:space-between; gap:10px; line-height:1.5;}
 .section-title span{font-size:12.5px; color:var(--muted); font-weight:400; font-family:'Noto Sans Arabic','Segoe UI',Tahoma,sans-serif;}
@@ -160,20 +158,6 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 .panel-card h2{font-size:19px; margin-bottom:12px; display:flex; align-items:center; gap:10px;}
 .panel-card h2::before{content:""; width:9px; height:24px; border-radius:5px; background:linear-gradient(var(--red),#FF7A85); flex:none;}
 .field{margin-bottom:12px;}
-/* أزرار مقسّمة (v78): اختيار شكل الدايرة في التخصيص. */
-.seg-row{display:flex; gap:8px;}
-.seg-row button{flex:1; border:1.5px solid #D8D8DE; background:#FBFBFC; color:#1a1a1a; border-radius:12px; padding:11px 6px; font-size:14.5px; font-weight:800; cursor:pointer; font-family:inherit;}
-.seg-row button.on{border-color:var(--red); background:rgba(227,6,19,.08); color:var(--red); box-shadow:0 0 0 3px rgba(227,6,19,.12);}
-/* صندوق معاينة السحب (v79): دايرة لاعب تجريبية كبيرة، الشارات فيها
-   بتتسحب بالإيد (صباع/ماوس) لأي مكان — والإحداثيات بتتخزن % وبتتطبق
-   على كل دواير اللاعبين. */
-.ap-preview{position:relative; width:220px; height:230px; margin:6px auto; background:linear-gradient(180deg,#1B7A43,#0E5C2E); border-radius:18px; border:1.5px solid #D8D8DE; overflow:visible; touch-action:none;}
-.ap-preview-circle{position:absolute; left:50%; top:22px; transform:translateX(-50%); width:140px; height:140px; border-radius:50%; background:linear-gradient(160deg,#17171C,#000); color:#fff; display:flex; align-items:center; justify-content:center; font-size:52px; font-weight:800; border:3px solid #fff; box-shadow:0 6px 18px rgba(0,0,0,.35);}
-.ap-preview .ap-drag{position:absolute; touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none; z-index:3;}
-.ap-preview .ap-drag.dragging{cursor:grabbing; box-shadow:0 0 0 3px #F5B81E, 0 4px 14px rgba(0,0,0,.5);}
-.ap-preview .rim-num{width:30px; height:30px; font-size:15px;}
-.ap-preview .rim-pos{font-size:14px; padding:4px 10px;}
-.ap-preview .pitch-nick-inside{font-size:15px; padding:4px 12px;}
 .field label{display:block; font-size:14px; font-weight:700; margin-bottom:6px;}
 .field input[type=text],.field input[type=tel],.field input[type=password],.field input[type=number],.field select{width:100%; border:1.5px solid #D8D8DE; border-radius:12px; padding:13px 14px; font-size:15.5px; background:#FBFBFC; transition:border-color .15s ease, box-shadow .15s ease, background .15s ease;}
 .field input:focus,.field select:focus{outline:none; border-color:var(--red); box-shadow:0 0 0 4px rgba(227,6,19,.12); background:#fff;}
@@ -197,8 +181,8 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 .pitch-token .rim-inj{top:-2px; inset-inline-start:-2px; width:20px; height:20px; border-radius:50%; background:#E5484D; color:#fff; font-size:12px; border:1.5px solid #fff;}
 /* حلقة الإصابة (v68): إطار أحمر حوالين صورة اللاعب المصاب. */
 .pitch-token.injured-ring img, .pitch-token.injured-ring .pitch-avatar{border:3px solid #E5484D; box-shadow:0 0 0 2px rgba(229,72,77,.55), 0 4px 12px rgba(0,0,0,.35);}
-.pitch-token .rim-num{width:20px; height:20px; border-radius:50%; background:linear-gradient(135deg,#F5B81E,#E8A100); color:#1a1a1a; font-size:11px; border:1.5px solid #fff;}
-.pitch-token .rim-pos{padding:2px 6px; border-radius:999px; background:rgba(10,10,15,.92); color:#FFE9A8; font-size:10px; border:1px solid rgba(255,255,255,.55);}
+.pitch-token .rim-num{top:8px; left:8px; width:20px; height:20px; border-radius:50%; background:linear-gradient(135deg,#F5B81E,#E8A100); color:#1a1a1a; font-size:11px; border:1.5px solid #fff;}
+.pitch-token .rim-pos{bottom:6px; left:50%; transform:translateX(-50%); padding:2px 6px; border-radius:999px; background:rgba(10,10,15,.92); color:#FFE9A8; font-size:10px; border:1px solid rgba(255,255,255,.55);}
 /* الدكة أصغر — الشارات بتصغر معاها */
 .public-bench .pitch-token .rim-cap, .public-bench .pitch-token .rim-num{width:16px; height:16px; font-size:9.5px;}
 .public-bench .pitch-token .rim-inj{width:16px; height:16px; font-size:10px;}
@@ -208,10 +192,10 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 .admin-bench .pitch-token .rim-pos{font-size:9.5px; padding:2px 5px;}
 /* ورقة اللاعب في النافذة: إطار متدرج + لوجو الملعب + رقم كبير */
 .player-card-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; animation:modalText .4s ease .1s both;}
-.player-card-logo-wrap{width:var(--card-logo, 76px); height:var(--card-logo, 76px); flex:none; display:inline-flex; align-items:center; justify-content:center;}
-.player-card-logo{width:var(--card-logo, 76px); height:var(--card-logo, 76px); object-fit:cover; border-radius:50%; border:2px solid #F5B81E; box-shadow:0 4px 12px rgba(0,0,0,.22);}
-.player-card-logo-initial{width:var(--card-logo, 76px); height:var(--card-logo, 76px); border-radius:50%; background:linear-gradient(160deg,#17171C,#000); color:#fff; display:flex; align-items:center; justify-content:center; font-size:calc(var(--card-logo, 76px) * 0.47); font-weight:800; border:2px solid #F5B81E;}
-.player-card-num{font-size:var(--card-num-size, 48px); font-weight:900; line-height:1; background:linear-gradient(135deg,#E30613,#F5B81E); -webkit-background-clip:text; background-clip:text; color:transparent;}
+.player-card-logo-wrap{width:76px; height:76px; flex:none; display:inline-flex; align-items:center; justify-content:center;}
+.player-card-logo{width:76px; height:76px; object-fit:cover; border-radius:50%; border:2px solid #F5B81E; box-shadow:0 4px 12px rgba(0,0,0,.22);}
+.player-card-logo-initial{width:76px; height:76px; border-radius:50%; background:linear-gradient(160deg,#17171C,#000); color:#fff; display:flex; align-items:center; justify-content:center; font-size:36px; font-weight:800; border:2px solid #F5B81E;}
+.player-card-num{font-size:48px; font-weight:900; line-height:1; background:linear-gradient(135deg,#E30613,#F5B81E); -webkit-background-clip:text; background-clip:text; color:transparent;}
 .member-modal-card.player-card{border:3px solid transparent; background:linear-gradient(#fff,#fff) padding-box, linear-gradient(135deg,#E30613,#F5B81E,#E30613) border-box;}
 /* ===== صفحة الفرقة — رسم الملعب والتشكيلة ===== */
 /* هيدر الفرقة (v59): اللوجو واسم الفرقة بس — والهيدر كله قابل للضغط ويفتح
@@ -234,18 +218,16 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 .pitch-svg{position:absolute; inset:0; width:100%; height:100%; display:block;}
 /* مكان لاعب على الملعب الحر (v68): متوضّع بإحداثياته (left/top %) ومتمركز
    على النقطة — الشريحة جواه (الأنيميشن على الشريحة نفسها، مش على الـ spot). */
-.pitch-spot{position:absolute; z-index:1; transform:translate(-50%,-50%); width:var(--chip-size, 72px); text-align:center;}
+.pitch-spot{position:absolute; z-index:1; transform:translate(-50%,-50%); width:72px; text-align:center;}
 /* (v75) دايرة مركز فاضية في لوحة المهندس — منقّطة وباهتة، وبتظهر بس
    في محرر الفرق (مش في صفحة الفرقة العامة) عشان جلال يشوف كل
    المراكز المتاحة. pointer-events:none عشان ما تعترضش السحب. */
-.pitch-spot-empty{position:absolute; z-index:0; transform:translate(-50%,-50%); width:var(--chip-size, 72px); height:var(--chip-size, 72px); border-radius:50%; border:2px dashed rgba(255,255,255,.45); background:rgba(255,255,255,.05); pointer-events:none;}
+.pitch-spot-empty{position:absolute; z-index:0; transform:translate(-50%,-50%); width:72px; height:72px; border-radius:50%; border:2px dashed rgba(255,255,255,.45); background:rgba(255,255,255,.05); pointer-events:none;}
 .pitch-spot .pitch-player{flex:none; width:100%; max-width:none;}
-.pitch-player{flex:0 0 19%; max-width:var(--chip-size, 72px); min-width:0; text-align:center; cursor:pointer; touch-action:manipulation; display:flex; flex-direction:column; align-items:center;}
+.pitch-player{flex:0 0 19%; max-width:72px; min-width:0; text-align:center; cursor:pointer; touch-action:manipulation; display:flex; flex-direction:column; align-items:center;}
 .pitch-token{position:relative; width:100%; aspect-ratio:1; margin:0 auto;}
-.pitch-player img{width:100%; height:100%; border-radius:var(--chip-radius, 50%); object-fit:cover; border:2px solid #fff; box-shadow:0 4px 12px rgba(0,0,0,.35); display:block;}
-.pitch-player .pitch-nick{margin-top:4px; font-size:var(--nick-size, 12px); font-weight:800; color:#fff; text-shadow:0 1px 4px rgba(0,0,0,.7); line-height:1.2; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
-.pitch-token .pitch-nick-inside{position:absolute; z-index:2; left:50%; transform:translateX(-50%); max-width:92%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--nick-size, 12px); font-weight:800; color:#fff; background:rgba(10,10,15,.85); border:1px solid rgba(255,255,255,.5); border-radius:999px; padding:2px 8px; line-height:1.3;}
-.pitch-player .pitch-avatar{width:100%; height:100%; border-radius:var(--chip-radius, 50%); background:linear-gradient(160deg,#17171C,#000); color:#fff; display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:800; border:2px solid #fff; box-shadow:0 4px 12px rgba(0,0,0,.35); margin:0 auto;}
+.pitch-player img{width:100%; height:100%; border-radius:50%; object-fit:cover; border:2px solid #fff; box-shadow:0 4px 12px rgba(0,0,0,.35); display:block;}
+.pitch-player .pitch-avatar{width:100%; height:100%; border-radius:50%; background:linear-gradient(160deg,#17171C,#000); color:#fff; display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:800; border:2px solid #fff; box-shadow:0 4px 12px rgba(0,0,0,.35); margin:0 auto;}
 .pitch-token.cap-ring img, .pitch-token.cap-ring .pitch-avatar{border:3px solid #F5B81E; box-shadow:0 0 0 2px rgba(245,184,30,.8), 0 0 16px rgba(245,184,30,.65);}
 /* حبة الاسم (v59): الشهرة بس من غير كود المركز — بعرض المحتوى (max-content)
    فالشهرة الكاملة تبان من غير قص (مقاسة: «الغرباوي» 12px عريض ≈ 71px بما
@@ -263,11 +245,11 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 .pitch.drop-hot, .admin-bench.drop-hot{outline:2px dashed #fff; outline-offset:-4px; background:rgba(255,255,255,.16);}
 .drag-ghost{position:fixed; z-index:300; width:72px; text-align:center; pointer-events:none; opacity:.95; transform:translate(-50%,-65%) scale(1.1); filter:drop-shadow(0 12px 18px rgba(0,0,0,.45));}
 .admin-bench{display:flex; gap:10px; overflow-x:auto; padding:10px; background:linear-gradient(180deg,#2E9E4F,#1F7A38); border:2px solid rgba(255,255,255,.35); border-radius:18px; margin-top:8px; box-shadow:0 10px 26px rgba(15,15,20,.12); min-height:86px; align-items:center;}
-.admin-bench .pitch-player{flex:0 0 var(--chip-size-admin, 64px); max-width:var(--chip-size-admin, 64px);}
+.admin-bench .pitch-player{flex:0 0 64px; max-width:64px;}
 /* دكة الجمهور (v58): شريط داكن مدمج مميز عن الملعب الأخضر — دواير صغيرة في
    صف واحد من غير زحمة، مش شريط أخضر فاضي كبير. */
 .public-bench{background:linear-gradient(160deg,#17171C,#000); border:1.5px solid rgba(255,255,255,.14); min-height:78px; padding:8px 10px; gap:12px;}
-.public-bench .pitch-player{flex:0 0 var(--chip-size-public, 60px); max-width:var(--chip-size-public, 60px);}
+.public-bench .pitch-player{flex:0 0 60px; max-width:60px;}
 .bench-empty{color:#fff; font-weight:700; font-size:14.5px; text-align:center; padding:18px 10px; line-height:1.8; text-shadow:0 1px 3px rgba(0,0,0,.4); flex:1;}
 /* ===== أنيميشن دخول الفرقة (v53): الملعب بينزل من فوق بنطّة،
    واللاعبين بيتساقطوا من السما واحد ورا التاني (الجون الأول وبعدين
@@ -328,10 +310,10 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
    وبترتدّ لما توصل مع وميض ذهبي، وبعدها المليانة بتلمع بتوهج نابض
    على طول. --sd هو تأخير النجمة جوه الصف (0/280/560/840/1120/1400ms). */
 .member-modal-stars{margin-top:10px; text-align:center; line-height:1;}
-.member-modal-stars .st{display:inline-block; width:var(--card-star-size, 30px); height:var(--card-star-size, 30px); margin:0 1px; position:relative; vertical-align:middle; animation:starDrop .7s cubic-bezier(.2,1.4,.4,1) both; animation-delay:calc(var(--sd, 0ms) + 150ms);}
+.member-modal-stars .st{display:inline-block; width:30px; height:30px; margin:0 1px; position:relative; vertical-align:middle; animation:starDrop .7s cubic-bezier(.2,1.4,.4,1) both; animation-delay:calc(var(--sd, 0ms) + 150ms);}
 .member-modal-stars .st svg{width:100%; height:100%; display:block;}
 .member-modal-stars .st-half-gold{position:absolute; left:0; top:0; width:50%; height:100%; overflow:hidden;}
-.member-modal-stars .st-half-gold svg{width:var(--card-star-size, 30px); height:var(--card-star-size, 30px); max-width:none;}
+.member-modal-stars .st-half-gold svg{width:30px; height:30px; max-width:none;}
 .member-modal-stars .st.filled svg, .member-modal-stars .st.half .st-half-gold svg{animation:starGlow 1.8s ease-in-out infinite; animation-delay:calc(var(--sd, 0ms) + 800ms);}
 @keyframes starDrop{
   0%{opacity:0; transform:translateY(-48px) scale(.2) rotate(-360deg); filter:drop-shadow(0 0 0 rgba(245,184,30,0));}
@@ -473,14 +455,12 @@ footer .credit-name{font-weight:800; color:#1a1a1a; font-size:15px;}
 .team-card .who{flex:1; line-height:1.6;}
 .team-card .who b{font-size:17px; color:#1a1a1a; display:block;}
 .team-card .who span{font-size:13.5px; color:var(--muted);}
-.team-call{flex:none; background:linear-gradient(135deg,#FF2A3C,#C00510); color:#fff; border:none; border-radius:999px; padding:10px 16px; font-size:14px; font-weight:800; text-decoration:none; box-shadow:var(--shadow-red);}
 .team-row{display:flex; align-items:center; flex-wrap:wrap; gap:8px 10px; background:#FBFBFC; border:1.5px solid #D8D8DE; border-radius:12px; padding:11px 13px; margin-bottom:8px; font-size:14.5px;}
 .team-row b{flex:1 1 140px; min-width:0; overflow-wrap:anywhere;}
 .team-row-btns{display:flex; gap:8px; flex-wrap:wrap; margin-inline-start:auto;}
 .team-row-btns .team-edit,.team-row-btns .team-del{white-space:nowrap;}
 .team-row span{color:var(--muted); font-size:13px;}
 .team-del{flex:none; background:#fff; color:var(--red); border:1.5px solid #F5C2C2; border-radius:10px; padding:7px 12px; font-weight:700; font-size:13.5px;}
-footer .admin-link{display:inline-block; margin-top:12px; color:#fff; background:#111; padding:11px 20px; border-radius:999px; font-size:13.5px; font-weight:700; text-decoration:none; box-shadow:0 8px 20px rgba(0,0,0,.25); min-height:44px;}
 .view{display:none;}
 .view.active{display:block;}
 .empty{color:var(--muted); text-align:center; padding:18px; font-size:14px;}
@@ -556,11 +536,11 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
 #player-form-modal .member-modal-card{max-width:400px; max-height:88vh; overflow-y:auto; text-align:right;}
 @keyframes modalFade{from{opacity:0;} to{opacity:1;}}
 @keyframes modalPop{from{opacity:0; transform:scale(.8) translateY(24px);} to{opacity:1; transform:scale(1) translateY(0);}}
-.member-modal-photo{width:var(--card-photo, 168px); height:var(--card-photo, 168px); margin:0 auto 18px; animation:modalPhoto .5s cubic-bezier(.34,1.56,.64,1) .08s both;}
+.member-modal-photo{width:168px; height:168px; margin:0 auto 18px; animation:modalPhoto .5s cubic-bezier(.34,1.56,.64,1) .08s both;}
 .member-modal-photo img{width:100%; height:100%; border-radius:50%; object-fit:cover; border:3px solid var(--red); box-shadow:0 10px 28px rgba(227,6,19,.3);}
 .member-modal-avatar{width:100%; height:100%; border-radius:50%; background:linear-gradient(160deg,#17171C,#000); color:#fff; display:flex; align-items:center; justify-content:center; font-size:68px; font-weight:800; border:3px solid var(--red); box-shadow:0 10px 28px rgba(227,6,19,.3);}
 @keyframes modalPhoto{from{opacity:0; transform:scale(.5) rotate(-8deg);} to{opacity:1; transform:scale(1) rotate(0);}}
-.member-modal-name{font-size:var(--card-name-size, 28px); font-weight:800; color:#1a1a1a; line-height:1.5; animation:modalText .4s ease .18s both;}
+.member-modal-name{font-size:28px; font-weight:800; color:#1a1a1a; line-height:1.5; animation:modalText .4s ease .18s both;}
 .member-modal-nick{font-size:19px; font-weight:700; color:var(--red); margin-top:2px; animation:modalText .4s ease .22s both;}
 .member-modal-role{font-size:17px; color:var(--muted); margin-top:2px; animation:modalText .4s ease .26s both;}
 /* بانر الإصابة في بطاقة اللاعب (v68): شريط أحمر واضح بنبضة خفيفة —
@@ -824,57 +804,6 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
       </div>
       <button class="save-btn red" type="button" id="save-settings-btn">حفظ الإعدادات</button>
       <div class="msg ok" id="settings-msg">تم حفظ الإعدادات.</div>
-    </div>
-
-    <div class="panel-card" id="appearance-card">
-      <h2>تخصيص شكل اللاعبين والبطاقات</h2>
-      <p class="hint">إعدادات عامة بتتطبق على كل اللاعبين والبطاقات عند كل المستخدمين — غيّر أي حاجة وهتشوفها فورًا، وبعدين دوس «حفظ التخصيص» عشان تتحفظ وتوصل للكل. لو عاوز ترجع للشكل الأصلي دوس «رجوع للافتراضي».</p>
-      <h3 style="font-size:16px; font-weight:800; margin:14px 0 6px;">دايرة اللاعب</h3>
-      <div class="field"><label for="ap-chip-size">حجم الدايرة — <b id="ap-chip-size-val"></b></label>
-        <input type="range" id="ap-chip-size" min="56" max="96" step="2" style="width:100%">
-      </div>
-      <div class="field"><label>شكل الدايرة</label>
-        <div class="seg-row" id="ap-chip-shape">
-          <button type="button" data-v="circle">دايرة</button>
-          <button type="button" data-v="rounded">مستديرة</button>
-          <button type="button" data-v="square">مربع</button>
-        </div>
-      </div>
-      <div class="field"><label>اسحب الشارات بإيدك — حط كل شارة في المكان اللي يعجبك على الدايرة</label>
-        <div class="ap-preview" id="ap-preview">
-          <div class="ap-preview-circle" id="ap-preview-circle"><span>غ</span></div>
-          <b class="rim-badge rim-num ap-drag" id="ap-drag-num" data-key="num">10</b>
-          <span class="rim-badge rim-pos ap-drag" id="ap-drag-pos" data-key="pos">ST</span>
-          <span class="pitch-nick-inside ap-drag" id="ap-drag-nick" data-key="nick">الغرباوي</span>
-        </div>
-        <p class="hint">اسحب الرقم (10) والمركز (ST) والشهرة (الغرباوي) بصباعك أو بالماوس لأي مكان على الدايرة أو حواليها — المكان بيتطبق على كل اللاعبين. الشارة اللي سايبها بتفضل في مكانها.</p>
-        <button class="save-btn grey" type="button" id="reset-badge-pos-btn" style="margin-top:6px">رجوع أماكن الشارات للافتراضي</button>
-      </div>
-      <div class="field"><label><input type="checkbox" id="ap-num-show"> إظهار الرقم على الدايرة</label></div>
-      <div class="field"><label><input type="checkbox" id="ap-pos-show"> إظهار المركز على الدايرة</label></div>
-      <div class="field"><label><input type="checkbox" id="ap-nick-show"> إظهار الشهرة على الدايرة</label></div>
-      <div class="field" id="ap-nick-size-field"><label for="ap-nick-size">حجم خط الشهرة — <b id="ap-nick-size-val"></b></label>
-        <input type="range" id="ap-nick-size" min="10" max="18" step="1" style="width:100%">
-      </div>
-      <h3 style="font-size:16px; font-weight:800; margin:14px 0 6px;">بطاقة اللاعب</h3>
-      <div class="field"><label for="ap-card-photo">حجم صورة اللاعب في البطاقة — <b id="ap-card-photo-val"></b></label>
-        <input type="range" id="ap-card-photo" min="120" max="220" step="4" style="width:100%">
-      </div>
-      <div class="field"><label for="ap-card-logo">حجم شعار الفرقة في البطاقة — <b id="ap-card-logo-val"></b></label>
-        <input type="range" id="ap-card-logo" min="52" max="110" step="2" style="width:100%">
-      </div>
-      <div class="field"><label for="ap-card-num-size">حجم رقم اللاعب في البطاقة — <b id="ap-card-num-size-val"></b></label>
-        <input type="range" id="ap-card-num-size" min="32" max="72" step="2" style="width:100%">
-      </div>
-      <div class="field"><label for="ap-card-name-size">حجم اسم اللاعب في البطاقة — <b id="ap-card-name-size-val"></b></label>
-        <input type="range" id="ap-card-name-size" min="20" max="36" step="1" style="width:100%">
-      </div>
-      <div class="field"><label for="ap-card-star-size">حجم النجوم في البطاقة — <b id="ap-card-star-size-val"></b></label>
-        <input type="range" id="ap-card-star-size" min="20" max="44" step="2" style="width:100%">
-      </div>
-      <button class="save-btn red" type="button" id="save-appearance-btn">حفظ التخصيص</button>
-      <button class="save-btn grey" type="button" id="reset-appearance-btn" style="margin-top:10px">رجوع للافتراضي</button>
-      <div class="msg ok" id="appearance-msg">تم حفظ التخصيص — اتطبق على كل اللاعبين والبطاقات.</div>
     </div>
 
     <div class="panel-card">
@@ -1496,7 +1425,6 @@ function renderAdminSettings(){
   // رقم تليفون المشرف — وما تمسحش الرقم وهو بيتكتب لو حصل تحديث لحظي
   var phoneInput = document.getElementById('set-phone');
   if(document.activeElement !== phoneInput) phoneInput.value = state.settings.supervisorPhone || '';
-  renderAppearanceForm();
   renderTeamAdmin();
   renderTeamsAdmin();
 }
@@ -2182,54 +2110,6 @@ function freeSpotForPlayer(team, pos){
   });
   return best || { x: 50, y: 42 };
 }
-/* تخصيص شكل اللاعبين والبطاقات (v78): إعدادات عامة بيظبطها المهندس
-   جلال من لوحة تحكمه، وبتتطبق على كل اللاعبين والبطاقات عند كل
-   المستخدمين (بتتخزن في وثيقة الإعدادات فبتوصل لحظي مع المزامنة).
-   القيم الافتراضية دي هي الشكل الحالي — فلو مفيش إعدادات محفوظة
-   لسه، الشكل بيفضل زي ما هو بالظبط. */
-var DEFAULT_APPEARANCE = {
-  chipSize: 72,            /* قطر دايرة اللاعب في الملعب (px) */
-  chipShape: 'circle',     /* circle | rounded | square */
-  numShow: true,           /* إظهار الرقم على الدايرة */
-  numX: 25, numY: 25,      /* مكان الرقم: إحداثيات % من الدايرة (المركز) — فوق شمال افتراضي */
-  posShow: true,           /* إظهار المركز على الدايرة */
-  posX: 50, posY: 75,      /* مكان المركز: إحداثيات % من الدايرة (المركز) — تحت في النص افتراضي */
-  nickShow: false,         /* إظهار الشهرة على الدايرة */
-  nickX: 50, nickY: 115,   /* مكان الشهرة: إحداثيات % من الدايرة (المركز) — تحت الدايرة افتراضي */
-  nickSize: 12,            /* حجم خط الشهرة (px) */
-  cardPhoto: 168,          /* صورة اللاعب في البطاقة (px) */
-  cardLogo: 76,            /* شعار الفرقة في البطاقة (px) */
-  cardNumSize: 48,         /* حجم رقم اللاعب في البطاقة (px) */
-  cardNameSize: 28,        /* حجم اسم اللاعب في البطاقة (px) */
-  cardStarSize: 30         /* حجم النجوم في البطاقة (px) */
-};
-function getAppearance(){
-  var a = (state && state.settings && state.settings.appearance) || {};
-  var out = {};
-  Object.keys(DEFAULT_APPEARANCE).forEach(function(k){
-    out[k] = (a[k] !== undefined && a[k] !== null) ? a[k] : DEFAULT_APPEARANCE[k];
-  });
-  return out;
-}
-function applyAppearance(){
-  var a = getAppearance();
-  var root = document.documentElement;
-  root.style.setProperty('--chip-size', a.chipSize + 'px');
-  root.style.setProperty('--chip-size-admin', Math.max(40, a.chipSize - 8) + 'px');
-  root.style.setProperty('--chip-size-public', Math.max(40, a.chipSize - 12) + 'px');
-  root.style.setProperty('--chip-radius', a.chipShape === 'circle' ? '50%' : a.chipShape === 'rounded' ? '18px' : '4px');
-  root.style.setProperty('--nick-size', a.nickSize + 'px');
-  root.style.setProperty('--card-photo', a.cardPhoto + 'px');
-  root.style.setProperty('--card-logo', a.cardLogo + 'px');
-  root.style.setProperty('--card-num-size', a.cardNumSize + 'px');
-  root.style.setProperty('--card-name-size', a.cardNameSize + 'px');
-  root.style.setProperty('--card-star-size', a.cardStarSize + 'px');
-}
-/* ستايل موضع شارة (رقم/مركز/شهرة) من إحداثيات % حرة — بيرجع ستايل
-   inline يتحط على الشارة. x وy هما مركز الشارة كنسبة % من الدايرة. */
-function badgeXYStyle(x, y){
-  return 'left:' + x + '%;top:' + y + '%;transform:translate(-50%,-50%);';
-}
 function migrateTeamXY(t){
   migrateTeamRows(t); /* الأول: فرقة قديمة من غير row تاخد سطورها */
   var starters = (t.players || []).filter(function(p){ return p.starter && (typeof p.x !== 'number' || typeof p.y !== 'number'); });
@@ -2373,48 +2253,6 @@ function formationLabel(t){
    مكانه من مركزه (الخط من المركز، والعرض بيتوزع جوه الخط: اليمين
    الأول وبعدين النص وبعدين الشمال)، والزيادة عن الـ11 بتنزل دكة.
    الكابتن والأرقام صفات في اللاعب نفسه فبتفضل زي ما هي. */
-function autoArrangeTeam(team){
-  var players = team.players || [];
-  var starters = players.filter(function(p){ return p.starter; });
-  var changed = false;
-  var byLine = { att: [], cam: [], mid: [], cdm: [], def: [], gk: [] };
-  starters.forEach(function(p){
-    ensurePlayerPos(p);
-    byLine[lineFromPos(playerPos(p))].push(p);
-  });
-  /* الزيادة عن الـ11 (حارس + 10) بتنزل دكة — من أكتر خط زحمة الأول. */
-  var total = starters.length;
-  if(total > 11){
-    var order = ['att', 'cam', 'mid', 'cdm', 'def'];
-    while(total > 11){
-      var done = false;
-      for(var oi = 0; oi < order.length; oi++){
-        var arr = byLine[order[oi]];
-        if(arr.length > 1){ var extra = arr.pop(); extra.starter = false; changed = true; total--; done = true; break; }
-      }
-      if(!done) break;
-    }
-  }
-  var lineY = { att: 12, cam: 25, mid: 42, cdm: 58, def: 75, gk: 92 };
-  Object.keys(byLine).forEach(function(line){
-    var ps = byLine[line];
-    ps.sort(function(a, b){
-      var fa = flankOfPos(playerPos(a)), fb = flankOfPos(playerPos(b));
-      var oa = fa === 'r' ? 0 : fa === 'c' ? 1 : 2;
-      var ob = fb === 'r' ? 0 : fb === 'c' ? 1 : 2;
-      return oa - ob;
-    });
-    ps.forEach(function(p, i){
-      var x = ps.length === 1 ? 50 : 100 - (i + 0.5) * (100 / ps.length);
-      var c = clampXY(x, lineY[line]);
-      if(p.x !== c.x || p.y !== c.y){ p.x = c.x; p.y = c.y; changed = true; }
-      var zr = zoneOfPos(playerPos(p));
-      if(p.role !== zr){ p.role = zr; changed = true; }
-    });
-  });
-  return changed;
-}
-/* سطر وصف التشكيلة: الرقم + الوصف + عدد كل منطقة. */
 function roleLabel(role){
   return { gk: 'حارس مرمى', def: 'دفاع', mid: 'وسط', att: 'هجوم' }[role] || '';
 }
@@ -2659,35 +2497,6 @@ function pitchSvgHtml(){
    بيحسب مستطيل كل شريحة أساسية (التوكن 64 وحدة عرض، والشريحة الكاملة
    مع حبة الاسم حوالي 64×76 وحدة في ملعب 300×600) ويتأكد إن مفيش
    شريحتين متداخلين وإن كل الشرايح جوه الملعب. */
-function pitchLayoutIssues(t){
-  var issues = [];
-  var starters = (t.players || []).filter(function(p){ return p.starter; });
-  var rects = starters.map(function(p){
-    var xy = playerXY(t, p);
-    var cx = xy.x / 100 * 300, cy = xy.y / 100 * PITCH_H;
-    return { x0: cx - 32, x1: cx + 32, y0: cy - 28, y1: cy + 48, what: (p.name || p.id) };
-  });
-  for(var a = 0; a < rects.length; a++){
-    if(rects[a].x0 < 2 || rects[a].x1 > 298 || rects[a].y0 < 2 || rects[a].y1 > PITCH_H - 2){
-      issues.push('شريحة برّه الملعب: ' + rects[a].what);
-    }
-    for(var b = a + 1; b < rects.length; b++){
-      var overlapX = Math.min(rects[a].x1, rects[b].x1) - Math.max(rects[a].x0, rects[b].x0);
-      var overlapY = Math.min(rects[a].y1, rects[b].y1) - Math.max(rects[a].y0, rects[b].y0);
-      if(overlapX > 0 && overlapY > 0){
-        issues.push('شرايح متداخلة: ' + rects[a].what + ' مع ' + rects[b].what);
-      }
-    }
-  }
-  return issues;
-}
-/* لاعبو الملعب (v68، وضع حر): كل لاعب أساسي في spot متوضّع بإحداثياته
-   (left/top %) — الشريحة متمركزة على النقطة (translate -50%). مفيش
-   صفوف ولا خانات فاضية: الملعب فاضي، والسحب لأي مكان فيه. plan
-   (اختياري): خطة الدخول — كل لاعب بياخد تأخيره من --d. */
-/* دواير المراكز الفاضية (v75): بتترسم بس في محرر الفرق (لوحة المهندس)
-   عشان جلال يشوف كل المراكز المتاحة — الدواير المشغولة بلاعب مش
-   بتترسم هنا (اللاعب نفسه هو اللي باين في مكانها). */
 function pitchSpotsHtml(t){
   var html = '';
   PITCH_SPOTS.forEach(function(s){
@@ -3129,21 +2938,15 @@ function pitchPlayerHtml(teamId, p, delayMs){
      يجيش على وش اللاعب وتفاصيل صورته — بطلب جلال.
      (v70): الاسم/الشهرة اتشال من تحت الدايرة خالص — الشريحة بقت الدايرة
      بس (أكبر)، والاسم الكامل والشهرة بيظهروا في بطاقة اللاعب لما تدوس عليه.
-     (v78): الشهرة بترجع اختيارية من إعدادات المظهر.
-     (v79): مكان الرقم والمركز والشهرة بقى بإحداثيات % حرة — المهندس
-     بيسحب كل شارة بإيده في صندوق المعاينة في لوحة تحكمه لمكانها
-     (مش قائمة منسدلة جاهزة) — والستايل inline من badgeXYStyle. */
-  var ap = getAppearance();
-  var rim = (ap.posShow ? '<span class="rim-badge rim-pos" style="' + badgeXYStyle(ap.posX, ap.posY) + '">' + playerPos(p) + '</span>' : '')
-    + ((p.num && ap.numShow) ? '<b class="rim-badge rim-num" style="' + badgeXYStyle(ap.numX, ap.numY) + '">' + escapeHtml(p.num) + '</b>' : '')
+     (v80): تخصيص المظهر (v78/v79) اتلغى خالص بطلب جلال — الرقم والمركز
+     رجعوا مواضع ثابتة: الرقم فوق شمال جوه الدايرة، والمركز تحت في
+     النص جوه الدايرة. */
+  var rim = '<span class="rim-badge rim-pos">' + playerPos(p) + '</span>'
+    + (p.num ? '<b class="rim-badge rim-num">' + escapeHtml(p.num) + '</b>' : '')
     + (p.captain ? '<b class="rim-badge rim-cap">C</b>' : '')
     + (p.injured ? '<b class="rim-badge rim-inj">✚</b>' : '');
-  var nickInside = '';
-  if(ap.nickShow && p.nick){
-    nickInside = '<span class="pitch-nick-inside" style="' + badgeXYStyle(ap.nickX, ap.nickY) + '">' + escapeHtml(p.nick) + '</span>';
-  }
   return '<div class="' + cls + '"' + style + ' data-team="' + escapeHtml(teamId) + '" data-player="' + escapeHtml(p.id) + '">'
-    + '<div class="' + tokenCls + '">' + av + rim + nickInside + '</div>'
+    + '<div class="' + tokenCls + '">' + av + rim + '</div>'
     + '</div>';
 }
 /* منطق نقل لاعب في إدارة الفرق (بيس) — دالة نقية عشان تتختبر لوحدها:
@@ -3548,7 +3351,6 @@ function router(){
 }
 function renderAll(){
   state = DB.load();
-  applyAppearance();
   router();
 }
 window.addEventListener('hashchange', router);
@@ -3565,198 +3367,6 @@ document.getElementById('save-settings-btn').addEventListener('click', function(
   DB.save(state);
   var m = document.getElementById('settings-msg'); m.style.display='block';
   setTimeout(function(){ m.style.display='none'; }, 3000);
-});
-/* تخصيص شكل اللاعبين والبطاقات (v78): مسودة محلية بتتطبق فورًا على
-   الصفحة (معاينة حية) وبتتحفظ في وثيقة الإعدادات لما يدوس حفظ —
-   فبتوصل لكل المستخدمين لحظي مع المزامنة. */
-var appearanceDraft = null;
-function appearanceFormValues(){
-  var shapeBtn = document.querySelector('#ap-chip-shape button.on');
-  var base = appearanceDraft || getAppearance();
-  return {
-    chipSize: parseInt(document.getElementById('ap-chip-size').value, 10),
-    chipShape: shapeBtn ? shapeBtn.dataset.v : 'circle',
-    numShow: document.getElementById('ap-num-show').checked,
-    numX: base.numX, numY: base.numY,
-    posShow: document.getElementById('ap-pos-show').checked,
-    posX: base.posX, posY: base.posY,
-    nickShow: document.getElementById('ap-nick-show').checked,
-    nickX: base.nickX, nickY: base.nickY,
-    nickSize: parseInt(document.getElementById('ap-nick-size').value, 10),
-    cardPhoto: parseInt(document.getElementById('ap-card-photo').value, 10),
-    cardLogo: parseInt(document.getElementById('ap-card-logo').value, 10),
-    cardNumSize: parseInt(document.getElementById('ap-card-num-size').value, 10),
-    cardNameSize: parseInt(document.getElementById('ap-card-name-size').value, 10),
-    cardStarSize: parseInt(document.getElementById('ap-card-star-size').value, 10)
-  };
-}
-/* بيحط شارات صندوق المعاينة في أماكنها حسب الإعدادات (الإحداثيات %
-   نسبة لدايرة المعاينة نفسها). */
-function layoutPreviewBadges(){
-  var a = appearanceDraft || getAppearance();
-  var circ = document.getElementById('ap-preview-circle');
-  var prev = document.getElementById('ap-preview');
-  if(!circ || !prev) return;
-  var pr = prev.getBoundingClientRect();
-  var cr = circ.getBoundingClientRect();
-  function place(id, x, y, show){
-    var el = document.getElementById(id);
-    if(!el) return;
-    el.style.display = show ? '' : 'none';
-    /* الإحداثيات % من الدايرة — نحوّلها لبكسل جوه صندوق المعاينة. */
-    var left = (cr.left - pr.left) + (x / 100) * cr.width;
-    var top = (cr.top - pr.top) + (y / 100) * cr.height;
-    el.style.left = left + 'px';
-    el.style.top = top + 'px';
-  }
-  place('ap-drag-num', a.numX, a.numY, a.numShow);
-  place('ap-drag-pos', a.posX, a.posY, a.posShow);
-  place('ap-drag-nick', a.nickX, a.nickY, a.nickShow);
-}
-function renderAppearanceForm(){
-  var a = getAppearance();
-  appearanceDraft = Object.assign({}, a);
-  function setRange(id, valId, v, suffix){
-    var el = document.getElementById(id);
-    if(el) el.value = v;
-    var lab = document.getElementById(valId);
-    if(lab) lab.textContent = v + (suffix || 'px');
-  }
-  setRange('ap-chip-size', 'ap-chip-size-val', a.chipSize);
-  setRange('ap-nick-size', 'ap-nick-size-val', a.nickSize);
-  setRange('ap-card-photo', 'ap-card-photo-val', a.cardPhoto);
-  setRange('ap-card-logo', 'ap-card-logo-val', a.cardLogo);
-  setRange('ap-card-num-size', 'ap-card-num-size-val', a.cardNumSize);
-  setRange('ap-card-name-size', 'ap-card-name-size-val', a.cardNameSize);
-  setRange('ap-card-star-size', 'ap-card-star-size-val', a.cardStarSize);
-  document.querySelectorAll('#ap-chip-shape button').forEach(function(b){
-    b.classList.toggle('on', b.dataset.v === a.chipShape);
-  });
-  document.getElementById('ap-num-show').checked = a.numShow !== false;
-  document.getElementById('ap-pos-show').checked = a.posShow !== false;
-  document.getElementById('ap-nick-show').checked = !!a.nickShow;
-  var ns = document.getElementById('ap-nick-size-field');
-  if(ns) ns.style.display = a.nickShow ? '' : 'none';
-  layoutPreviewBadges();
-}
-function appearanceLivePreview(){
-  /* المعاينة الحية: بنحط المسودة مكان إعدادات الحالة مؤقتًا وبنطبّقها
-     وبنعيد رسم محرر الفرق (لو مفتوح) عشان جلال يشوف التغيير على
-     الدواير فورًا — من غير ما يتحفظ لسه. */
-  if(!appearanceDraft) return;
-  var prev = state.settings.appearance;
-  state.settings.appearance = appearanceDraft;
-  applyAppearance();
-  renderTeamsAdmin();
-  state.settings.appearance = prev;
-}
-['ap-chip-size','ap-nick-size','ap-card-photo','ap-card-logo','ap-card-num-size','ap-card-name-size','ap-card-star-size'].forEach(function(id){
-  var el = document.getElementById(id);
-  if(!el) return;
-  el.addEventListener('input', function(){
-    var lab = document.getElementById(id + '-val');
-    if(lab) lab.textContent = el.value + 'px';
-    appearanceDraft = appearanceFormValues();
-    appearanceLivePreview();
-  });
-});
-['ap-num-show','ap-pos-show'].forEach(function(id){
-  var el = document.getElementById(id);
-  if(!el) return;
-  el.addEventListener('change', function(){
-    appearanceDraft = appearanceFormValues();
-    layoutPreviewBadges();
-    appearanceLivePreview();
-  });
-});
-document.getElementById('ap-nick-show').addEventListener('change', function(){
-  var ns = document.getElementById('ap-nick-size-field');
-  if(ns) ns.style.display = this.checked ? '' : 'none';
-  appearanceDraft = appearanceFormValues();
-  layoutPreviewBadges();
-  appearanceLivePreview();
-});
-/* سحب شارات صندوق المعاينة بالإيد (v79): Pointer Events عشان تشتغل
-   بالماوس وبالصباع. الإحداثيات بتتحسب % من دايرة المعاينة وبتتخزن
-   في المسودة، وبتتطبق على دواير اللاعبين الحقيقية لما يسيب الشارة. */
-(function(){
-  var dragKey = null;
-  function circleRect(){
-    var circ = document.getElementById('ap-preview-circle');
-    return circ ? circ.getBoundingClientRect() : null;
-  }
-  function setFromEvent(key, clientX, clientY){
-    var cr = circleRect();
-    if(!cr || !appearanceDraft) return;
-    var x = ((clientX - cr.left) / cr.width) * 100;
-    var y = ((clientY - cr.top) / cr.height) * 100;
-    x = Math.max(0, Math.min(100, x));
-    y = Math.max(0, Math.min(130, y));
-    appearanceDraft[key + 'X'] = Math.round(x);
-    appearanceDraft[key + 'Y'] = Math.round(y);
-    layoutPreviewBadges();
-  }
-  document.querySelectorAll('#ap-preview .ap-drag').forEach(function(el){
-    el.addEventListener('pointerdown', function(e){
-      dragKey = el.dataset.key;
-      el.classList.add('dragging');
-      el.setPointerCapture(e.pointerId);
-      setFromEvent(dragKey, e.clientX, e.clientY);
-      e.preventDefault();
-    });
-    el.addEventListener('pointermove', function(e){
-      if(dragKey !== el.dataset.key) return;
-      setFromEvent(dragKey, e.clientX, e.clientY);
-    });
-    function endDrag(e){
-      if(dragKey !== el.dataset.key) return;
-      dragKey = null;
-      el.classList.remove('dragging');
-      appearanceDraft = appearanceFormValues();
-      appearanceLivePreview();
-    }
-    el.addEventListener('pointerup', endDrag);
-    el.addEventListener('pointercancel', endDrag);
-  });
-})();
-document.querySelectorAll('#ap-chip-shape button').forEach(function(b){
-  b.addEventListener('click', function(){
-    document.querySelectorAll('#ap-chip-shape button').forEach(function(x){ x.classList.remove('on'); });
-    b.classList.add('on');
-    appearanceDraft = appearanceFormValues();
-    appearanceLivePreview();
-  });
-});
-document.getElementById('save-appearance-btn').addEventListener('click', function(){
-  appearanceDraft = appearanceFormValues();
-  state.settings.appearance = Object.assign({}, appearanceDraft);
-  applyAppearance();
-  pruneExpired();
-  DB.save(state);
-  renderTeamsAdmin();
-  var m = document.getElementById('appearance-msg'); m.style.display='block';
-  setTimeout(function(){ m.style.display='none'; }, 3000);
-});
-document.getElementById('reset-appearance-btn').addEventListener('click', function(){
-  state.settings.appearance = Object.assign({}, DEFAULT_APPEARANCE);
-  applyAppearance();
-  pruneExpired();
-  DB.save(state);
-  renderAppearanceForm();
-  renderTeamsAdmin();
-  var m = document.getElementById('appearance-msg'); m.style.display='block';
-  setTimeout(function(){ m.style.display='none'; }, 3000);
-});
-document.getElementById('reset-badge-pos-btn').addEventListener('click', function(){
-  if(!appearanceDraft) appearanceDraft = getAppearance();
-  appearanceDraft.numX = DEFAULT_APPEARANCE.numX; appearanceDraft.numY = DEFAULT_APPEARANCE.numY;
-  appearanceDraft.posX = DEFAULT_APPEARANCE.posX; appearanceDraft.posY = DEFAULT_APPEARANCE.posY;
-  appearanceDraft.nickX = DEFAULT_APPEARANCE.nickX; appearanceDraft.nickY = DEFAULT_APPEARANCE.nickY;
-  layoutPreviewBadges();
-  appearanceLivePreview();
-});
-window.addEventListener('resize', function(){
-  if(document.getElementById('view-admin-settings').classList.contains('active')) layoutPreviewBadges();
 });
 document.getElementById('team-add-btn').addEventListener('click', function(){
   var name = document.getElementById('team-name').value.trim();
@@ -4095,7 +3705,6 @@ if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
     navigator.serviceWorker.register('./sw.js').catch(function(){});
   });
 }
-applyAppearance();
 router();
 </script>
 </body>

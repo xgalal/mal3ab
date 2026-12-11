@@ -325,8 +325,7 @@ export async function initFirebase(config) {
     signInSupervisor: signInSupervisor,
     onAdminAuthChange: onAdminAuthChange,
     signOutAdmin: signOutAdmin,
-    countVisit: countVisit,
-    uploadPhoto: uploadPhoto
+    countVisit: countVisit
   };
 
   /* حفظ تدريجي (diff) بدل مسح كل حاجة وإعادة كتابتها:
