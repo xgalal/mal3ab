@@ -183,8 +183,8 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 .pitch-token .rim-inj{top:-2px; inset-inline-start:-2px; width:20px; height:20px; border-radius:50%; background:#E5484D; color:#fff; font-size:12px; border:1.5px solid #fff;}
 /* حلقة الإصابة (v68): إطار أحمر حوالين صورة اللاعب المصاب. */
 .pitch-token.injured-ring img, .pitch-token.injured-ring .pitch-avatar{border:3px solid #E5484D; box-shadow:0 0 0 2px rgba(229,72,77,.55), 0 4px 12px rgba(0,0,0,.35);}
-.pitch-token .rim-num{bottom:5px; inset-inline-end:5px; width:20px; height:20px; border-radius:50%; background:linear-gradient(135deg,#F5B81E,#E8A100); color:#1a1a1a; font-size:11px; border:1.5px solid #fff;}
-.pitch-token .rim-pos{bottom:-2px; inset-inline-start:-2px; padding:2px 6px; border-radius:999px; background:rgba(10,10,15,.92); color:#FFE9A8; font-size:10px; border:1px solid rgba(255,255,255,.55);}
+.pitch-token .rim-num{top:6px; left:50%; transform:translateX(-50%); width:20px; height:20px; border-radius:50%; background:linear-gradient(135deg,#F5B81E,#E8A100); color:#1a1a1a; font-size:11px; border:1.5px solid #fff;}
+.pitch-token .rim-pos{bottom:6px; left:50%; transform:translateX(-50%); padding:2px 6px; border-radius:999px; background:rgba(10,10,15,.92); color:#FFE9A8; font-size:10px; border:1px solid rgba(255,255,255,.55);}
 /* الدكة أصغر — الشارات بتصغر معاها */
 .public-bench .pitch-token .rim-cap, .public-bench .pitch-token .rim-num{width:16px; height:16px; font-size:9.5px;}
 .public-bench .pitch-token .rim-inj{width:16px; height:16px; font-size:10px;}
@@ -194,9 +194,9 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 .admin-bench .pitch-token .rim-pos{font-size:9.5px; padding:2px 5px;}
 /* ورقة اللاعب في النافذة: إطار متدرج + لوجو الملعب + رقم كبير */
 .player-card-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; animation:modalText .4s ease .1s both;}
-.player-card-logo-wrap{width:52px; height:52px; flex:none; display:inline-flex; align-items:center; justify-content:center;}
-.player-card-logo{width:52px; height:52px; object-fit:cover; border-radius:50%; border:2px solid #F5B81E; box-shadow:0 4px 12px rgba(0,0,0,.22);}
-.player-card-logo-initial{width:52px; height:52px; border-radius:50%; background:linear-gradient(160deg,#17171C,#000); color:#fff; display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:800; border:2px solid #F5B81E;}
+.player-card-logo-wrap{width:76px; height:76px; flex:none; display:inline-flex; align-items:center; justify-content:center;}
+.player-card-logo{width:76px; height:76px; object-fit:cover; border-radius:50%; border:2px solid #F5B81E; box-shadow:0 4px 12px rgba(0,0,0,.22);}
+.player-card-logo-initial{width:76px; height:76px; border-radius:50%; background:linear-gradient(160deg,#17171C,#000); color:#fff; display:flex; align-items:center; justify-content:center; font-size:36px; font-weight:800; border:2px solid #F5B81E;}
 .player-card-num{font-size:48px; font-weight:900; line-height:1; background:linear-gradient(135deg,#E30613,#F5B81E); -webkit-background-clip:text; background-clip:text; color:transparent;}
 .member-modal-card.player-card{border:3px solid transparent; background:linear-gradient(#fff,#fff) padding-box, linear-gradient(135deg,#E30613,#F5B81E,#E30613) border-box;}
 /* ===== صفحة الفرقة — رسم الملعب والتشكيلة ===== */
@@ -3006,11 +3006,11 @@ function pitchPlayerHtml(teamId, p, delayMs){
      بس (أكبر)، والاسم الكامل والشهرة بيظهروا في بطاقة اللاعب لما تدوس عليه. */
   /* صورة اللاعب نضيفة خالص (v63): مفيش أي حاجة على وش الصورة — لا رقم
      ولا نجوم ولا كابتن ولا مركز. المركز والكابتن شارات صغيرة
-     على إطار الدايرة (v64): المركز تحت شمال، والـ C فوق يمين —
-     والاسم تحت الصورة على طول. النجوم بس جوه بطاقة اللاعب
-     لما تدوس عليه. وشارة الإصابة ✚ فوق شمال.
-     (v74) الرقم بقى جوه الدايرة نفسها (تحت يمين جوه الصورة) بدل
-     ما كان على حرف الإطار — بطلب جلال. */
+     على إطار الدايرة (v64): والـ C فوق يمين — والاسم تحت الصورة على طول.
+     النجوم بس جوه بطاقة اللاعب لما تدوس عليه. وشارة الإصابة ✚ فوق شمال.
+     (v74) الرقم بقى جوه الدايرة نفسها بدل ما كان على حرف الإطار.
+     (v76) الرقم بقى جوه الدايرة فوق في النص، والمركز بقى جوه الدايرة
+     تحت في النص — بطلب جلال. */
   var rim = '<span class="rim-badge rim-pos">' + playerPos(p) + '</span>'
     + (p.num ? '<b class="rim-badge rim-num">' + escapeHtml(p.num) + '</b>' : '')
     + (p.captain ? '<b class="rim-badge rim-cap">C</b>' : '')
