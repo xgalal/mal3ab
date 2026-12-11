@@ -164,6 +164,16 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 .seg-row{display:flex; gap:8px;}
 .seg-row button{flex:1; border:1.5px solid #D8D8DE; background:#FBFBFC; color:#1a1a1a; border-radius:12px; padding:11px 6px; font-size:14.5px; font-weight:800; cursor:pointer; font-family:inherit;}
 .seg-row button.on{border-color:var(--red); background:rgba(227,6,19,.08); color:var(--red); box-shadow:0 0 0 3px rgba(227,6,19,.12);}
+/* صندوق معاينة السحب (v79): دايرة لاعب تجريبية كبيرة، الشارات فيها
+   بتتسحب بالإيد (صباع/ماوس) لأي مكان — والإحداثيات بتتخزن % وبتتطبق
+   على كل دواير اللاعبين. */
+.ap-preview{position:relative; width:220px; height:230px; margin:6px auto; background:linear-gradient(180deg,#1B7A43,#0E5C2E); border-radius:18px; border:1.5px solid #D8D8DE; overflow:visible; touch-action:none;}
+.ap-preview-circle{position:absolute; left:50%; top:22px; transform:translateX(-50%); width:140px; height:140px; border-radius:50%; background:linear-gradient(160deg,#17171C,#000); color:#fff; display:flex; align-items:center; justify-content:center; font-size:52px; font-weight:800; border:3px solid #fff; box-shadow:0 6px 18px rgba(0,0,0,.35);}
+.ap-preview .ap-drag{position:absolute; touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none; z-index:3;}
+.ap-preview .ap-drag.dragging{cursor:grabbing; box-shadow:0 0 0 3px #F5B81E, 0 4px 14px rgba(0,0,0,.5);}
+.ap-preview .rim-num{width:30px; height:30px; font-size:15px;}
+.ap-preview .rim-pos{font-size:14px; padding:4px 10px;}
+.ap-preview .pitch-nick-inside{font-size:15px; padding:4px 12px;}
 .field label{display:block; font-size:14px; font-weight:700; margin-bottom:6px;}
 .field input[type=text],.field input[type=tel],.field input[type=password],.field input[type=number],.field select{width:100%; border:1.5px solid #D8D8DE; border-radius:12px; padding:13px 14px; font-size:15.5px; background:#FBFBFC; transition:border-color .15s ease, box-shadow .15s ease, background .15s ease;}
 .field input:focus,.field select:focus{outline:none; border-color:var(--red); box-shadow:0 0 0 4px rgba(227,6,19,.12); background:#fff;}
@@ -830,36 +840,19 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
           <button type="button" data-v="square">مربع</button>
         </div>
       </div>
-      <div class="field"><label for="ap-num-pos">مكان الرقم على الدايرة</label>
-        <select id="ap-num-pos">
-          <option value="top-left">فوق على الشمال</option>
-          <option value="top-center">فوق في النص</option>
-          <option value="top-right">فوق على اليمين</option>
-          <option value="bottom-left">تحت على الشمال</option>
-          <option value="bottom-center">تحت في النص</option>
-          <option value="bottom-right">تحت على اليمين</option>
-          <option value="hidden">مخفي (من غير رقم)</option>
-        </select>
+      <div class="field"><label>اسحب الشارات بإيدك — حط كل شارة في المكان اللي يعجبك على الدايرة</label>
+        <div class="ap-preview" id="ap-preview">
+          <div class="ap-preview-circle" id="ap-preview-circle"><span>غ</span></div>
+          <b class="rim-badge rim-num ap-drag" id="ap-drag-num" data-key="num">10</b>
+          <span class="rim-badge rim-pos ap-drag" id="ap-drag-pos" data-key="pos">ST</span>
+          <span class="pitch-nick-inside ap-drag" id="ap-drag-nick" data-key="nick">الغرباوي</span>
+        </div>
+        <p class="hint">اسحب الرقم (10) والمركز (ST) والشهرة (الغرباوي) بصباعك أو بالماوس لأي مكان على الدايرة أو حواليها — المكان بيتطبق على كل اللاعبين. الشارة اللي سايبها بتفضل في مكانها.</p>
+        <button class="save-btn grey" type="button" id="reset-badge-pos-btn" style="margin-top:6px">رجوع أماكن الشارات للافتراضي</button>
       </div>
-      <div class="field"><label for="ap-pos-pos">مكان المركز على الدايرة</label>
-        <select id="ap-pos-pos">
-          <option value="top-left">فوق على الشمال</option>
-          <option value="top-center">فوق في النص</option>
-          <option value="top-right">فوق على اليمين</option>
-          <option value="bottom-left">تحت على الشمال</option>
-          <option value="bottom-center">تحت في النص</option>
-          <option value="bottom-right">تحت على اليمين</option>
-          <option value="hidden">مخفي (من غير مركز)</option>
-        </select>
-      </div>
+      <div class="field"><label><input type="checkbox" id="ap-num-show"> إظهار الرقم على الدايرة</label></div>
+      <div class="field"><label><input type="checkbox" id="ap-pos-show"> إظهار المركز على الدايرة</label></div>
       <div class="field"><label><input type="checkbox" id="ap-nick-show"> إظهار الشهرة على الدايرة</label></div>
-      <div class="field" id="ap-nick-fields"><label for="ap-nick-pos">مكان الشهرة</label>
-        <select id="ap-nick-pos">
-          <option value="under">تحت الدايرة</option>
-          <option value="inside-bottom">جوه الدايرة تحت</option>
-          <option value="inside-top">جوه الدايرة فوق</option>
-        </select>
-      </div>
       <div class="field" id="ap-nick-size-field"><label for="ap-nick-size">حجم خط الشهرة — <b id="ap-nick-size-val"></b></label>
         <input type="range" id="ap-nick-size" min="10" max="18" step="1" style="width:100%">
       </div>
@@ -2197,10 +2190,12 @@ function freeSpotForPlayer(team, pos){
 var DEFAULT_APPEARANCE = {
   chipSize: 72,            /* قطر دايرة اللاعب في الملعب (px) */
   chipShape: 'circle',     /* circle | rounded | square */
-  numPos: 'top-left',      /* مكان الرقم: top-left/top-center/top-right/bottom-left/bottom-center/bottom-right/hidden */
-  posPos: 'bottom-center', /* مكان المركز: نفس الخيارات */
+  numShow: true,           /* إظهار الرقم على الدايرة */
+  numX: 25, numY: 25,      /* مكان الرقم: إحداثيات % من الدايرة (المركز) — فوق شمال افتراضي */
+  posShow: true,           /* إظهار المركز على الدايرة */
+  posX: 50, posY: 75,      /* مكان المركز: إحداثيات % من الدايرة (المركز) — تحت في النص افتراضي */
   nickShow: false,         /* إظهار الشهرة على الدايرة */
-  nickPos: 'under',        /* مكان الشهرة: under/inside-bottom/inside-top */
+  nickX: 50, nickY: 115,   /* مكان الشهرة: إحداثيات % من الدايرة (المركز) — تحت الدايرة افتراضي */
   nickSize: 12,            /* حجم خط الشهرة (px) */
   cardPhoto: 168,          /* صورة اللاعب في البطاقة (px) */
   cardLogo: 76,            /* شعار الفرقة في البطاقة (px) */
@@ -2230,17 +2225,10 @@ function applyAppearance(){
   root.style.setProperty('--card-name-size', a.cardNameSize + 'px');
   root.style.setProperty('--card-star-size', a.cardStarSize + 'px');
 }
-/* ستايل موضع شارة (رقم/مركز) حسب إعدادات المظهر — بيرجع ستايل
-   inline يتحط على الشارة. hidden بيرجع display:none. */
-function badgePosStyle(pos){
-  if(pos === 'hidden') return 'display:none;';
-  var parts = String(pos || '').split('-');
-  var vert = parts[0], horiz = parts[1];
-  var s = (vert === 'top' ? 'top:8px;' : 'bottom:8px;');
-  if(horiz === 'center') s += 'left:50%;transform:translateX(-50%);';
-  else if(horiz === 'left') s += 'left:8px;';
-  else s += 'right:8px;';
-  return s;
+/* ستايل موضع شارة (رقم/مركز/شهرة) من إحداثيات % حرة — بيرجع ستايل
+   inline يتحط على الشارة. x وy هما مركز الشارة كنسبة % من الدايرة. */
+function badgeXYStyle(x, y){
+  return 'left:' + x + '%;top:' + y + '%;transform:translate(-50%,-50%);';
 }
 function migrateTeamXY(t){
   migrateTeamRows(t); /* الأول: فرقة قديمة من غير row تاخد سطورها */
@@ -3130,40 +3118,32 @@ function pitchPlayerHtml(teamId, p, delayMs){
      (v68) بحلقة حمرا وشارة ✚ حمرا فوق شمال التوكن — دايرته بتدل على
      الإصابة من غير ما تفتح بطاقته. */
   var tokenCls = 'pitch-token' + (p.captain ? ' cap-ring' : '') + (p.injured ? ' injured-ring' : '');
-  /* (v70): الاسم/الشهرة اتشال من تحت الدايرة خالص — الشريحة بقت الدايرة
-     بس (أكبر)، والاسم الكامل والشهرة بيظهروا في بطاقة اللاعب لما تدوس عليه.
-     (v78): الشهرة بترجع اختيارية من إعدادات المظهر — المهندس بيختار
-     يظهرها ولا لأ، ومكانها (تحت الدايرة أو جوهها فوق/تحت) وحجمها. */
   /* صورة اللاعب نضيفة خالص (v63): مفيش أي حاجة على وش الصورة — لا رقم
      ولا نجوم ولا كابتن ولا مركز. المركز والكابتن شارات صغيرة
-     على إطار الدايرة (v64): والـ C فوق يمين — والاسم تحت الصورة على طول.
-     النجوم بس جوه بطاقة اللاعب لما تدوس عليه. وشارة الإصابة ✚ فوق شمال.
+     على إطار الدايرة (v64): والـ C فوق يمين. النجوم بس جوه بطاقة
+     اللاعب لما تدوس عليه. وشارة الإصابة ✚ فوق شمال.
      (v74) الرقم بقى جوه الدايرة نفسها بدل ما كان على حرف الإطار.
      (v76) الرقم بقى جوه الدايرة فوق في النص، والمركز بقى جوه الدايرة
      تحت في النص.
      (v77) الرقم اتنقل للشمال فوق جوه الدايرة (مش في النص) عشان ما
      يجيش على وش اللاعب وتفاصيل صورته — بطلب جلال.
-     (v78) مكان الرقم والمركز بقى من إعدادات المظهر (المهندس بيختار
-     مكان كل شارة من لوحة تحكمه) — الستايل inline من badgePosStyle. */
+     (v70): الاسم/الشهرة اتشال من تحت الدايرة خالص — الشريحة بقت الدايرة
+     بس (أكبر)، والاسم الكامل والشهرة بيظهروا في بطاقة اللاعب لما تدوس عليه.
+     (v78): الشهرة بترجع اختيارية من إعدادات المظهر.
+     (v79): مكان الرقم والمركز والشهرة بقى بإحداثيات % حرة — المهندس
+     بيسحب كل شارة بإيده في صندوق المعاينة في لوحة تحكمه لمكانها
+     (مش قائمة منسدلة جاهزة) — والستايل inline من badgeXYStyle. */
   var ap = getAppearance();
-  var rim = '<span class="rim-badge rim-pos" style="' + badgePosStyle(ap.posPos) + '">' + playerPos(p) + '</span>'
-    + (p.num ? '<b class="rim-badge rim-num" style="' + badgePosStyle(ap.numPos) + '">' + escapeHtml(p.num) + '</b>' : '')
+  var rim = (ap.posShow ? '<span class="rim-badge rim-pos" style="' + badgeXYStyle(ap.posX, ap.posY) + '">' + playerPos(p) + '</span>' : '')
+    + ((p.num && ap.numShow) ? '<b class="rim-badge rim-num" style="' + badgeXYStyle(ap.numX, ap.numY) + '">' + escapeHtml(p.num) + '</b>' : '')
     + (p.captain ? '<b class="rim-badge rim-cap">C</b>' : '')
     + (p.injured ? '<b class="rim-badge rim-inj">✚</b>' : '');
   var nickInside = '';
-  var nickUnder = '';
   if(ap.nickShow && p.nick){
-    if(ap.nickPos === 'inside-bottom'){
-      nickInside = '<span class="pitch-nick-inside" style="bottom:8px;">' + escapeHtml(p.nick) + '</span>';
-    } else if(ap.nickPos === 'inside-top'){
-      nickInside = '<span class="pitch-nick-inside" style="top:8px;">' + escapeHtml(p.nick) + '</span>';
-    } else {
-      nickUnder = '<div class="pitch-nick">' + escapeHtml(p.nick) + '</div>';
-    }
+    nickInside = '<span class="pitch-nick-inside" style="' + badgeXYStyle(ap.nickX, ap.nickY) + '">' + escapeHtml(p.nick) + '</span>';
   }
   return '<div class="' + cls + '"' + style + ' data-team="' + escapeHtml(teamId) + '" data-player="' + escapeHtml(p.id) + '">'
     + '<div class="' + tokenCls + '">' + av + rim + nickInside + '</div>'
-    + nickUnder
     + '</div>';
 }
 /* منطق نقل لاعب في إدارة الفرق (بيس) — دالة نقية عشان تتختبر لوحدها:
@@ -3592,13 +3572,16 @@ document.getElementById('save-settings-btn').addEventListener('click', function(
 var appearanceDraft = null;
 function appearanceFormValues(){
   var shapeBtn = document.querySelector('#ap-chip-shape button.on');
+  var base = appearanceDraft || getAppearance();
   return {
     chipSize: parseInt(document.getElementById('ap-chip-size').value, 10),
     chipShape: shapeBtn ? shapeBtn.dataset.v : 'circle',
-    numPos: document.getElementById('ap-num-pos').value,
-    posPos: document.getElementById('ap-pos-pos').value,
+    numShow: document.getElementById('ap-num-show').checked,
+    numX: base.numX, numY: base.numY,
+    posShow: document.getElementById('ap-pos-show').checked,
+    posX: base.posX, posY: base.posY,
     nickShow: document.getElementById('ap-nick-show').checked,
-    nickPos: document.getElementById('ap-nick-pos').value,
+    nickX: base.nickX, nickY: base.nickY,
     nickSize: parseInt(document.getElementById('ap-nick-size').value, 10),
     cardPhoto: parseInt(document.getElementById('ap-card-photo').value, 10),
     cardLogo: parseInt(document.getElementById('ap-card-logo').value, 10),
@@ -3606,6 +3589,29 @@ function appearanceFormValues(){
     cardNameSize: parseInt(document.getElementById('ap-card-name-size').value, 10),
     cardStarSize: parseInt(document.getElementById('ap-card-star-size').value, 10)
   };
+}
+/* بيحط شارات صندوق المعاينة في أماكنها حسب الإعدادات (الإحداثيات %
+   نسبة لدايرة المعاينة نفسها). */
+function layoutPreviewBadges(){
+  var a = appearanceDraft || getAppearance();
+  var circ = document.getElementById('ap-preview-circle');
+  var prev = document.getElementById('ap-preview');
+  if(!circ || !prev) return;
+  var pr = prev.getBoundingClientRect();
+  var cr = circ.getBoundingClientRect();
+  function place(id, x, y, show){
+    var el = document.getElementById(id);
+    if(!el) return;
+    el.style.display = show ? '' : 'none';
+    /* الإحداثيات % من الدايرة — نحوّلها لبكسل جوه صندوق المعاينة. */
+    var left = (cr.left - pr.left) + (x / 100) * cr.width;
+    var top = (cr.top - pr.top) + (y / 100) * cr.height;
+    el.style.left = left + 'px';
+    el.style.top = top + 'px';
+  }
+  place('ap-drag-num', a.numX, a.numY, a.numShow);
+  place('ap-drag-pos', a.posX, a.posY, a.posShow);
+  place('ap-drag-nick', a.nickX, a.nickY, a.nickShow);
 }
 function renderAppearanceForm(){
   var a = getAppearance();
@@ -3626,14 +3632,12 @@ function renderAppearanceForm(){
   document.querySelectorAll('#ap-chip-shape button').forEach(function(b){
     b.classList.toggle('on', b.dataset.v === a.chipShape);
   });
-  document.getElementById('ap-num-pos').value = a.numPos;
-  document.getElementById('ap-pos-pos').value = a.posPos;
+  document.getElementById('ap-num-show').checked = a.numShow !== false;
+  document.getElementById('ap-pos-show').checked = a.posShow !== false;
   document.getElementById('ap-nick-show').checked = !!a.nickShow;
-  document.getElementById('ap-nick-pos').value = a.nickPos;
-  var nf = document.getElementById('ap-nick-fields');
   var ns = document.getElementById('ap-nick-size-field');
-  if(nf) nf.style.display = a.nickShow ? '' : 'none';
   if(ns) ns.style.display = a.nickShow ? '' : 'none';
+  layoutPreviewBadges();
 }
 function appearanceLivePreview(){
   /* المعاينة الحية: بنحط المسودة مكان إعدادات الحالة مؤقتًا وبنطبّقها
@@ -3656,22 +3660,65 @@ function appearanceLivePreview(){
     appearanceLivePreview();
   });
 });
-['ap-num-pos','ap-pos-pos','ap-nick-pos'].forEach(function(id){
+['ap-num-show','ap-pos-show'].forEach(function(id){
   var el = document.getElementById(id);
   if(!el) return;
   el.addEventListener('change', function(){
     appearanceDraft = appearanceFormValues();
+    layoutPreviewBadges();
     appearanceLivePreview();
   });
 });
 document.getElementById('ap-nick-show').addEventListener('change', function(){
-  var nf = document.getElementById('ap-nick-fields');
   var ns = document.getElementById('ap-nick-size-field');
-  if(nf) nf.style.display = this.checked ? '' : 'none';
   if(ns) ns.style.display = this.checked ? '' : 'none';
   appearanceDraft = appearanceFormValues();
+  layoutPreviewBadges();
   appearanceLivePreview();
 });
+/* سحب شارات صندوق المعاينة بالإيد (v79): Pointer Events عشان تشتغل
+   بالماوس وبالصباع. الإحداثيات بتتحسب % من دايرة المعاينة وبتتخزن
+   في المسودة، وبتتطبق على دواير اللاعبين الحقيقية لما يسيب الشارة. */
+(function(){
+  var dragKey = null;
+  function circleRect(){
+    var circ = document.getElementById('ap-preview-circle');
+    return circ ? circ.getBoundingClientRect() : null;
+  }
+  function setFromEvent(key, clientX, clientY){
+    var cr = circleRect();
+    if(!cr || !appearanceDraft) return;
+    var x = ((clientX - cr.left) / cr.width) * 100;
+    var y = ((clientY - cr.top) / cr.height) * 100;
+    x = Math.max(0, Math.min(100, x));
+    y = Math.max(0, Math.min(130, y));
+    appearanceDraft[key + 'X'] = Math.round(x);
+    appearanceDraft[key + 'Y'] = Math.round(y);
+    layoutPreviewBadges();
+  }
+  document.querySelectorAll('#ap-preview .ap-drag').forEach(function(el){
+    el.addEventListener('pointerdown', function(e){
+      dragKey = el.dataset.key;
+      el.classList.add('dragging');
+      el.setPointerCapture(e.pointerId);
+      setFromEvent(dragKey, e.clientX, e.clientY);
+      e.preventDefault();
+    });
+    el.addEventListener('pointermove', function(e){
+      if(dragKey !== el.dataset.key) return;
+      setFromEvent(dragKey, e.clientX, e.clientY);
+    });
+    function endDrag(e){
+      if(dragKey !== el.dataset.key) return;
+      dragKey = null;
+      el.classList.remove('dragging');
+      appearanceDraft = appearanceFormValues();
+      appearanceLivePreview();
+    }
+    el.addEventListener('pointerup', endDrag);
+    el.addEventListener('pointercancel', endDrag);
+  });
+})();
 document.querySelectorAll('#ap-chip-shape button').forEach(function(b){
   b.addEventListener('click', function(){
     document.querySelectorAll('#ap-chip-shape button').forEach(function(x){ x.classList.remove('on'); });
@@ -3699,6 +3746,17 @@ document.getElementById('reset-appearance-btn').addEventListener('click', functi
   renderTeamsAdmin();
   var m = document.getElementById('appearance-msg'); m.style.display='block';
   setTimeout(function(){ m.style.display='none'; }, 3000);
+});
+document.getElementById('reset-badge-pos-btn').addEventListener('click', function(){
+  if(!appearanceDraft) appearanceDraft = getAppearance();
+  appearanceDraft.numX = DEFAULT_APPEARANCE.numX; appearanceDraft.numY = DEFAULT_APPEARANCE.numY;
+  appearanceDraft.posX = DEFAULT_APPEARANCE.posX; appearanceDraft.posY = DEFAULT_APPEARANCE.posY;
+  appearanceDraft.nickX = DEFAULT_APPEARANCE.nickX; appearanceDraft.nickY = DEFAULT_APPEARANCE.nickY;
+  layoutPreviewBadges();
+  appearanceLivePreview();
+});
+window.addEventListener('resize', function(){
+  if(document.getElementById('view-admin-settings').classList.contains('active')) layoutPreviewBadges();
 });
 document.getElementById('team-add-btn').addEventListener('click', function(){
   var name = document.getElementById('team-name').value.trim();
