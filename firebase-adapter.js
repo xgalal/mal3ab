@@ -108,8 +108,18 @@ function getDb(config){
    (v82) لو الرفع فشل: بيرمي خطأ (مش بيرجّع الـ base64) — عشان
    الـ base64 ما يتحفظش أبدًا في Firestore، والحفظ كله بيقف لحد ما
    الرفع ينجح (الواجهة بتعرض «فشل رفع الصورة، حاول مرة أخرى» + إعادة
-   المحاولة). الـ public_id ثابت حسب الـ id (والـ preset بيحطها في
-   مجلد mal3ab)، فإعادة الرفع بتكتب فوق نفس الملف وبترجع نفس الرابط. */
+   المحاولة).
+   (v83) الـ public_id فريد لكل رفع جديد: الـ preset فيه Overwrite: No،
+   فإعادة الرفع بنفس الـ public_id كانت بترجّع الصورة القديمة من غير
+   خطأ (اتأكد باختبار حي 2026-12-11). uniquePhotoPublicId بيضيف لاحقة
+   (وقت + عشوائي) فكل صورة جديدة ليها public_id ورابط جديدين وتظهر
+   فورًا من غير ما نغيّر Overwrite. الروابط الجاهزة مش بتتأثر
+   (uploadPhoto بيرجعها زي ما هي من غير رفع). */
+/* (v83) public_id فريد لكل رفع جديد — شوف التعليق فوق uploadPhoto. */
+function uniquePhotoPublicId(path){
+  var base = path.replace(/\.jpg$/, '');
+  return base + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+}
 async function uploadPhoto(dataUrl, path){
   if(!dataUrl || typeof dataUrl !== 'string') return dataUrl || '';
   if(dataUrl.indexOf('data:') !== 0) return dataUrl; // رابط جاهز
@@ -117,7 +127,7 @@ async function uploadPhoto(dataUrl, path){
   var fd = new FormData();
   fd.append('file', dataUrl);
   fd.append('upload_preset', CLOUDINARY_PRESET);
-  fd.append('public_id', path.replace(/\.jpg$/, ''));
+  fd.append('public_id', uniquePhotoPublicId(path));
   var res = await fetch('https://api.cloudinary.com/v1_1/' + CLOUDINARY_CLOUD + '/image/upload', {method: 'POST', body: fd});
   var j = await res.json();
   if(j && j.secure_url) return j.secure_url;
@@ -144,8 +154,9 @@ function ensureStaffIds(state){
 /* رفع كل صور base64 اللي في الحالة لـ Cloudinary واستبدالها بروابط (v71):
    بتتنادى أول الحفظ، قبل ما يتحسب الـ diff — فالـ diff والكتابة
    بيتعاملوا مع الروابط بس، والحالة نفسها (والكاش) بيتبدلوا فيها
-   الروابط. المسارات ثابتة حسب الـ id فإعادة الرفع بتكتب فوق نفس
-   الملف وبترجع نفس الرابط. */
+   الروابط. (v83) كل رفع جديد بياخد public_id فريد (لاحقة وقت +
+   عشوائي)، فالصورة الجديدة ليها رابط جديد وتظهر فورًا حتى وOverwrite
+   مقفول. الروابط الجاهزة أصلًا (مش base64) ما بتترفعش تاني. */
 async function uploadStatePhotos(state){
   /* (v82) ادّي كل عضو id ثابت قبل الرفع — عشان public_id يبقى
      staff/{id} مش staff/{index}. */
