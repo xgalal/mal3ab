@@ -226,7 +226,7 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 .pitch-spot .pitch-player{flex:none; width:100%; max-width:none;}
 .pitch-player{flex:0 0 19%; max-width:72px; min-width:0; text-align:center; cursor:pointer; touch-action:manipulation; display:flex; flex-direction:column; align-items:center;}
 .pitch-token{position:relative; width:100%; aspect-ratio:1; margin:0 auto;}
-.pitch-player img{width:100%; height:100%; border-radius:50%; object-fit:cover; border:2px solid #fff; box-shadow:0 4px 12px rgba(0,0,0,.35); display:block;}
+.pitch-player img{width:100%; height:100%; border-radius:50%; object-fit:cover; border:2px solid #fff; box-shadow:0 4px 12px rgba(0,0,0,.35); display:block; background:#EDEDEF;}
 .pitch-player .pitch-avatar{width:100%; height:100%; border-radius:50%; background:linear-gradient(160deg,#17171C,#000); color:#fff; display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:800; border:2px solid #fff; box-shadow:0 4px 12px rgba(0,0,0,.35); margin:0 auto;}
 .pitch-token.cap-ring img, .pitch-token.cap-ring .pitch-avatar{border:3px solid #F5B81E; box-shadow:0 0 0 2px rgba(245,184,30,.8), 0 0 16px rgba(245,184,30,.65);}
 /* حبة الاسم (v59): الشهرة بس من غير كود المركز — بعرض المحتوى (max-content)
@@ -418,7 +418,7 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 .save-btn.red{background:linear-gradient(135deg,#FF2A3C,#C00510); box-shadow:var(--shadow-red);}
 .save-btn.grey{background:linear-gradient(160deg,#8A8F98,#5B6068); box-shadow:none;}
 /* قفل الرقم السري + صورة عضو الفريق */
-.team-photo{flex:none; width:62px; height:62px; border-radius:50%; object-fit:cover; border:2px solid var(--red);}
+.team-photo{flex:none; width:62px; height:62px; border-radius:50%; object-fit:cover; border:2px solid var(--red); background:#EDEDEF;}
 .team-edit{flex:none; background:#fff; color:#1a1a1a; border:1.5px solid #D8D8DE; border-radius:10px; padding:7px 12px; font-weight:700; font-size:13.5px;}
 .photo-row{display:flex; align-items:center; gap:10px;}
 .team-photo-preview{width:72px; height:72px; border-radius:50%; object-fit:cover; border:2px solid var(--line); flex:none;}
@@ -542,7 +542,7 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
 #player-form-modal .member-modal-card{max-width:400px; max-height:88vh; overflow-y:auto; text-align:right;}
 @keyframes modalFade{from{opacity:0;} to{opacity:1;}}
 @keyframes modalPop{from{opacity:0; transform:scale(.8) translateY(24px);} to{opacity:1; transform:scale(1) translateY(0);}}
-.member-modal-photo{width:168px; height:168px; margin:0 auto 18px; animation:modalPhoto .5s cubic-bezier(.34,1.56,.64,1) .08s both;}
+.member-modal-photo{width:168px; height:168px; margin:0 auto 18px; background:linear-gradient(160deg,#EDEDEF,#DCDCE0); border-radius:50%; animation:modalPhoto .5s cubic-bezier(.34,1.56,.64,1) .08s both;}
 .member-modal-photo img{width:100%; height:100%; border-radius:50%; object-fit:cover; border:3px solid var(--red); box-shadow:0 10px 28px rgba(227,6,19,.3);}
 .member-modal-avatar{width:100%; height:100%; border-radius:50%; background:linear-gradient(160deg,#17171C,#000); color:#fff; display:flex; align-items:center; justify-content:center; font-size:68px; font-weight:800; border:3px solid var(--red); box-shadow:0 10px 28px rgba(227,6,19,.3);}
 @keyframes modalPhoto{from{opacity:0; transform:scale(.5) rotate(-8deg);} to{opacity:1; transform:scale(1) rotate(0);}}
@@ -2674,6 +2674,21 @@ var currentTeamId = null;
    الفرقة (تحديث لحظي/30 ثانية) بترسم من غير أنيميشن، بس إعادة الرسم
    بعد الفتح بوقت قصير بتكمّل الأنيميشن بدل ما تقطعه. */
 var publicEntrance = { teamId: null, at: 0 };
+/* (v85) تحميل مسبق لصور البطاقات: صورة البطاقة w_400 رابط مختلف عن
+   دايرة الملعب w_150، فكانت بتبدأ تتحمّل بس لما تدوس على اللاعب
+   والدايرة بتفضل بيضا لثواني. بنحمّلها في الخلفية أول ما صفحة
+   الفرقة تترسم، فتبقى في كاش المتصفح قبل ما تدوس. */
+var preloadedCardPhotos = {};
+function preloadTeamCardPhotos(t){
+  (t.players || []).forEach(function(p){
+    if(!p.photo) return;
+    var url = cldUrl(p.photo, 400);
+    if(preloadedCardPhotos[url]) return;
+    preloadedCardPhotos[url] = true;
+    var im = new Image();
+    im.src = url;
+  });
+}
 function renderTeamDetail(){
   var box = document.getElementById('team-detail');
   var t = null;
@@ -2733,6 +2748,7 @@ function renderTeamDetail(){
     el.addEventListener('click', function(){ openPlayerModal(el.dataset.team, el.dataset.player); });
   });
   if(freshEnter) scheduleCaptainSpot(t.id, plan.captainDelayMs);
+  preloadTeamCardPhotos(t);
 }
 
 /* --- إدارة فريق العمل من لوحة التحكم --- */
@@ -3497,7 +3513,7 @@ document.getElementById('backup-export-btn').addEventListener('click', function(
   var stamp = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + '-' + pad(now.getHours()) + pad(now.getMinutes());
   var data = {
     app: 'mal3ab',
-    version: 'v84',
+    version: 'v85',
     exportedAt: now.toISOString(),
     slots: state.slots || {},
     fixed_teams: state.fixedWeekly || [],
