@@ -429,6 +429,7 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
    ولو فشل: شريط أحمر «لم يتم حفظ التعديلات» + زرار إعادة المحاولة،
    وبيفضل ظاهر لحد ما الحفظ ينجح — عشان يبان إن في تعديلات مش محفوظة. */
 .save-status{position:fixed; bottom:0; left:0; right:0; z-index:999; display:flex; align-items:center; justify-content:center; gap:12px; padding:12px 14px; font-size:15px; font-weight:700; color:#fff; text-align:center; box-shadow:0 -4px 16px rgba(0,0,0,.3);}
+.save-status[hidden]{display:none;}
 .save-status.saving{background:#1E5AA8;}
 .save-status.saved{background:#1E7A34;}
 .save-status.error{background:#B3261E;}
@@ -3496,7 +3497,7 @@ document.getElementById('backup-export-btn').addEventListener('click', function(
   var stamp = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + '-' + pad(now.getHours()) + pad(now.getMinutes());
   var data = {
     app: 'mal3ab',
-    version: 'v82',
+    version: 'v84',
     exportedAt: now.toISOString(),
     slots: state.slots || {},
     fixed_teams: state.fixedWeekly || [],
