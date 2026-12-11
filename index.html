@@ -221,6 +221,10 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 /* مكان لاعب على الملعب الحر (v68): متوضّع بإحداثياته (left/top %) ومتمركز
    على النقطة — الشريحة جواه (الأنيميشن على الشريحة نفسها، مش على الـ spot). */
 .pitch-spot{position:absolute; z-index:1; transform:translate(-50%,-50%); width:72px; text-align:center;}
+/* (v75) دايرة مركز فاضية في لوحة المهندس — منقّطة وباهتة، وبتظهر بس
+   في محرر الفرق (مش في صفحة الفرقة العامة) عشان جلال يشوف كل
+   المراكز المتاحة. pointer-events:none عشان ما تعترضش السحب. */
+.pitch-spot-empty{position:absolute; z-index:0; transform:translate(-50%,-50%); width:72px; height:72px; border-radius:50%; border:2px dashed rgba(255,255,255,.45); background:rgba(255,255,255,.05); pointer-events:none;}
 .pitch-spot .pitch-player{flex:none; width:100%; max-width:none;}
 .pitch-player{flex:0 0 19%; max-width:72px; min-width:0; text-align:center; cursor:pointer; touch-action:manipulation; display:flex; flex-direction:column; align-items:center;}
 .pitch-token{position:relative; width:100%; aspect-ratio:1; margin:0 auto;}
@@ -2054,6 +2058,62 @@ function formationFromXY(t){
    على العرض (اليمين الأول وبعدين النص وبعدين الشمال) فمفيش اتنين
    فوق بعض. */
 var ROW_TO_Y = [12, 12, 25, 42, 58, 75, 92]; /* سطر v67 (0 قدام) ← ارتفاع % (خط الهجوم 12 عشان فيه مسافة قدام) */
+/* دواير المراكز (v75): نقط ثابتة على الملعب — الدواير اللي جلال بيحط
+   اللاعبين فيها (زي الأول). كل دايرة ليها سطر (خط) وإحداثيات.
+   - في لوحة المهندس الدواير الفاضية بتظهر كدواير منقّطة عشان يشوف
+     كل المراكز المتاحة ويحط اللاعب في أي دايرة بحرية كاملة.
+   - إضافة لاعب بتحطه في أول دايرة فاضية في خط مركزه — فالدايرة
+     بتتنشأ ليه في الخط الصح (مثلًا مدافع جديد بيتولد في خط الدفاع)
+     بمجرد ما يضيفه.
+   - السحب بينشّن لأقرب دايرة (مش أي نقطة حرة) فالوضع محدد ومضمون:
+     مفيش تقليب ولا إضافة مش مضمونة — اللاعب بيروح للدايرة اللي
+     أقرب لنقطة الإفلات، ولو الدايرة مشغولة بيبدّل مع اللي فيها. */
+var PITCH_SPOTS = (function(){
+  var spots = [];
+  function rowSpots(row, xs){
+    xs.forEach(function(x){ spots.push({ x: x, y: ROW_TO_Y[row], row: row }); });
+  }
+  rowSpots(1, [15, 50, 85]);       /* هجوم */
+  rowSpots(2, [25, 50, 75]);       /* صانع لعب */
+  rowSpots(3, [12, 37, 63, 88]);   /* وسط */
+  rowSpots(4, [30, 70]);           /* ارتكاز */
+  rowSpots(5, [12, 37, 63, 88]);   /* دفاع */
+  rowSpots(6, [50]);               /* حارس */
+  return spots;
+})();
+function nearestSpot(x, y){
+  var best = null, bd = Infinity;
+  PITCH_SPOTS.forEach(function(s){
+    var d = Math.hypot(s.x - x, s.y - y);
+    if(d < bd){ bd = d; best = s; }
+  });
+  return best;
+}
+function spotOccupied(team, spot){
+  return (team.players || []).some(function(q){
+    return q.starter && Math.abs(playerX(team, q) - spot.x) < 6 && Math.abs(playerY(team, q) - spot.y) < 6;
+  });
+}
+function freeSpotInRow(team, row){
+  var found = null;
+  PITCH_SPOTS.forEach(function(s){
+    if(s.row === row && !spotOccupied(team, s) && !found) found = s;
+  });
+  return found;
+}
+function freeSpotForPlayer(team, pos){
+  var row = rowForPos(pos);
+  var s = freeSpotInRow(team, row);
+  if(s) return s;
+  /* الخط مليان — أول دايرة فاضية في أي خط (الأقرب للخط المطلوب الأول). */
+  var best = null;
+  PITCH_SPOTS.forEach(function(sp){
+    if(!spotOccupied(team, sp)){
+      if(!best || Math.abs(sp.row - row) < Math.abs(best.row - row)) best = sp;
+    }
+  });
+  return best || { x: 50, y: 42 };
+}
 function migrateTeamXY(t){
   migrateTeamRows(t); /* الأول: فرقة قديمة من غير row تاخد سطورها */
   var starters = (t.players || []).filter(function(p){ return p.starter && (typeof p.x !== 'number' || typeof p.y !== 'number'); });
@@ -2193,21 +2253,6 @@ function formationLabel(t){
 }
 /* مكان فاضي قريب من النقطة دي: النقطة نفسها لو مفيش لاعب قريب منها،
    وإلا أقرب إزاحة فاضية (عشان لاعب جديد ما يتحطش فوق لاعب تاني). */
-function freeSpotNear(team, x, y){
-  var c = clampXY(x, y);
-  function occupied(px, py){
-    return (team.players || []).some(function(q){
-      return q.starter && Math.abs(playerX(team, q) - px) < 9 && Math.abs(playerY(team, q) - py) < 9;
-    });
-  }
-  if(!occupied(c.x, c.y)) return c;
-  var offsets = [[12,0],[-12,0],[0,10],[0,-10],[12,10],[-12,10],[12,-10],[-12,-10],[24,0],[-24,0],[0,20],[0,-20]];
-  for(var i = 0; i < offsets.length; i++){
-    var n = clampXY(c.x + offsets[i][0], c.y + offsets[i][1]);
-    if(!occupied(n.x, n.y)) return n;
-  }
-  return c;
-}
 /* إعادة ترتيب اللاعبين الأساسيين تلقائيًا على الملعب الحر: كل لاعب بياخد
    مكانه من مركزه (الخط من المركز، والعرض بيتوزع جوه الخط: اليمين
    الأول وبعدين النص وبعدين الشمال)، والزيادة عن الـ11 بتنزل دكة.
@@ -2524,6 +2569,18 @@ function pitchLayoutIssues(t){
    (left/top %) — الشريحة متمركزة على النقطة (translate -50%). مفيش
    صفوف ولا خانات فاضية: الملعب فاضي، والسحب لأي مكان فيه. plan
    (اختياري): خطة الدخول — كل لاعب بياخد تأخيره من --d. */
+/* دواير المراكز الفاضية (v75): بتترسم بس في محرر الفرق (لوحة المهندس)
+   عشان جلال يشوف كل المراكز المتاحة — الدواير المشغولة بلاعب مش
+   بتترسم هنا (اللاعب نفسه هو اللي باين في مكانها). */
+function pitchSpotsHtml(t){
+  var html = '';
+  PITCH_SPOTS.forEach(function(s){
+    if(!spotOccupied(t, s)){
+      html += '<div class="pitch-spot-empty" style="left:' + s.x + '%;top:' + s.y + '%"></div>';
+    }
+  });
+  return html;
+}
 function pitchPlayersHtml(t, starters, plan){
   var html = '';
   starters.forEach(function(p){
@@ -2903,7 +2960,9 @@ function renderTeam2Pitch(t){
   var plan = playEnter ? pitchEntrancePlan(t) : null;
   pitch.classList.toggle('pitch-enter', playEnter);
   pitch.style.aspectRatio = '300/' + PITCH_H;
-  pitch.innerHTML = pitchSvgHtml() + pitchPlayersHtml(t, starters, plan);
+  /* (v75) الدواير الفاضية بتترسم قبل اللاعبين (خلفهم) عشان جلال
+     يشوف كل المراكز المتاحة في لوحة تحكمه. */
+  pitch.innerHTML = pitchSvgHtml() + pitchSpotsHtml(t) + pitchPlayersHtml(t, starters, plan);
   var capBox = document.getElementById('team2-captain');
   if(capBox) capBox.innerHTML = captainOf(t) ? captainShowcaseHtml(t, captainShown[t.id] === true) : '';
   if(!bench.length){
@@ -3039,13 +3098,17 @@ function resolveDropTarget(x, y){
   var chip = under.closest('.pitch-player[data-player]');
   if(chip && chip.closest('#team2-players')) return { type: 'player', playerId: chip.dataset.player };
   if(under.closest('#team2-bench')) return { type: 'bench' };
-  /* الإفلات على أي مكان في الملعب = النقطة دي بالظبط. */
+  /* الإفلات على أي مكان في الملعب = أقرب دايرة مركز للنقطة دي (v75) —
+     مش النقطة نفسها بالظبط، عشان الوضع يبقى محدد ومضمون (مفيش تقليب
+     ولا إضافة مش مضمونة): اللاعب بيروح للدايرة اللي أقرب لمكان ما
+     سبت إصبعك، ولو الدايرة دي مشغولة بيبدّل مع اللي فيها. */
   if(under.closest('#team2-pitch')){
     var pitch = document.getElementById('team2-pitch');
     var r = pitch ? pitch.getBoundingClientRect() : null;
     if(r && r.width > 0 && r.height > 0){
       var c = clampXY((x - r.left) / r.width * 100, (y - r.top) / r.height * 100);
-      return { type: 'point', x: c.x, y: c.y };
+      var s = nearestSpot(c.x, c.y);
+      return { type: 'point', x: s.x, y: s.y };
     }
     return null;
   }
@@ -3463,7 +3526,10 @@ document.getElementById('player-add-btn').addEventListener('click', function(){
     (team.players || []).forEach(function(x){ if(x.id === editingPlayerId) xy = { x: x.x, y: x.y }; });
   }
   if(!xy || typeof xy.x !== 'number' || typeof xy.y !== 'number'){
-    xy = playerStarter ? freeSpotNear(team, defaultXYForPos(pos).x, defaultXYForPos(pos).y) : { x: 50, y: 42 };
+    /* (v75) اللاعب الجديد الأساسي بيتولد في أول دايرة فاضية في خط
+       مركزه (مثلًا مدافع جديد في خط الدفاع) — الدايرة بتتنشأ ليه
+       في الخط الصح بمجرد ما يضيفه. */
+    xy = playerStarter ? freeSpotForPlayer(team, pos) : { x: 50, y: 42 };
   }
   var rec = { id: editingPlayerId || newTeamId('p'), name: name, nick: nick, num: num, photo: playerPhotoData || '', pos: pos, role: role, x: xy.x, y: xy.y, starter: playerStarter, captain: playerCaptain, injured: playerInjured, rating: playerRating, phone: phone };
   team.players = team.players || [];
