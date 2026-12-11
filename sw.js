@@ -1,5 +1,5 @@
 /* ملعب المحترف — Service Worker: يشغّل الصفحة الرئيسية حتى لو النت ضعيف */
-var CACHE = 'mal3ab-v91';
+var CACHE = 'mal3ab-v92';
 var FILES = ['./', './index.html', './manifest.json', './logo.png', './icon-192.png', './icon-512.png', './firebase-config.js', './firebase-adapter.js'];
 /* مهلة انتظار الشبكة قبل الرجوع للكاش (v90): على نت ضعيف، جلب الصفحة
    من الشبكة أولًا من غير مهلة كان بيعلّق شاشة الفتح لحد ما الشبكة ترد

@@ -3533,7 +3533,7 @@ document.getElementById('backup-export-btn').addEventListener('click', function(
   var stamp = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + '-' + pad(now.getHours()) + pad(now.getMinutes());
   var data = {
     app: 'mal3ab',
-    version: 'v91',
+    version: 'v92',
     exportedAt: now.toISOString(),
     slots: state.slots || {},
     fixed_teams: state.fixedWeekly || [],
@@ -3745,7 +3745,9 @@ document.getElementById('logout-btn2').addEventListener('click', doLogout);
 /* --- إعادة قراءة احتياطية من السيرفر (v61): لو المستمع اللحظي وقف
    (الموبايل نام / الشبكة اتغيرت) البيانات بتفضل قديمة لحد الـ Refresh
    اليدوي. لما التطبيق يرجع يظهر (المثبّت يفتحه من الشاشة الرئيسية)،
-   بنجيب أحدث بيانات فورًا من غير ما المستخدم يعمل Refresh. --- */
+   بنجيب أحدث بيانات فورًا من غير ما المستخدم يعمل Refresh. (من v92
+   دي شبكة الأمان الوحيدة بجانب المستمع اللحظي — مفيش إعادة قراءة
+   دورية من السيرفر.) --- */
 document.addEventListener('visibilitychange', function(){
   if(document.visibilityState === 'visible' && DB.refresh){
     try{ DB.refresh(); }catch(e){}
@@ -3757,8 +3759,13 @@ document.addEventListener('visibilitychange', function(){
 window.addEventListener('online', function(){ if(DB.refresh){ try{ DB.refresh(); }catch(e){} } });
 window.addEventListener('focus', function(){ if(DB.refresh){ try{ DB.refresh(); }catch(e){} } });
 
-/* --- تحديث تلقائي كل 30 ثانية: الساعة اللي خلص وقتها تختفي من الواجهة
-   لوحدها من غير ما حد يعمل refresh — وما يقاطعش المشرف وهو بيعدّل ساعة أو بيكتب --- */
+/* --- تحديث محلي كل 30 ثانية (v92): الساعة اللي خلص وقتها تختفي من
+   الواجهة لوحدها من غير ما حد يعمل refresh — إعادة رسم محلية بس، من غير
+   إعادة قراءة من السيرفر (كانت بتستهلك قراءات Firestore كل 30 ثانية حتى
+   لو مفيش حاجة اتغيرت، وتبويب واحد مفتوح 24 ساعة كان بياكل ~52% من
+   الحصة المجانية اليومية). تحديث البيانات بيجي من المستمع اللحظي، ومن
+   التحديث الفوري عند رجوع النت أو الرجوع للصفحة (فوق). وما يقاطعش
+   المشرف وهو بيعدّل ساعة أو بيكتب أو ساحب لاعب. --- */
 setInterval(function(){
   var ae = document.activeElement;
   if(ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')) return;
@@ -3766,9 +3773,6 @@ setInterval(function(){
   if(dragState) return; // المهندس ساحب لاعب — ما تقطعش عليه السحب
   var y = window.scrollY || 0;
   renderAll();
-  /* إعادة قراءة احتياطية من السيرفر (v61): حتى لو المستمع وقف،
-     البيانات بتتحدث خلال 30 ثانية من غير Refresh يدوي. */
-  if(DB.refresh){ try{ DB.refresh(); }catch(e){} }
   try{ if(typeof window.scrollTo === 'function') window.scrollTo(0, y); }catch(e){}
 }, 30000);
 
