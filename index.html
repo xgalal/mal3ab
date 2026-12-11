@@ -348,8 +348,6 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 .member-phone-wrap button{flex:none; border:none; border-radius:12px; padding:11px 14px; font-size:14.5px; font-weight:800; color:#fff; background:linear-gradient(135deg,#22B45A,#0E7A34); cursor:pointer;}
 .member-phone-wrap button:active{transform:scale(.97);}
 /* نافذة تفاصيل الفرقة (v55): بتتفتح لما تدوس على هيدر الفرقة (اللوجو أو الاسم أو أي حتة فيه) */
-.team-info-about{margin-top:14px; font-size:15px; line-height:1.9; color:#333; background:#F7F7F9; border:1.5px solid var(--line); border-radius:14px; padding:12px 14px; text-align:right; white-space:pre-wrap;}
-.team-info-about:empty{display:none;}
 /* بطاقة تفاصيل الفرقة الجديدة (v59): لوجو كبير طافي بحركة بطيئة، واسم،
    وعدد لاعبين، وتقييم نجوم ذهبية خاصة، والتشكيلة بالعدد بس، واسم الكابتن
    بعنوان «القائد» — من غير وصف طريقة اللعب. هوية حمراء/ذهبية. */
@@ -427,6 +425,15 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 .photo-pick{display:inline-block; padding:10px 16px; border-radius:12px; background:#F0F0F3; border:1.5px solid var(--line); font-weight:700; font-size:14px; cursor:pointer;}
 .photo-remove{background:none; border:none; color:var(--red); font-weight:700; font-size:13.5px; cursor:pointer; padding:8px;}
 .msg{border-radius:12px; padding:12px 14px; font-size:14px; font-weight:600; margin-top:10px; line-height:1.7; display:none;}
+/* شريط حالة الحفظ (v82): ثابت تحت، بيظهر «جارٍ الحفظ…» و«تم الحفظ ✓»،
+   ولو فشل: شريط أحمر «لم يتم حفظ التعديلات» + زرار إعادة المحاولة،
+   وبيفضل ظاهر لحد ما الحفظ ينجح — عشان يبان إن في تعديلات مش محفوظة. */
+.save-status{position:fixed; bottom:0; left:0; right:0; z-index:999; display:flex; align-items:center; justify-content:center; gap:12px; padding:12px 14px; font-size:15px; font-weight:700; color:#fff; text-align:center; box-shadow:0 -4px 16px rgba(0,0,0,.3);}
+.save-status.saving{background:#1E5AA8;}
+.save-status.saved{background:#1E7A34;}
+.save-status.error{background:#B3261E;}
+.save-status.permission{background:#B3261E;}
+.save-status button{background:#fff; color:#B3261E; border:none; border-radius:999px; padding:7px 16px; font-weight:800; font-size:14px; cursor:pointer;}
 .msg.ok{background:#E7F6EC; color:#14632C; border:1px solid #B7E2C3;}
 .msg.err{background:#FDECEC; color:#8F0E0E; border:1px solid #F5C2C2;}
 .login-box{max-width:420px; margin:20px auto 0; background:linear-gradient(170deg,#15151A,#0B0B0E 70%); color:#fff; border:1px solid rgba(255,255,255,.1); border-radius:24px; padding:26px 20px; text-align:center; box-shadow:0 24px 50px rgba(0,0,0,.35);}
@@ -804,6 +811,15 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
       <div class="msg ok" id="settings-msg">تم حفظ الإعدادات.</div>
     </div>
 
+    <!-- نسخة احتياطية (v82): للمهندس جلال بس — الصفحة دي أصلًا ما
+         بتتفتحش غير لجلال (الراوتر بيحوّل بلال لجدول المشرف). -->
+    <div class="panel-card">
+      <h2>نسخة احتياطية</h2>
+      <p class="hint">نزّل نسخة من كل بيانات التطبيق الحالية (الساعات، الثابتة، الإعدادات، الفرق) في ملف JSON — احتفظ بيه عندك عشان لو حصل أي حاجة للبيانات.</p>
+      <button class="save-btn" type="button" id="backup-export-btn">تصدير نسخة احتياطية (JSON)</button>
+      <div class="msg ok" id="backup-msg">تم تنزيل النسخة الاحتياطية.</div>
+    </div>
+
     <div class="panel-card">
       <h2>فريق العمل — صفحة «تعرف علينا»</h2>
       <div id="team-admin-list"></div>
@@ -820,6 +836,7 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
           <button type="button" class="photo-remove" id="team-photo-remove" style="display:none">إزالة الصورة</button>
         </div>
         <input type="file" id="team-photo-input" accept="image/*" style="display:none">
+        <div class="msg err" id="team-photo-err"></div>
         <div class="hint">لما تختار صورة هتقدر تقصّها وتظبط الوش جوه الدايرة قبل ما تتحفظ، وبتتخزن بجودة عالية (512px) عشان ما تبكسلش في «تعرف علينا».</div>
       </div>
       <button class="save-btn" type="button" id="team-add-btn">إضافة للفريق</button>
@@ -842,6 +859,7 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
           <button type="button" class="photo-remove" id="team2-photo-remove" style="display:none">إزالة الصورة</button>
         </div>
         <input type="file" id="team2-photo-input" accept="image/*" style="display:none">
+        <div class="msg err" id="team2-photo-err"></div>
       </div>
       <div class="field"><label>تقييم الفرقة</label>
         <div class="team-rating-pick" id="team2-rating-pick"></div>
@@ -876,7 +894,24 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
       <p class="hint" style="text-align:center; font-size:17px; font-weight:700">جارٍ التحقق…</p>
     </div>
   </section>
+
+  <!-- شاشة فشل التحميل (v82): لو Firebase فشل في التحميل، الزوار ما
+       يشوفوش بيانات وهمية — بتظهر الرسالة دي مع زرار إعادة المحاولة.
+       الوضع التجريبي (بيانات وهمية) بيشتغل بس لو الرابط فيه ?demo=1. -->
+  <section id="view-load-error" class="view">
+    <div class="panel-card" style="text-align:center; margin-top:60px">
+      <p class="hint" style="text-align:center; font-size:17px; font-weight:700">تعذر تحميل الجدول، تأكد من الإنترنت</p>
+      <button class="save-btn red" type="button" id="reload-btn">إعادة المحاولة</button>
+    </div>
+  </section>
 </main>
+
+<!-- شريط حالة الحفظ (v82): بيظهر «جارٍ الحفظ…» و«تم الحفظ ✓»، ولو فشل
+     الحفظ: «لم يتم حفظ التعديلات» + زرار «إعادة المحاولة». -->
+<div id="save-status" class="save-status" hidden>
+  <span id="save-status-text"></span>
+  <button id="save-retry-btn" type="button" hidden>إعادة المحاولة</button>
+</div>
 
 <!-- نافذة منبثقة لعضو فريق العمل — بتتفتح لما تدوس على الاسم في «تعرف علينا» -->
 <div class="member-modal" id="member-modal" hidden>
@@ -920,7 +955,6 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
     <div class="team-info-stars" id="team-info-stars"></div>
     <div class="team-info-formation" id="team-info-formation"></div>
     <div class="team-info-captain" id="team-info-captain"></div>
-    <div class="team-info-about" id="team-info-about"></div>
   </div>
 </div>
 
@@ -958,6 +992,7 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
         <button type="button" class="photo-remove" id="player-photo-remove" style="display:none">إزالة الصورة</button>
       </div>
       <input type="file" id="player-photo-input" accept="image/*" style="display:none">
+      <div class="msg err" id="player-photo-err"></div>
       <div class="hint">صورة اللاعب بتتقصّ 384px عشان تفضل واضحة ومش تبكسل على الموبايل.</div>
     </div>
     <div class="field"><label for="player-role">المركز</label>
@@ -1143,6 +1178,14 @@ var DB = LocalStore;
    نعرض «لسه مفيش فرق» (وهي رسالة مضللة والبيانات لسه جاية)، نعرض
    «جارٍ تحميل الفرق...» لحد ما التحميل يخلص. */
 var firebaseReady = false;
+/* (v82) الوضع التجريبي: بيشتغل بس لو الرابط فيه ?demo=1 — غير كده، لو
+   Firebase فشل في التحميل، الزوار ما يشوفوش بيانات وهمية (فريق النجوم /
+   01000000000)، وبتظهر شاشة «تعذر تحميل الجدول» بدلها. */
+var isDemoMode = (function(){
+  try{ return new URLSearchParams(location.search).get('demo') === '1'; }
+  catch(e){ return location.search.indexOf('demo=1') !== -1; }
+})();
+var firebaseLoadFailed = false;
 /* (v81) مسح مفاتيح الجلسة القديمة أول ما التطبيق يفتح — الصلاحيات
    دلوقتي من Firebase Auth (الـ UID) مش من sessionStorage، والمفاتيح
    دي لو فضلت ممكن تخلّي نسخة قديمة من الكود تفتكر المستخدم أدمن. */
@@ -1161,6 +1204,9 @@ if (window.MAL3AB_FIREBASE_CONFIG && window.MAL3AB_FIREBASE_CONFIG.apiKey) {
       firebaseReady = true;
       // تحديث لحظي: أي تغيير من المشرف يوصل للفاتحين فورًا من غير refresh
       if(DB.onChange){ DB.onChange(function(){ renderAll(); }); }
+      // (v82) حالة الحفظ المركزية: «جارٍ الحفظ…» / «تم الحفظ ✓» /
+      // «لم يتم حفظ التعديلات» / «ليس لديك صلاحية لهذا التعديل».
+      if(DB.onSaveStatus){ DB.onSaveStatus(handleSaveStatus); }
       // لو المشرف/المهندس داخل بحساب Firebase أصلًا (من جلسة سابقة)، يفضل داخل —
       // onAuthStateChanged بيتنادى مرة أول ما يتسجّل (بالمستخدم المسترجع أو null)
       // وبعدين مع كل تغيير (دخول/خروج). أول نداء بيأكّد حالة المصادقة،
@@ -1174,11 +1220,19 @@ if (window.MAL3AB_FIREBASE_CONFIG && window.MAL3AB_FIREBASE_CONFIG.apiKey) {
       // متابعة لحظية للعداد: أي زيارة جديدة تحدّث الرقم فورًا عند الكل
       if(DB.watchVisits){ try{ DB.watchVisits(showVisits); }catch(e){} }
     }
-  }).catch(function(){ firebaseReady = true; authReady = true; /* كمّل بالوضع التجريبي — مفيش مصادقة هتيجي */ });
+  }).catch(function(){
+    firebaseReady = true; authReady = true;
+    /* (v82) Firebase فشل في التحميل: في الوضع التجريبي (?demo=1) كمّل
+       بالبيانات الوهمية زي قبل كده؛ غير كده اعرض شاشة الخطأ بدل ما
+       الزوار يشوفوا بيانات وهمية. */
+    if(!isDemoMode){ firebaseLoadFailed = true; router(); }
+    /* كمّل بالوضع التجريبي — مفيش مصادقة هتيجي */
+  });
 } else {
   /* مفيش إعداد Firebase أصلًا — وضع تجريبي من البداية، ومفيش مصادقة
      هتيجي، فما نستناش «جارٍ التحقق…» للأبد. */
   authReady = true;
+  if(!isDemoMode) firebaseLoadFailed = true;
 }
 
 /* عداد الزوار في الهيدر: بيعدّ مرة واحدة في الجلسة، وبيظهر العدد الحالي.
@@ -1378,6 +1432,24 @@ function escapeHtml(s){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
   });
 }
+/* (v82) تحسين عرض الصور من Cloudinary: بيضيف تحويلات (صيغة تلقائية +
+   جودة تلقائية + قص/ملء + العرض المطلوب) لروابط res.cloudinary.com
+   بس — أي رابط تاني أو base64 بيرجع زي ما هو. التحويل بيتحط بعد
+   /image/upload/ وقبل رقم الإصدار (v123...)، ولو الرابط فيه تحويل
+   موجود أصلًا ما بيتضيفش تحويل تاني. */
+function cldUrl(url, width){
+  if(!url || typeof url !== 'string') return url || '';
+  if(url.indexOf('data:') === 0) return url;
+  if(url.indexOf('res.cloudinary.com') === -1) return url;
+  var marker = '/image/upload/';
+  var i = url.indexOf(marker);
+  if(i === -1) return url;
+  var after = url.slice(i + marker.length);
+  if(!after) return url;
+  var firstSeg = after.split('/')[0];
+  if(!/^v\d+$/.test(firstSeg)) return url; // فيه تحويل موجود أصلًا
+  return url.slice(0, i + marker.length) + 'f_auto,q_auto,c_fill,w_' + width + '/' + after;
+}
 
 /* --- لوحة التحكم --- */
 /* الصلاحيات (v81): من الـ UID الحالي في Firebase Auth — مش من
@@ -1475,6 +1547,70 @@ function showSaveErr(t){
   e.textContent = t; e.style.display = 'block';
   setTimeout(function(){ e.style.display = 'none'; }, 4000);
 }
+/* (v82) حالة الحفظ المركزية — المحول بيبلّغ عنها عبر onSaveStatus:
+   «جارٍ الحفظ…» لما الحفظ يبدأ، «تم الحفظ ✓» لما ينجح فعلًا (وبتختفي
+   بعد ثانيتين ونص)، «لم يتم حفظ التعديلات» + زرار إعادة المحاولة لما
+   يفشل في الآخر (وبتفضل ظاهرة لحد ما الحفظ ينجح — عشان يبان إن في
+   تعديلات مش محفوظة)، و«ليس لديك صلاحية لهذا التعديل» فورًا لو الخطأ
+   permission-denied (من غير إعادة محاولة — مش هتغيّر النتيجة). */
+var hasUnsavedChanges = false;
+var saveStatusTimer = null;
+function handleSaveStatus(st){
+  var bar = document.getElementById('save-status');
+  var txt = document.getElementById('save-status-text');
+  var retry = document.getElementById('save-retry-btn');
+  if(!bar || !txt || !retry) return;
+  if(saveStatusTimer){ clearTimeout(saveStatusTimer); saveStatusTimer = null; }
+  bar.hidden = false;
+  retry.hidden = true;
+  if(st.status === 'saving'){
+    bar.className = 'save-status saving';
+    txt.textContent = 'جارٍ الحفظ…';
+    hasUnsavedChanges = true;
+  } else if(st.status === 'saved'){
+    bar.className = 'save-status saved';
+    txt.textContent = 'تم الحفظ ✓';
+    hasUnsavedChanges = false;
+    saveStatusTimer = setTimeout(function(){ bar.hidden = true; }, 2500);
+  } else if(st.status === 'permission'){
+    bar.className = 'save-status permission';
+    txt.textContent = 'ليس لديك صلاحية لهذا التعديل';
+    hasUnsavedChanges = true;
+  } else {
+    /* (v82) فشل رفع الصورة: رسالة مخصصة «فشل رفع الصورة، حاول مرة أخرى»
+       (بدل الرسالة العامة) — والـ base64 ما اتحفظش في Firestore،
+       والحفظ واقف لحد ما الرفع ينجح (زرار إعادة المحاولة بيعيد الرفع
+       والحفظ مع بعض). */
+    var em = st.error ? String(st.error.message || st.error.code || '') : '';
+    var isPhotoErr = em.indexOf('cloudinary') !== -1;
+    bar.className = 'save-status error';
+    txt.textContent = isPhotoErr ? 'فشل رفع الصورة، حاول مرة أخرى' : 'لم يتم حفظ التعديلات';
+    retry.hidden = false;
+    hasUnsavedChanges = true;
+  }
+}
+document.getElementById('save-retry-btn').addEventListener('click', function(){
+  /* إعادة محاولة حفظ الحالة الحالية — والفرق (diff) في المحول بيكتب
+     التعديلات اللي لسه ما وصلتش للسيرفر. */
+  if(DB && DB.save){ DB.save(state); }
+});
+/* (v82) زرار «إعادة المحاولة» في شاشة فشل التحميل — بيحمّل الصفحة
+   من جديد عشان Firebase يحاول يتحمّل تاني. */
+document.getElementById('reload-btn').addEventListener('click', function(){
+  location.reload();
+});
+/* (v82) رسالة نجاح النموذج (save-msg / settings-msg / team-msg) بتظهر
+   بس بعد ما السيرفر يأكّد فعلًا — مش لحظة الضغط على زرار الحفظ.
+   في الوضع التجريبي (LocalStore) الحفظ فوري ومفيش promise، فبتظهر
+   على طول. الخطأ بيظهر في الشريط المركزي، فالـ catch هنا ما بيعملش
+   حاجة غير إنه يمنع خطأ الـ promise اللي ما اتعالجش. */
+function onSaveDone(promise, showFn){
+  if(promise && promise.then){
+    promise.then(function(){ showFn(); }).catch(function(){});
+  } else {
+    showFn();
+  }
+}
 function saveSlot(){
   if(!selectedSlot){ showSaveErr('اختار ساعة من الجدول الأول.'); return; }
   var date = addDays(pitchToday(), selectedAdminDay);
@@ -1503,11 +1639,15 @@ function saveSlot(){
     }
   }
   pruneExpired();
+  /* (v82) «تم الحفظ» بتظهر بس بعد ما السيرفر يأكّد — مش لحظة الضغط.
+     لو الحفظ فشل، الشريط الأحمر المركزي بيظهر («لم يتم حفظ التعديلات»
+     + إعادة المحاولة)، وما بتظهرش رسالة نجاح خادعة. */
   var r = DB.save(state);
-  if(r && r.catch){ r.catch(function(){ alert('ما اتحفظتش — جرّب تاني.'); }); }
-  document.getElementById('save-err').style.display = 'none';
-  var m = document.getElementById('save-msg'); m.style.display='block';
-  setTimeout(function(){ m.style.display='none'; }, 3000);
+  onSaveDone(r, function(){
+    document.getElementById('save-err').style.display = 'none';
+    var m = document.getElementById('save-msg'); m.style.display='block';
+    setTimeout(function(){ m.style.display='none'; }, 3000);
+  });
   renderAll();
 }
 
@@ -1535,7 +1675,7 @@ function renderAbout(){
   team.forEach(function(m, i){
     var letter = (m.name || '?').trim().charAt(0);
     var avatar = m.photo
-      ? '<img class="team-photo" src="' + escapeHtml(m.photo) + '" alt="">'
+      ? '<img class="team-photo" src="' + escapeHtml(cldUrl(m.photo, 150)) + '" alt="">'
       : '<div class="team-avatar">' + escapeHtml(letter) + '</div>';
     html += '<div class="team-card" data-i="' + i + '">'
       + avatar
@@ -1566,7 +1706,7 @@ function showMemberModal(name, photo, role, nick, num, isPlayer, rating, injured
   var photoEl = document.getElementById('member-modal-photo');
   var letter = (name || '?').trim().charAt(0);
   photoEl.innerHTML = photo
-    ? '<img src="' + escapeHtml(photo) + '" alt="">'
+    ? '<img src="' + escapeHtml(cldUrl(photo, 400)) + '" alt="">'
     : '<div class="member-modal-avatar">' + escapeHtml(letter) + '</div>';
   document.getElementById('member-modal-name').textContent = name || '';
   var nickEl = document.getElementById('member-modal-nick');
@@ -1598,7 +1738,7 @@ function showMemberModal(name, photo, role, nick, num, isPlayer, rating, injured
   if(isPlayer){
     if(headEl) headEl.style.display = 'flex';
     if(logoEl && logoInitEl){
-      if(teamPhoto){ logoEl.src = teamPhoto; logoEl.style.display = 'block'; logoInitEl.style.display = 'none'; }
+      if(teamPhoto){ logoEl.src = cldUrl(teamPhoto, 200); logoEl.style.display = 'block'; logoInitEl.style.display = 'none'; }
       else { logoEl.style.display = 'none'; logoInitEl.textContent = (teamName || '?').trim().charAt(0); logoInitEl.style.display = 'flex'; }
     }
     if(numEl){ numEl.textContent = num ? '#' + num : ''; numEl.style.display = num ? 'block' : 'none'; }
@@ -1716,7 +1856,7 @@ function openTeamInfoModal(teamId){
   var letter = (t.name || '?').trim().charAt(0);
   var photoEl = document.getElementById('team-info-photo');
   photoEl.innerHTML = t.photo
-    ? '<img src="' + escapeHtml(t.photo) + '" alt="">'
+    ? '<img src="' + escapeHtml(cldUrl(t.photo, 200)) + '" alt="">'
     : '<div class="member-modal-avatar">' + escapeHtml(letter) + '</div>';
   document.getElementById('team-info-name').textContent = t.name || '';
   var players = t.players || [];
@@ -1727,7 +1867,6 @@ function openTeamInfoModal(teamId){
   var capEl = document.getElementById('team-info-captain');
   capEl.hidden = !cap;
   capEl.innerHTML = cap ? '<span class="cap-title">القائد</span>' + escapeHtml(cap.name || '') : '';
-  document.getElementById('team-info-about').textContent = t.about || '';
   if(teamInfoCloseTimer){ clearTimeout(teamInfoCloseTimer); teamInfoCloseTimer = null; }
   var modal = document.getElementById('team-info-modal');
   modal.classList.remove('closing');
@@ -2312,7 +2451,7 @@ function renderTeams(){
   teams.forEach(function(t){
     var letter = (t.name || '?').trim().charAt(0);
     var avatar = t.photo
-      ? '<img class="team-photo" src="' + escapeHtml(t.photo) + '" alt="">'
+      ? '<img class="team-photo" src="' + escapeHtml(cldUrl(t.photo, 200)) + '" alt="">'
       : '<div class="team-avatar">' + escapeHtml(letter) + '</div>';
     var n = (t.players || []).length;
     html += '<div class="team-card" data-id="' + escapeHtml(t.id) + '">'
@@ -2371,7 +2510,7 @@ function captainShowcaseHtml(t, shown){
   if(!cap) return '';
   var pl = (cap.name || '?').trim().charAt(0);
   var av = cap.photo
-    ? '<img src="' + escapeHtml(cap.photo) + '" alt="">'
+    ? '<img src="' + escapeHtml(cldUrl(cap.photo, 150)) + '" alt="">'
     : '<div class="cap-show-avatar">' + escapeHtml(pl) + '</div>';
   return '<div class="cap-show' + (shown ? ' show' : '') + '" data-team="' + escapeHtml(t.id) + '"' + (shown ? '' : ' hidden') + '>'
     + '<div class="cap-show-badge">C</div>' + av
@@ -2421,7 +2560,7 @@ function captainSpotHtml(t){
   if(!cap) return '';
   var pl = (cap.name || '?').trim().charAt(0);
   var av = cap.photo
-    ? '<img src="' + escapeHtml(cap.photo) + '" alt="">'
+    ? '<img src="' + escapeHtml(cldUrl(cap.photo, 150)) + '" alt="">'
     : '<div class="spot-photo-avatar">' + escapeHtml(pl) + '</div>';
   return '<div class="spot-top"><img class="spot-logo" src="./logo.png" alt="">'
     + (cap.num ? '<b class="spot-num">#' + escapeHtml(cap.num) + '</b>' : '<b class="spot-num">C</b>') + '</div>'
@@ -2560,7 +2699,7 @@ function renderTeamDetail(){
   var plan = playEnter ? pitchEntrancePlan(t) : null;
   var letter = (t.name || '?').trim().charAt(0);
   var headAvatar = t.photo
-    ? '<img class="team-photo team-head-logo" src="' + escapeHtml(t.photo) + '" alt="">'
+    ? '<img class="team-photo team-head-logo" src="' + escapeHtml(cldUrl(t.photo, 200)) + '" alt="">'
     : '<div class="team-avatar team-head-logo">' + escapeHtml(letter) + '</div>';
   var html = '<div class="team-head" role="button" tabindex="0">' + headAvatar
     + '<div class="who"><b>' + escapeHtml(t.name || '') + '</b></div></div>';
@@ -2631,7 +2770,7 @@ function setTeamPhoto(dataUrl){
   teamPhotoData = dataUrl || '';
   var prev = document.getElementById('team-photo-preview');
   var rm = document.getElementById('team-photo-remove');
-  if(teamPhotoData){ prev.src = teamPhotoData; prev.style.display = 'block'; rm.style.display = 'inline-block'; }
+  if(teamPhotoData){ prev.src = cldUrl(teamPhotoData, 400); prev.style.display = 'block'; rm.style.display = 'inline-block'; }
   else { prev.removeAttribute('src'); prev.style.display = 'none'; rm.style.display = 'none'; }
 }
 /* --- محرر قص الصور (فريق العمل + شعار الفرقة + صور اللاعبين) ---
@@ -2731,8 +2870,21 @@ function confirmCrop(){
   document.getElementById('crop-confirm-btn').addEventListener('click', confirmCrop);
   document.getElementById('crop-cancel-btn').addEventListener('click', closeCropEditor);
 })();
-function processPhotoFile(file, outSize, quality, onDone){
+/* (v82) أقصى حجم لصورة قبل القص والرفع: 10 ميجا. */
+var PHOTO_MAX_SIZE = 10 * 1024 * 1024;
+function processPhotoFile(file, outSize, quality, onDone, errEl){
   if(!file) return;
+  if(errEl){ errEl.style.display = 'none'; errEl.textContent = ''; }
+  /* (v82) تحقق قبل القص والرفع: لازم يكون ملف صورة، وأقل من 10 ميجا.
+     لو مش كده: رسالة واضحة بالعربي، وما يكملش (لا قص ولا رفع ولا حفظ). */
+  if(!file.type || file.type.indexOf('image/') !== 0){
+    if(errEl){ errEl.textContent = 'الملف ده مش صورة — اختار ملف صورة (jpg أو png أو webp).'; errEl.style.display = 'block'; }
+    return;
+  }
+  if(file.size > PHOTO_MAX_SIZE){
+    if(errEl){ errEl.textContent = 'الصورة كبيرة — لازم تكون أقل من 10 ميجا.'; errEl.style.display = 'block'; }
+    return;
+  }
   var reader = new FileReader();
   reader.onload = function(){
     var img = new Image();
@@ -2743,7 +2895,7 @@ function processPhotoFile(file, outSize, quality, onDone){
   reader.readAsDataURL(file);
 }
 function processTeamPhotoFile(file){
-  processPhotoFile(file, 512, 0.92, setTeamPhoto);
+  processPhotoFile(file, 512, 0.92, setTeamPhoto, document.getElementById('team-photo-err'));
 }
 function startTeamEdit(i){
   var m = getTeam()[i]; if(!m) return;
@@ -2818,14 +2970,14 @@ function setTeam2Photo(dataUrl){
   team2PhotoData = dataUrl || '';
   var prev = document.getElementById('team2-photo-preview');
   var rm = document.getElementById('team2-photo-remove');
-  if(team2PhotoData){ prev.src = team2PhotoData; prev.style.display = 'block'; rm.style.display = 'inline-block'; }
+  if(team2PhotoData){ prev.src = cldUrl(team2PhotoData, 400); prev.style.display = 'block'; rm.style.display = 'inline-block'; }
   else { prev.removeAttribute('src'); prev.style.display = 'none'; rm.style.display = 'none'; }
 }
 function setPlayerPhoto(dataUrl){
   playerPhotoData = dataUrl || '';
   var prev = document.getElementById('player-photo-preview');
   var rm = document.getElementById('player-photo-remove');
-  if(playerPhotoData){ prev.src = playerPhotoData; prev.style.display = 'block'; rm.style.display = 'inline-block'; }
+  if(playerPhotoData){ prev.src = cldUrl(playerPhotoData, 400); prev.style.display = 'block'; rm.style.display = 'inline-block'; }
   else { prev.removeAttribute('src'); prev.style.display = 'none'; rm.style.display = 'none'; }
 }
 function renderTeamsAdmin(){
@@ -2840,7 +2992,7 @@ function renderTeamsAdmin(){
     teams.forEach(function(t){
       var letter = (t.name || '?').trim().charAt(0);
       var avatar = t.photo
-        ? '<img class="team-photo" src="' + escapeHtml(t.photo) + '" alt="">'
+        ? '<img class="team-photo" src="' + escapeHtml(cldUrl(t.photo, 200)) + '" alt="">'
         : '<div class="team-avatar">' + escapeHtml(letter) + '</div>';
       var n = (t.players || []).length;
       html += '<div class="team-card team-admin-card" data-id="' + escapeHtml(t.id) + '">'
@@ -2929,7 +3081,7 @@ function renderTeam2Pitch(t){
 function pitchPlayerHtml(teamId, p, delayMs){
   var pl = (p.name || '?').trim().charAt(0);
   var av = p.photo
-    ? '<img src="' + escapeHtml(p.photo) + '" alt="" draggable="false">'
+    ? '<img src="' + escapeHtml(cldUrl(p.photo, 150)) + '" alt="" draggable="false">'
     : '<div class="pitch-avatar">' + escapeHtml(pl) + '</div>';
   var cls = 'pitch-player'
     + ((typeof delayMs === 'number') ? ' enter' : '')
@@ -3278,10 +3430,14 @@ function router(){
   var adm = document.getElementById('view-admin');
   var admSet = document.getElementById('view-admin-settings');
   var chk = document.getElementById('view-checking');
+  var lerr = document.getElementById('view-load-error');
   var abt = document.getElementById('view-about');
   var tms = document.getElementById('view-teams');
   var tm = document.getElementById('view-team');
-  pub.classList.remove('active'); log.classList.remove('active'); adm.classList.remove('active'); admSet.classList.remove('active'); chk.classList.remove('active'); abt.classList.remove('active'); tms.classList.remove('active'); tm.classList.remove('active');
+  pub.classList.remove('active'); log.classList.remove('active'); adm.classList.remove('active'); admSet.classList.remove('active'); chk.classList.remove('active'); lerr.classList.remove('active'); abt.classList.remove('active'); tms.classList.remove('active'); tm.classList.remove('active');
+  /* (v82) لو Firebase فشل في التحميل (ومش وضع تجريبي): كل الصفحات
+     بتعرض شاشة «تعذر تحميل الجدول» بدل أي بيانات وهمية. */
+  if(firebaseLoadFailed){ lerr.classList.add('active'); return; }
   if(hash.indexOf('#/admin/settings')===0){
     /* إعدادات المهندس — لجلال بس (v81): قبل أول نداء لـ onAuthStateChanged
        بنعرض «جارٍ التحقق…» بدل ما ننطّ على الدخول ونرجع؛ بلال بيتحوّل
@@ -3325,8 +3481,42 @@ document.getElementById('save-slot-btn').addEventListener('click', saveSlot);
 document.getElementById('save-settings-btn').addEventListener('click', function(){
   state.settings.supervisorPhone = document.getElementById('set-phone').value.trim();
   pruneExpired();
-  DB.save(state);
-  var m = document.getElementById('settings-msg'); m.style.display='block';
+  /* (v82) «تم حفظ الإعدادات» بتظهر بس بعد تأكيد السيرفر. */
+  onSaveDone(DB.save(state), function(){
+    var m = document.getElementById('settings-msg'); m.style.display='block';
+    setTimeout(function(){ m.style.display='none'; }, 3000);
+  });
+});
+/* (v82) تصدير نسخة احتياطية JSON — للمهندس جلال بس (الزرار في صفحة
+   إعدادات المهندس اللي ما بتتفتحش غير لجلال). الملف فيه كل بيانات
+   التطبيق الحالية + التاريخ. */
+document.getElementById('backup-export-btn').addEventListener('click', function(){
+  var now = new Date();
+  function pad(n){ return String(n).padStart(2, '0'); }
+  var stamp = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + '-' + pad(now.getHours()) + pad(now.getMinutes());
+  var data = {
+    app: 'mal3ab',
+    version: 'v82',
+    exportedAt: now.toISOString(),
+    slots: state.slots || {},
+    fixed_teams: state.fixedWeekly || [],
+    settings: state.settings || {},
+    teams: state.teams || []
+  };
+  var blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+  /* (v82) رابط التنزيل: createObjectURL في المتصفحات الحقيقية، ولو مش
+     متاح (زي بيئة اختبار jsdom) بنستخدم data URI كبديل. */
+  var url = null;
+  try{ url = URL.createObjectURL(blob); }catch(e){ url = null; }
+  if(!url) url = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(data, null, 2));
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'mal3ab-backup-' + stamp + '.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  if(url.indexOf('blob:') === 0){ setTimeout(function(){ URL.revokeObjectURL(url); }, 1000); }
+  var m = document.getElementById('backup-msg'); m.style.display='block';
   setTimeout(function(){ m.style.display='none'; }, 3000);
 });
 document.getElementById('team-add-btn').addEventListener('click', function(){
@@ -3335,16 +3525,22 @@ document.getElementById('team-add-btn').addEventListener('click', function(){
   if(!name || !role){ alert('اكتب الاسم والدور الأول.'); return; }
   var team = getTeam();
   var rec = {name: name, role: role};
+  /* (v82) عند التعديل: الـ id الثابت بتاع العضو بيفضل معاه — لو اتشال
+     كان هيتولّد id جديد في الحفظ اللي بعده، وصورته القديمة في
+     Cloudinary كانت هتبقى يتيمة (public_id بيتغيّر). */
+  if(editingTeamIndex >= 0 && team[editingTeamIndex] && team[editingTeamIndex].id) rec.id = team[editingTeamIndex].id;
   if(teamPhotoData) rec.photo = teamPhotoData;
   if(editingTeamIndex >= 0){ team[editingTeamIndex] = rec; }
   else { team.push(rec); }
   state.settings.team = team;
   pruneExpired();
-  DB.save(state);
+  /* (v82) «تم الحفظ» بتظهر بس بعد تأكيد السيرفر. */
+  onSaveDone(DB.save(state), function(){
+    var m = document.getElementById('team-msg'); m.style.display='block';
+    setTimeout(function(){ m.style.display='none'; }, 3000);
+  });
   cancelTeamEdit();
   renderTeamAdmin();
-  var m = document.getElementById('team-msg'); m.style.display='block';
-  setTimeout(function(){ m.style.display='none'; }, 3000);
 });
 document.getElementById('team-cancel-edit-btn').addEventListener('click', cancelTeamEdit);
 document.getElementById('team-photo-input').addEventListener('change', function(){ processTeamPhotoFile(this.files && this.files[0]); });
@@ -3392,7 +3588,7 @@ document.getElementById('team2-new-btn').addEventListener('click', function(){
   scrollToEl(document.getElementById('team2-form'));
   document.getElementById('team2-name').focus();
 });
-document.getElementById('team2-photo-input').addEventListener('change', function(){ processPhotoFile(this.files && this.files[0], 512, 0.92, setTeam2Photo); });
+document.getElementById('team2-photo-input').addEventListener('change', function(){ processPhotoFile(this.files && this.files[0], 512, 0.92, setTeam2Photo, document.getElementById('team2-photo-err')); });
 document.getElementById('team2-photo-remove').addEventListener('click', function(){
   setTeam2Photo('');
   document.getElementById('team2-photo-input').value = '';
@@ -3442,7 +3638,7 @@ document.getElementById('player-add-btn').addEventListener('click', function(){
   setTimeout(function(){ pm.style.display='none'; }, 3000);
 });
 document.getElementById('player-cancel-edit-btn').addEventListener('click', cancelPlayerEdit);
-document.getElementById('player-photo-input').addEventListener('change', function(){ processPhotoFile(this.files && this.files[0], 384, 0.85, setPlayerPhoto); });
+document.getElementById('player-photo-input').addEventListener('change', function(){ processPhotoFile(this.files && this.files[0], 384, 0.85, setPlayerPhoto, document.getElementById('player-photo-err')); });
 document.getElementById('player-photo-remove').addEventListener('click', function(){
   setPlayerPhoto('');
   document.getElementById('player-photo-input').value = '';

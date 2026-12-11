@@ -104,24 +104,42 @@ function getDb(config){
    دلوقتي الصورة بتترفع لـ Cloudinary (رفع غير موقّع بـ preset، من غير
    أي سر في الكود) والوثيقة بتحفظ الرابط بس (كام كيلو)، فالمزامنة بتبقى
    لحظية فعلًا والصور بتتحمل من CDN وبتتكاش في المتصفح.
-   لو الصورة رابط جاهز أو فاضية بترجع زي ما هي، ولو الرفع فشل بترجع
-   الـ base64 زي ما هو عشان الحفظ ما يبوظش.
-   الـ public_id ثابت حسب الـ id (والـ preset بيحطها في مجلد mal3ab)،
-   فإعادة الرفع بتكتب فوق نفس الملف وبترجع نفس الرابط. */
+   لو الصورة رابط جاهز أو فاضية بترجع زي ما هي.
+   (v82) لو الرفع فشل: بيرمي خطأ (مش بيرجّع الـ base64) — عشان
+   الـ base64 ما يتحفظش أبدًا في Firestore، والحفظ كله بيقف لحد ما
+   الرفع ينجح (الواجهة بتعرض «فشل رفع الصورة، حاول مرة أخرى» + إعادة
+   المحاولة). الـ public_id ثابت حسب الـ id (والـ preset بيحطها في
+   مجلد mal3ab)، فإعادة الرفع بتكتب فوق نفس الملف وبترجع نفس الرابط. */
 async function uploadPhoto(dataUrl, path){
   if(!dataUrl || typeof dataUrl !== 'string') return dataUrl || '';
   if(dataUrl.indexOf('data:') !== 0) return dataUrl; // رابط جاهز
-  if(!CLOUDINARY_CLOUD || CLOUDINARY_CLOUD.indexOf('___') === 0) return dataUrl; // لسه ما اتظبطش
-  try{
-    var fd = new FormData();
-    fd.append('file', dataUrl);
-    fd.append('upload_preset', CLOUDINARY_PRESET);
-    fd.append('public_id', path.replace(/\.jpg$/, ''));
-    var res = await fetch('https://api.cloudinary.com/v1_1/' + CLOUDINARY_CLOUD + '/image/upload', {method: 'POST', body: fd});
-    var j = await res.json();
-    if(j && j.secure_url) return j.secure_url;
-    return dataUrl;
-  }catch(e){ return dataUrl; }
+  if(!CLOUDINARY_CLOUD || CLOUDINARY_CLOUD.indexOf('___') === 0) throw new Error('cloudinary-not-configured');
+  var fd = new FormData();
+  fd.append('file', dataUrl);
+  fd.append('upload_preset', CLOUDINARY_PRESET);
+  fd.append('public_id', path.replace(/\.jpg$/, ''));
+  var res = await fetch('https://api.cloudinary.com/v1_1/' + CLOUDINARY_CLOUD + '/image/upload', {method: 'POST', body: fd});
+  var j = await res.json();
+  if(j && j.secure_url) return j.secure_url;
+  throw new Error('cloudinary-upload-failed');
+}
+/* (v82) id ثابت لكل عضو في فريق العمل — بدل الاعتماد على ترتيبه (index)
+   في القايمة: لو اتحذف عضو، صور باقي الأعضاء ما تتلخبطش. الـ id
+   بيتولّد مرة واحدة وبيتحفظ مع العضو في Firestore (في أول حفظ بعد
+   v82)، والصور الجديدة بتترفع على public_id = staff/{id}. الصور
+   القديمة (روابطها متخزنة أصلًا) بتفضل زي ما هي — الترحيل ما بيمسحش
+   ولا بيغيّر أي رابط قديم. */
+function ensureStaffIds(state){
+  var team = state && state.settings && state.settings.team;
+  if(!team) return false;
+  var added = false;
+  team.forEach(function(m){
+    if(m && !m.id){
+      m.id = 's' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+      added = true;
+    }
+  });
+  return added;
 }
 /* رفع كل صور base64 اللي في الحالة لـ Cloudinary واستبدالها بروابط (v71):
    بتتنادى أول الحفظ، قبل ما يتحسب الـ diff — فالـ diff والكتابة
@@ -129,6 +147,9 @@ async function uploadPhoto(dataUrl, path){
    الروابط. المسارات ثابتة حسب الـ id فإعادة الرفع بتكتب فوق نفس
    الملف وبترجع نفس الرابط. */
 async function uploadStatePhotos(state){
+  /* (v82) ادّي كل عضو id ثابت قبل الرفع — عشان public_id يبقى
+     staff/{id} مش staff/{index}. */
+  ensureStaffIds(state);
   var jobs = [];
   function up(holder, key, path){
     var v = holder[key];
@@ -144,7 +165,7 @@ async function uploadStatePhotos(state){
     });
   });
   var staff = state.settings && state.settings.team;
-  if(staff) staff.forEach(function(m, i){ up(m, 'photo', 'staff/' + i + '.jpg'); });
+  if(staff) staff.forEach(function(m, i){ up(m, 'photo', 'staff/' + (m.id || ('m' + i)) + '.jpg'); });
   if(jobs.length) await Promise.all(jobs);
 }
 
@@ -322,6 +343,46 @@ export async function initFirebase(config) {
   /* طابور الحفظ: كل حفظ بيستنى اللي قبله يخلص.
      (الإعلان هنا قبل الـ return عشان القيم تتسجّل — اللي بعد return ما بيتنفّذش.) */
   var saveQueue = Promise.resolve();
+  /* (v82) حالة الحفظ — الواجهة بتسجّل مستمع عشان تعرض «جارٍ الحفظ…» /
+     «تم الحفظ ✓» / «لم يتم حفظ التعديلات» / «ليس لديك صلاحية».
+     الطابور نفسه ما بيبلعش الأخطاء: الخطأ بيوصل للواجهة عبر
+     الإشعار ده وعبر الـ promise اللي بيرجّعه save()، وفي نفس الوقت
+     الطابور بيكمّل (السلسلة الداخلية بتبلع الخطأ عشان الحفظ اللي
+     بعده ما يتعطّلش). */
+  var saveStatusListeners = [];
+  var pendingSaves = 0;
+  function notifySaveStatus(st){
+    saveStatusListeners.forEach(function(fn){ try{ fn(st); }catch(e){} });
+  }
+  function sleep(ms){ return new Promise(function(res){ setTimeout(res, ms); }); }
+  /* إعادة المحاولة لأخطاء الشبكة بس — permission-denied ما بيتعادش
+     (إعادة المحاولة مش هتغيّر النتيجة، والقواعد رافضة الكتابة أصلًا). */
+  var SAVE_RETRY_DELAYS = [1000, 3000, 6000];
+  function isRetryableSaveError(err){
+    if(!err) return false;
+    var code = err.code || '';
+    var msg = err.message || '';
+    if(code === 'permission-denied' || msg.indexOf('permission-denied') !== -1) return false;
+    return true;
+  }
+  function isPermissionDeniedError(err){
+    if(!err) return false;
+    return (err.code === 'permission-denied') || ((err.message || '').indexOf('permission-denied') !== -1);
+  }
+  async function saveAllWithRetry(state){
+    var lastErr = null;
+    for(var attempt = 0; attempt <= SAVE_RETRY_DELAYS.length; attempt++){
+      try{
+        await saveAll(state);
+        return;
+      }catch(e){
+        lastErr = e;
+        if(!isRetryableSaveError(e) || attempt === SAVE_RETRY_DELAYS.length) throw e;
+        await sleep(SAVE_RETRY_DELAYS[attempt]);
+      }
+    }
+    throw lastErr;
+  }
   return {
     load: function () { return cache; },
     /* الحفظ بالترتيب ورا بعض، مش بالتوازي: لو المشرف حجز ساعة وحجز اللي
@@ -338,10 +399,23 @@ export async function initFirebase(config) {
          (وده كان عيب v40: الحفظ كان بيظهر ناجح في اللوحة بس ما كانش
          بيوصل للسيرفر ولا للعرض العام). المستمع اللحظي هيحدّث parts
          لوحده أول ما الكتابة توصل (من الكاش المحلي فورًا). */
-      var run = saveQueue.then(function () { return saveAll(state); });
+      pendingSaves++;
+      notifySaveStatus({ status: 'saving' });
+      var run = saveQueue.then(function () { return saveAllWithRetry(state); });
       saveQueue = run.then(function () {}, function () {});
-      return run;
+      /* الـ promise اللي بيرجع: بيتحل لما الحفظ ينجح فعلًا (بعد أي
+         إعادة محاولة)، وبيترفض لما يفشل في الآخر — عشان الواجهة
+         تعرض النتيجة الحقيقية مش «تم الحفظ» لحظة الضغط. */
+      return run.then(function () {
+        pendingSaves--;
+        if(pendingSaves <= 0){ pendingSaves = 0; notifySaveStatus({ status: 'saved' }); }
+      }, function (err) {
+        pendingSaves--;
+        notifySaveStatus({ status: isPermissionDeniedError(err) ? 'permission' : 'error', error: err });
+        throw err;
+      });
     },
+    onSaveStatus: function (fn) { saveStatusListeners.push(fn); },
     onChange: function (fn) { listeners.push(fn); },
     /* إعادة قراءة احتياطية من السيرفر (v61) — شوف refreshFromServer فوق. */
     refresh: refreshFromServer,
@@ -457,7 +531,11 @@ export async function initFirebase(config) {
     Object.keys(tWant).forEach(function (id) {
       var tCur = tCurMap[id];
       if (!tCur || JSON.stringify(teamData(tCur)) !== JSON.stringify(tWant[id])) {
-        tOps.push(setDoc(doc(db, 'teams', id), tWant[id]));
+        /* (v82) merge — مش استبدال كامل: teamData ما بقتش تكتب حقل
+           about (اتشال من العرض والكتابة)، لكن القيم القديمة في قاعدة
+           البيانات بتفضل زي ما هي (ما بتتمسحش). وباقي الحقول
+           (اللاعبين وغيرهم) بتتكتب كاملة فبتتحدث صح. */
+        tOps.push(setDoc(doc(db, 'teams', id), tWant[id], { merge: true }));
       }
     });
     await Promise.all(tOps);
@@ -468,7 +546,6 @@ export async function initFirebase(config) {
     return {
       name: t.name || '',
       photo: t.photo || '',
-      about: t.about || '',
       rating: (typeof t.rating === 'number' ? t.rating : 0),
       formation: t.formation || { def: 2, mid: 2, att: 1 },
       players: (t.players || []).map(function (p) {
