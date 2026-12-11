@@ -136,6 +136,11 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 .call-btn .ring-icon svg{width:22px; height:22px; display:block;}
 @keyframes ringShake{0%,100%{transform:rotate(0deg)}10%{transform:rotate(16deg)}20%{transform:rotate(-14deg)}30%{transform:rotate(12deg)}40%{transform:rotate(-9deg)}50%{transform:rotate(6deg)}60%{transform:rotate(0deg)}}
 .call-btn small{display:block; font-family:'Aref Ruqaa', serif; font-size:17px; font-weight:700; color:#FFE3E3; line-height:1.7;}
+/* زر الاتصال البديل (v89): تحت زر بلال — غامق بلمسة ذهبية عشان يبان
+   ثانوي وزر بلال الأحمر يفضل هو الأساسي */
+.call-btn-alt{background:linear-gradient(135deg,#2B2B30,#141416); border:1px solid #C9A227; box-shadow:0 8px 22px rgba(0,0,0,.35); margin-top:10px;}
+.call-btn-alt:active{background:#000;}
+.call-btn-alt small{color:#F2D98C;}
 .credit-phone{display:inline-flex; align-items:center; gap:6px; font-weight:800; font-size:15px; color:#1a1a1a; text-decoration:none; padding:6px;}
 .credit-phone .wa-icon{display:inline-flex; animation:ringShake 1.2s ease-in-out infinite;}
 .credit-phone .wa-icon svg{width:19px; height:19px; flex:none; display:block;}
@@ -808,6 +813,9 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
       <div class="field"><label for="set-phone">رقم تليفون المشرف (لزر الاتصال)</label>
         <input type="tel" id="set-phone" dir="ltr" style="text-align:right">
       </div>
+      <div class="field"><label for="set-alaa-phone">رقم تليفون الكابتن علاء الوصيف (لزر الاتصال البديل)</label>
+        <input type="tel" id="set-alaa-phone" dir="ltr" style="text-align:right">
+      </div>
       <button class="save-btn red" type="button" id="save-settings-btn">حفظ الإعدادات</button>
       <div class="msg ok" id="settings-msg">تم حفظ الإعدادات.</div>
     </div>
@@ -1144,6 +1152,7 @@ function seedState(){
     version: 2,
     settings: {
       supervisorPhone: '01000000000',           // مثال للتجربة فقط
+      alaaPhone: '01068874302',                 // زر الاتصال البديل (الكابتن علاء الوصيف)
       team: [
         {name: 'علاء الوصيف', role: 'كابتن'},
         {name: 'محمد السعيد (أبو عمار)', role: 'كابتن'},
@@ -1402,6 +1411,10 @@ function renderPublic(){
   var d = addDays(pitchToday(), selectedDayOffset);
   var s = slotStatus(d, publicSelected.hour);
   var tel = (state.settings.supervisorPhone||'').replace(/[^0-9+]/g,'');
+  /* زر الاتصال البديل (v89): رقم الكابتن علاء الوصيف لو بلال ما ردش.
+     وثيقة الإعدادات الحية القديمة مفيهاش الحقل أصلًا، فغيابه = الرقم
+     الافتراضي؛ ولو جلال مسحه من الإعدادات (نص فاضي) الزر بيختفي. */
+  var alaaTel = (state.settings.alaaPhone == null ? '01068874302' : state.settings.alaaPhone).replace(/[^0-9+]/g,'');
   var teamCell = '';
   if(s.team){
     /* اسم الفرقة لينك لصفحتها لو فيه فرقة بنفس الاسم بالظبط،
@@ -1417,7 +1430,8 @@ function renderPublic(){
     + (s.team ? '<div class="row"><span>الفرقة</span>' + teamCell + '</div>' : '');
   var callHtml = '';
   if(s.status==='free'){
-    callHtml = '<a class="call-btn" href="tel:'+tel+'">حجز <span class="ring-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></span><small>الاتصال بالكابتانو بلال رفعت</small></a>';
+    callHtml = '<a class="call-btn" href="tel:'+tel+'">حجز <span class="ring-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></span><small>الاتصال بالكابتانو بلال رفعت</small></a>'
+      + (alaaTel ? '<a class="call-btn call-btn-alt" href="tel:'+alaaTel+'">لو بلال مش بيرد <span class="ring-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></span><small>الاتصال بالكابتن علاء الوصيف</small></a>' : '');
   } else if(s.status==='fixed'){
     callHtml = '<div class="empty">الساعة دي ثابتة أسبوعية — دوّر على ساعة فاضية تانية.</div>';
   } else {
@@ -1509,6 +1523,11 @@ function renderAdminSettings(){
   // رقم تليفون المشرف — وما تمسحش الرقم وهو بيتكتب لو حصل تحديث لحظي
   var phoneInput = document.getElementById('set-phone');
   if(document.activeElement !== phoneInput) phoneInput.value = state.settings.supervisorPhone || '';
+  // رقم الكابتن علاء (زر الاتصال البديل v89) — غياب الحقل = الرقم الافتراضي،
+  // ونفس حماية عدم المسح أثناء الكتابة
+  var alaaPhoneInput = document.getElementById('set-alaa-phone');
+  if(alaaPhoneInput && document.activeElement !== alaaPhoneInput)
+    alaaPhoneInput.value = state.settings.alaaPhone == null ? '01068874302' : state.settings.alaaPhone;
   renderTeamAdmin();
   renderTeamsAdmin();
 }
@@ -3496,6 +3515,7 @@ document.getElementById('st-booked').addEventListener('click', function(){ edito
 document.getElementById('save-slot-btn').addEventListener('click', saveSlot);
 document.getElementById('save-settings-btn').addEventListener('click', function(){
   state.settings.supervisorPhone = document.getElementById('set-phone').value.trim();
+  state.settings.alaaPhone = document.getElementById('set-alaa-phone').value.trim();
   pruneExpired();
   /* (v82) «تم حفظ الإعدادات» بتظهر بس بعد تأكيد السيرفر. */
   onSaveDone(DB.save(state), function(){
@@ -3512,7 +3532,7 @@ document.getElementById('backup-export-btn').addEventListener('click', function(
   var stamp = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + '-' + pad(now.getHours()) + pad(now.getMinutes());
   var data = {
     app: 'mal3ab',
-    version: 'v88',
+    version: 'v89',
     exportedAt: now.toISOString(),
     slots: state.slots || {},
     fixed_teams: state.fixedWeekly || [],

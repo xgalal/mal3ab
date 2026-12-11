@@ -10,7 +10,7 @@
    - collection «fixed_teams»: وثيقة لكل ساعة ثابتة أسبوعية
                              { weekday: 6, hour: 18, team: "فريق النجوم" }
    - collection «settings»:   وثيقة واحدة «main»
-                             { supervisorPhone, team }
+                             { supervisorPhone, alaaPhone, team }
    - collection «teams»:     وثيقة لكل فرقة (صفحة «أبرز فرق ملعب المحترف»)
                              { name, photo, formation: {def, mid, att},
                                players: [{id, name, nick, num, photo, role, starter, captain}] }
@@ -255,6 +255,7 @@ export async function initFirebase(config) {
   var settingsSnap = initResults[0];
   var settings = settingsSnap.exists() ? settingsSnap.data() : {
     supervisorPhone: '',
+    alaaPhone: '01068874302',
     team: [
       {name: 'علاء الوصيف', role: 'كابتن'},
       {name: 'محمد السعيد (أبو عمار)', role: 'كابتن'},
