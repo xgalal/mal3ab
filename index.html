@@ -3512,7 +3512,7 @@ document.getElementById('backup-export-btn').addEventListener('click', function(
   var stamp = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + '-' + pad(now.getHours()) + pad(now.getMinutes());
   var data = {
     app: 'mal3ab',
-    version: 'v87',
+    version: 'v88',
     exportedAt: now.toISOString(),
     slots: state.slots || {},
     fixed_teams: state.fixedWeekly || [],
@@ -3764,8 +3764,14 @@ function isStandalone(){
 }
 function installPlatform(){
   var ua = navigator.userAgent || '';
-  if(/iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'ios';
+  /* أندرويد الأول: موبايل أندرويد عمره ما يظهر له أيقونة آبل، حتى لو
+     متصفحه بعت هوية مخلوطة فيها كلمة iPhone (بعض المتصفحات الداخلية
+     والصينية بتعمل كده للتوافق) — آيفون الحقيقي عمر هويته ما فيها Android. */
   if(/Android/i.test(ua)) return 'android';
+  try{
+    if(navigator.userAgentData && /android/i.test(navigator.userAgentData.platform || '')) return 'android';
+  }catch(e){}
+  if(/iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'ios';
   return 'other';
 }
 window.addEventListener('beforeinstallprompt', function(e){
