@@ -308,7 +308,7 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
    التأثير مميز: النجوم بتنزل واحدة ورا التانية بوضوح — مش كلهم مرة
    واحدة: بين كل نجمة والتانية 280ms، وكل نجمة بتنزل من فوق بلفة كاملة
    وبترتدّ لما توصل مع وميض ذهبي، وبعدها المليانة بتلمع بتوهج نابض
-   على طول. --sd هو تأخير النجمة جوه الصف (0/280/560/840/1120/1400ms). */
+   على طول. --sd هو تأخير النجمة جوه الصف (0/280/560/840/1120ms). */
 .member-modal-stars{margin-top:10px; text-align:center; line-height:1;}
 .member-modal-stars .st{display:inline-block; width:30px; height:30px; margin:0 1px; position:relative; vertical-align:middle; animation:starDrop .7s cubic-bezier(.2,1.4,.4,1) both; animation-delay:calc(var(--sd, 0ms) + 150ms);}
 .member-modal-stars .st svg{width:100%; height:100%; display:block;}
@@ -976,14 +976,13 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
     <div class="field"><label for="player-num">رقم اللاعب <span style="color:#888; font-weight:400">(اختياري)</span></label>
       <input type="number" id="player-num" min="1" max="99" placeholder="مثال: 10">
     </div>
-    <div class="field"><label>تقييم اللاعب <span style="color:#888; font-weight:400">(اختياري — بالنجوم، بيظهر لكل الزوار)</span></label>
+    <div class="field"><label>تقييم اللاعب <span style="color:#888; font-weight:400">(اختياري — 5 نجوم، دوس على نص النجمة الشمال لنص نجمة)</span></label>
       <div class="rating-pick" id="player-rating-pick">
         <button type="button" data-star="1" aria-label="نجمة واحدة"><svg class="pk-star pk-grey" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" fill="rgba(0,0,0,.07)" stroke="#C9C9CF" stroke-width="1.4" stroke-linejoin="round"/></svg><svg class="pk-star pk-gold" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" fill="url(#goldStarGrad)"/></svg></button>
         <button type="button" data-star="2" aria-label="نجمتين"><svg class="pk-star pk-grey" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" fill="rgba(0,0,0,.07)" stroke="#C9C9CF" stroke-width="1.4" stroke-linejoin="round"/></svg><svg class="pk-star pk-gold" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" fill="url(#goldStarGrad)"/></svg></button>
         <button type="button" data-star="3" aria-label="3 نجوم"><svg class="pk-star pk-grey" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" fill="rgba(0,0,0,.07)" stroke="#C9C9CF" stroke-width="1.4" stroke-linejoin="round"/></svg><svg class="pk-star pk-gold" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" fill="url(#goldStarGrad)"/></svg></button>
         <button type="button" data-star="4" aria-label="4 نجوم"><svg class="pk-star pk-grey" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" fill="rgba(0,0,0,.07)" stroke="#C9C9CF" stroke-width="1.4" stroke-linejoin="round"/></svg><svg class="pk-star pk-gold" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" fill="url(#goldStarGrad)"/></svg></button>
         <button type="button" data-star="5" aria-label="5 نجوم"><svg class="pk-star pk-grey" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" fill="rgba(0,0,0,.07)" stroke="#C9C9CF" stroke-width="1.4" stroke-linejoin="round"/></svg><svg class="pk-star pk-gold" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" fill="url(#goldStarGrad)"/></svg></button>
-        <button type="button" data-star="6" aria-label="6 نجوم"><svg class="pk-star pk-grey" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" fill="rgba(0,0,0,.07)" stroke="#C9C9CF" stroke-width="1.4" stroke-linejoin="round"/></svg><svg class="pk-star pk-gold" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" fill="url(#goldStarGrad)"/></svg></button>
       </div>
     </div>
     <div class="field"><label>صورة اللاعب</label>
@@ -1716,10 +1715,10 @@ function showMemberModal(name, photo, role, nick, num, isPlayer, rating, injured
   /* بانر الإصابة (v68): بيظهر بس لو اللاعب مصاب. */
   var injEl = document.getElementById('member-modal-injured');
   if(injEl) injEl.style.display = injured ? 'inline-block' : 'none';
-  /* تقييم اللاعب بالنجوم — بيظهر بس لو عنده تقييم (6 نجوم، بنص نجمة) */
+  /* تقييم اللاعب بالنجوم — بيظهر بس لو عنده تقييم (5 نجوم، بنص نجمة) */
   var starsEl = document.getElementById('member-modal-stars');
   if(starsEl){
-    var r = Math.max(0, Math.min(6, Math.round((rating || 0) * 2) / 2));
+    var r = Math.max(0, Math.min(5, Math.round((rating || 0) * 2) / 2));
     starsEl.innerHTML = r ? starsHtml(r) : '';
     starsEl.style.display = r ? 'block' : 'none';
   }
@@ -1824,7 +1823,7 @@ function closeMemberModal(){
 function teamRating(t){
   var r = t && typeof t.rating === 'number' ? Math.round(t.rating) : 0;
   if(r < 0) return 0;
-  if(r > 6) return 6;
+  if(r > 5) return 5;
   return r;
 }
 /* نجمة ذهبية مميزة (v59): SVG بتدرج ذهبي وتوهج — مش علامة ★ العادية.
@@ -1839,9 +1838,9 @@ function goldStarSvg(filled){
 function teamStarsHtml(rating){
   var r = typeof rating === 'number' ? Math.round(rating) : 0;
   if(r < 0) r = 0;
-  if(r > 6) r = 6;
+  if(r > 5) r = 5;
   var h = '';
-  for(var i = 0; i < 6; i++){
+  for(var i = 0; i < 5; i++){
     h += '<span class="team-info-star' + (i < r ? ' filled' : '') + '" style="--i:' + i + '">' + goldStarSvg(i < r) + '</span>';
   }
   return h;
@@ -2408,7 +2407,7 @@ function formationLabel(t){
 function roleLabel(role){
   return { gk: 'حارس مرمى', def: 'دفاع', mid: 'وسط', att: 'هجوم' }[role] || '';
 }
-/* تقييم اللاعب بالنجوم (v55، v68): 6 نجوم — الممتلئة ذهبي والفاضية
+/* تقييم اللاعب بالنجوم (v55، v68): 5 نجوم — الممتلئة ذهبي والفاضية
    باهتة، و(من v68) النص نجمة: التقييم بخطوات نص نجمة (1.5، 2.5...).
    rating 0 يعني من غير تقييم (مفيش نجوم أصلاً). النص نجمة بتترسم
    بنجمة رمادية ☆ وفوقها نص نجمة ذهبية ★ (i.half-fill) من الشمال.
@@ -2417,9 +2416,9 @@ function roleLabel(role){
 /* نجوم بطاقة اللاعب (v70): أيقونة SVG ذهبية متدرجة بدل حرف ★ — المليانة
    ذهبية، والفاضية إطار رمادي، والنص ذهبية من الشمال فوق رمادية. */
 function starsHtml(rating){
-  var r = Math.max(0, Math.min(6, Math.round((rating || 0) * 2) / 2));
+  var r = Math.max(0, Math.min(5, Math.round((rating || 0) * 2) / 2));
   var s = '';
-  for(var i = 1; i <= 6; i++){
+  for(var i = 1; i <= 5; i++){
     var v = r - (i - 1);
     if(v >= 1) s += '<span class="st filled" style="--sd:' + ((i - 1) * 280) + 'ms">' + goldStarSvg(true) + '</span>';
     else if(v >= 0.5) s += '<span class="st half" style="--sd:' + ((i - 1) * 280) + 'ms">' + goldStarSvg(false) + '<span class="st-half-gold">' + goldStarSvg(true) + '</span></span>';
@@ -2958,17 +2957,17 @@ function syncPlayerRatingUI(){
     b.classList.toggle('half', n - 0.5 === playerRating);
   });
 }
-/* مختار تقييم الفرقة (v59، v68): 6 نجوم SVG ذهبية في نموذج الفرقة — دوس على
-   نجمة عشان تحدد التقييم (1-6)، ودوس على نفس النجمة تاني عشان تلغيه (0). */
+/* مختار تقييم الفرقة (v59، v68): 5 نجوم SVG ذهبية في نموذج الفرقة — دوس على
+   نجمة عشان تحدد التقييم (1-5)، ودوس على نفس النجمة تاني عشان تلغيه (0). */
 var team2Rating = 0;
 function renderTeam2Rating(){
   var box = document.getElementById('team2-rating-pick');
   if(!box) return;
   var h = '';
-  for(var i = 1; i <= 6; i++){
+  for(var i = 1; i <= 5; i++){
     h += '<button type="button" class="team-rating-star" data-v="' + i + '" aria-label="تقييم ' + i + ' نجوم">' + goldStarSvg(i <= team2Rating) + '</button>';
   }
-  h += '<span class="team-rating-val">' + (team2Rating ? team2Rating + ' من 6' : 'لسه ما اتحددش') + '</span>';
+  h += '<span class="team-rating-val">' + (team2Rating ? team2Rating + ' من 5' : 'لسه ما اتحددش') + '</span>';
   box.innerHTML = h;
   box.querySelectorAll('.team-rating-star').forEach(function(b){
     b.addEventListener('click', function(){
@@ -3513,7 +3512,7 @@ document.getElementById('backup-export-btn').addEventListener('click', function(
   var stamp = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + '-' + pad(now.getHours()) + pad(now.getMinutes());
   var data = {
     app: 'mal3ab',
-    version: 'v85',
+    version: 'v86',
     exportedAt: now.toISOString(),
     slots: state.slots || {},
     fixed_teams: state.fixedWeekly || [],
@@ -3664,16 +3663,21 @@ document.getElementById('player-starter-btn').addEventListener('click', function
 document.getElementById('player-bench-btn').addEventListener('click', function(){ playerStarter = false; syncPlayerPlaceUI(); });
 document.getElementById('player-captain-btn').addEventListener('click', function(){ playerCaptain = !playerCaptain; syncPlayerCaptainUI(); });
 document.getElementById('player-injured-btn').addEventListener('click', function(){ playerInjured = !playerInjured; syncPlayerInjuredUI(); });
-/* اختيار التقييم بالنجوم: الدوسة على نجمة بتحدد التقييم، والدوسة على نفس
-   النجمة تاني بتلغيه (من غير تقييم). */
+/* اختيار التقييم بالنجوم (v86): 5 نجوم، والدوسة على نص النجمة
+   الشمال بتدي نص (n-0.5) والدوسة على نصها اليمين بتدي كاملة (n) —
+   الصف LTR والذهبي في النص باين من الشمال. الدوسة على نفس القيمة
+   تاني بتلغي التقييم (0). الدوسة من الكيبورد (من غير إحداثيات)
+   بتدي كاملة. */
 document.querySelectorAll('#player-rating-pick button').forEach(function(b){
-  b.addEventListener('click', function(){
+  b.addEventListener('click', function(e){
     var n = parseInt(b.getAttribute('data-star'), 10) || 0;
-    /* الدوسة على نجمة: كاملة ← نص ← إلغاء — عشان التقييم بنص نجمة
-       (v68): أول دوسة n، تاني دوسة على نفس النجمة n-0.5، تالت دوسة 0. */
-    if(playerRating === n) playerRating = n - 0.5;
-    else if(playerRating === n - 0.5) playerRating = 0;
-    else playerRating = n;
+    var v = n;
+    if(e.clientX || e.clientY){
+      var rect = b.getBoundingClientRect();
+      if(e.clientX - rect.left < rect.width / 2) v = n - 0.5;
+    }
+    if(playerRating === v) playerRating = 0;
+    else playerRating = v;
     syncPlayerRatingUI();
   });
 });
