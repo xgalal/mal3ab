@@ -420,8 +420,6 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 .save-btn.red{background:linear-gradient(135deg,#FF2A3C,#C00510); box-shadow:var(--shadow-red);}
 .save-btn.grey{background:linear-gradient(160deg,#8A8F98,#5B6068); box-shadow:none;}
 /* قفل الرقم السري + صورة عضو الفريق */
-.pin-lock{width:64px; height:64px; margin:6px auto 12px; border-radius:50%; background:linear-gradient(160deg,#FFD166,#B8860B); display:flex; align-items:center; justify-content:center; box-shadow:0 8px 20px rgba(255,209,102,.4);}
-.pin-lock svg{width:32px; height:32px; fill:#17171C;}
 .team-photo{flex:none; width:62px; height:62px; border-radius:50%; object-fit:cover; border:2px solid var(--red);}
 .team-edit{flex:none; background:#fff; color:#1a1a1a; border:1.5px solid #D8D8DE; border-radius:10px; padding:7px 12px; font-weight:700; font-size:13.5px;}
 .photo-row{display:flex; align-items:center; gap:10px;}
@@ -869,19 +867,13 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
     <footer><p>إعدادات لوحة تحكم المهندس جلال — التعديلات بتظهر فورًا.</p></footer>
   </section>
 
-  <section id="view-pin" class="view">
-    <div class="top-actions">
-      <a href="#/admin">⬅ رجوع لجدول المشرف</a>
-    </div>
-    <h2 class="section-title">إعدادات لوحة تحكم المهندس جلال</h2>
-    <div class="panel-card" style="text-align:center">
-      <div class="pin-lock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg></div>
-      <p class="hint" style="text-align:center">المنطقة دي خاصة بالمهندس جلال — أدخل الرقم السري عشان تكمل.</p>
-      <div class="field" style="text-align:right"><label for="pin-input">الرقم السري</label>
-        <input type="password" id="pin-input" inputmode="numeric" autocomplete="off" dir="ltr" style="text-align:center; letter-spacing:6px; font-size:22px">
-      </div>
-      <button class="save-btn red" type="button" id="pin-submit-btn">دخول</button>
-      <div class="msg err" id="pin-msg"></div>
+  <!-- شاشة «جارٍ التحقق…» (v81): بعد الـ refresh، Firebase Auth بيسترجع
+       الجلسة بشكل غير متزامن — فقبل أول نداء لـ onAuthStateChanged ما
+       نعرفش لسه المستخدم داخل ولا لأ. في الوقت ده بنعرض الشاشة دي
+       بدل ما ننطّ على شاشة الدخول ونرجع. -->
+  <section id="view-checking" class="view">
+    <div class="panel-card" style="text-align:center; margin-top:60px">
+      <p class="hint" style="text-align:center; font-size:17px; font-weight:700">جارٍ التحقق…</p>
     </div>
   </section>
 </main>
@@ -1151,6 +1143,10 @@ var DB = LocalStore;
    نعرض «لسه مفيش فرق» (وهي رسالة مضللة والبيانات لسه جاية)، نعرض
    «جارٍ تحميل الفرق...» لحد ما التحميل يخلص. */
 var firebaseReady = false;
+/* (v81) مسح مفاتيح الجلسة القديمة أول ما التطبيق يفتح — الصلاحيات
+   دلوقتي من Firebase Auth (الـ UID) مش من sessionStorage، والمفاتيح
+   دي لو فضلت ممكن تخلّي نسخة قديمة من الكود تفتكر المستخدم أدمن. */
+try{ sessionStorage.removeItem('mal3ab_admin'); sessionStorage.removeItem('mal3ab_engineer'); }catch(e){}
 if (window.MAL3AB_FIREBASE_CONFIG && window.MAL3AB_FIREBASE_CONFIG.apiKey) {
   // فيه إعداد Firebase حقيقي: جرّب تحميل محول Firestore، ولو فشل كمّل local.
   import('./firebase-adapter.js').then(function(m){
@@ -1165,12 +1161,12 @@ if (window.MAL3AB_FIREBASE_CONFIG && window.MAL3AB_FIREBASE_CONFIG.apiKey) {
       firebaseReady = true;
       // تحديث لحظي: أي تغيير من المشرف يوصل للفاتحين فورًا من غير refresh
       if(DB.onChange){ DB.onChange(function(){ renderAll(); }); }
-      // لو المشرف داخل بحساب Firebase أصلًا (من جلسة سابقة)، يفضل داخل
+      // لو المشرف/المهندس داخل بحساب Firebase أصلًا (من جلسة سابقة)، يفضل داخل —
+      // onAuthStateChanged بيتنادى مرة أول ما يتسجّل (بالمستخدم المسترجع أو null)
+      // وبعدين مع كل تغيير (دخول/خروج). أول نداء بيأكّد حالة المصادقة،
+      // فبعدها الراوتر يقدّر يوجّه صح من غير ما ينطّ على شاشة الدخول ويرجع.
       if(DB.onAdminAuthChange){ DB.onAdminAuthChange(function(user){
-        try{
-          if(user){ sessionStorage.setItem('mal3ab_admin','1'); }
-          else { sessionStorage.removeItem('mal3ab_admin'); }
-        }catch(e){}
+        authReady = true;
         router();
       }); }
       renderAll();
@@ -1178,7 +1174,11 @@ if (window.MAL3AB_FIREBASE_CONFIG && window.MAL3AB_FIREBASE_CONFIG.apiKey) {
       // متابعة لحظية للعداد: أي زيارة جديدة تحدّث الرقم فورًا عند الكل
       if(DB.watchVisits){ try{ DB.watchVisits(showVisits); }catch(e){} }
     }
-  }).catch(function(){ firebaseReady = true; /* كمّل بالوضع التجريبي */ });
+  }).catch(function(){ firebaseReady = true; authReady = true; /* كمّل بالوضع التجريبي — مفيش مصادقة هتيجي */ });
+} else {
+  /* مفيش إعداد Firebase أصلًا — وضع تجريبي من البداية، ومفيش مصادقة
+     هتيجي، فما نستناش «جارٍ التحقق…» للأبد. */
+  authReady = true;
 }
 
 /* عداد الزوار في الهيدر: بيعدّ مرة واحدة في الجلسة، وبيظهر العدد الحالي.
@@ -1380,9 +1380,21 @@ function escapeHtml(s){
 }
 
 /* --- لوحة التحكم --- */
-function isAdmin(){ try{ return sessionStorage.getItem('mal3ab_admin')==='1'; }catch(e){ return false; } }
+/* الصلاحيات (v81): من الـ UID الحالي في Firebase Auth — مش من
+   sessionStorage. DB.isStaff / DB.isGalal بييجوا من المحول (لما
+   Firebase يتحمّل)؛ وقبل ما يتحمّل أو في الوضع التجريبي مفيش صلاحيات.
+   authReady بيبقى false لحد أول نداء لـ onAuthStateChanged — عشان
+   بعد الـ refresh ما نوجّهش لصفحات الأدمن قبل ما نعرف المستخدم داخل
+   ولا لأ (الراوتر بيعرض «جارٍ التحقق…» في الوقت ده). */
+var authReady = false;
+function isAdmin(){ try{ return !!(DB && DB.isStaff && DB.isStaff()); }catch(e){ return false; } }
+function isGalalUser(){ try{ return !!(DB && DB.isGalal && DB.isGalal()); }catch(e){ return false; } }
 
 function renderAdmin(){
+  /* (v81) زر إعدادات المهندس بيظهر لجلال بس — بلال مش بيشوفه أصلًا
+     (والراوتر بيحوّله لو حاول يفتح الرابط مباشرة). */
+  var esb = document.getElementById('admin-settings-btn');
+  if(esb) esb.style.display = isGalalUser() ? '' : 'none';
   var date = addDays(pitchToday(), selectedAdminDay);
   // لو الساعة اللي بتتعدل خلص وقتها، أو اليوم قلب (4 الفجر) وهي مفتوحة، اقفل المحرر
   if(selectedSlot && (selectedSlot.dateKey !== dateKey(date) || slotExpired(date, selectedSlot.hour))) selectedSlot = null;
@@ -3253,54 +3265,6 @@ function cancelPlayerEdit(){
   closePlayerFormModal();
 }
 
-/* --- الرقم السري لإعدادات لوحة تحكم المهندس جلال ---
-   الرقم نفسه مش موجود في الكود خالص: المتخزن في قاعدة البيانات هو بصمة
-   (هاش) الرقم بس، والتطبيق بيحوّل اللي بتكتبه لنفس البصمة وبيقارن.
-   لو حد فتح الكود مش هيلاقي الرقم. */
-var ENGINEER_PIN_SALT = 'mal3ab-engineer-pin-v1';
-var ENGINEER_PIN_ROUNDS = 5000;
-async function hashEngineerPin(pin){
-  var data = new TextEncoder().encode(ENGINEER_PIN_SALT + ':' + pin);
-  var buf = await crypto.subtle.digest('SHA-256', data);
-  for(var i = 0; i < ENGINEER_PIN_ROUNDS; i++){
-    buf = await crypto.subtle.digest('SHA-256', buf);
-  }
-  return Array.from(new Uint8Array(buf)).map(function(b){ return b.toString(16).padStart(2, '0'); }).join('');
-}
-function isEngineerUnlocked(){
-  try{ return sessionStorage.getItem('mal3ab_engineer') === '1'; }catch(e){ return false; }
-}
-async function submitEngineerPin(){
-  var msg = document.getElementById('pin-msg');
-  var btn = document.getElementById('pin-submit-btn');
-  var pinVal = document.getElementById('pin-input').value;
-  msg.style.display = 'none';
-  if(!window.crypto || !crypto.subtle){
-    msg.textContent = 'المتصفح ده مش بيدعم التحقق الآمن — افتح من متصفح حديث.';
-    msg.style.display = 'block'; return;
-  }
-  if(!state.settings.pinHash){
-    msg.textContent = 'الرقم السري لسه ما اتظبطش — كلم المهندس جلال.';
-    msg.style.display = 'block'; return;
-  }
-  btn.disabled = true; btn.textContent = 'جارٍ التحقق...';
-  try{
-    var h = await hashEngineerPin(pinVal);
-    if(h === state.settings.pinHash){
-      try{ sessionStorage.setItem('mal3ab_engineer', '1'); }catch(e){}
-      location.hash = '#/admin/settings'; router();
-    } else {
-      msg.textContent = 'الرقم السري غلط — جرّب تاني.';
-      msg.style.display = 'block';
-      document.getElementById('pin-input').value = '';
-    }
-  }catch(e){
-    msg.textContent = 'حصلت مشكلة في التحقق — جرّب تاني.';
-    msg.style.display = 'block';
-  }
-  btn.disabled = false; btn.textContent = 'دخول';
-}
-
 /* --- التوجيه: لينك واحد، واجهات (عامة + تعرف علينا + مشرف + إعدادات المشرف) --- */
 var lastRoute = null;
 function router(){
@@ -3313,23 +3277,22 @@ function router(){
   var log = document.getElementById('view-login');
   var adm = document.getElementById('view-admin');
   var admSet = document.getElementById('view-admin-settings');
-  var pin = document.getElementById('view-pin');
+  var chk = document.getElementById('view-checking');
   var abt = document.getElementById('view-about');
   var tms = document.getElementById('view-teams');
   var tm = document.getElementById('view-team');
-  pub.classList.remove('active'); log.classList.remove('active'); adm.classList.remove('active'); admSet.classList.remove('active'); pin.classList.remove('active'); abt.classList.remove('active'); tms.classList.remove('active'); tm.classList.remove('active');
+  pub.classList.remove('active'); log.classList.remove('active'); adm.classList.remove('active'); admSet.classList.remove('active'); chk.classList.remove('active'); abt.classList.remove('active'); tms.classList.remove('active'); tm.classList.remove('active');
   if(hash.indexOf('#/admin/settings')===0){
-    if(isAdmin()){
-      if(isEngineerUnlocked()){ admSet.classList.add('active'); renderAdminSettings(); }
-      else {
-        pin.classList.add('active');
-        document.getElementById('pin-msg').style.display = 'none';
-        document.getElementById('pin-input').value = '';
-      }
-    }
+    /* إعدادات المهندس — لجلال بس (v81): قبل أول نداء لـ onAuthStateChanged
+       بنعرض «جارٍ التحقق…» بدل ما ننطّ على الدخول ونرجع؛ بلال بيتحوّل
+       لجدول المشرف؛ اللي مش داخل بيروح لشاشة الدخول. */
+    if(!authReady){ chk.classList.add('active'); }
+    else if(isGalalUser()){ admSet.classList.add('active'); renderAdminSettings(); }
+    else if(isAdmin()){ location.hash = '#/admin'; }
     else { log.classList.add('active'); document.getElementById('login-msg').style.display='none'; }
   } else if(hash.indexOf('#/admin')===0){
-    if(isAdmin()){ adm.classList.add('active'); renderAdmin(); }
+    if(!authReady){ chk.classList.add('active'); }
+    else if(isAdmin()){ adm.classList.add('active'); renderAdmin(); }
     else { log.classList.add('active'); document.getElementById('login-msg').style.display='none'; }
   } else if(hash.indexOf('#/teams')===0){
     tms.classList.add('active'); renderTeams();
@@ -3357,8 +3320,6 @@ window.addEventListener('hashchange', router);
 window.addEventListener('storage', function(e){ if(e.key===STORE_KEY){ renderAll(); } });
 
 document.getElementById('st-free').addEventListener('click', function(){ editorStatus='free'; syncEditorUI(); });
-document.getElementById('pin-submit-btn').addEventListener('click', submitEngineerPin);
-document.getElementById('pin-input').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ submitEngineerPin(); } });
 document.getElementById('st-booked').addEventListener('click', function(){ editorStatus='booked'; syncEditorUI(); });
 document.getElementById('save-slot-btn').addEventListener('click', saveSlot);
 document.getElementById('save-settings-btn').addEventListener('click', function(){
@@ -3510,18 +3471,23 @@ document.getElementById('login-form').addEventListener('submit', function(e){
   var msg = document.getElementById('login-msg');
   msg.style.display = 'none';
   // الدخول بيتفحص في Firebase Auth — مفيش كلمة سر في الكود خالص.
+  // (v81) اسم المستخدم بيتحوّل لإيميل في المحول: «بلال» → bilal@،
+  // «جلال» → galal@، وأي اسم تاني بيترفض بـ 'bad username'.
   var attempt = (DB && DB.signInSupervisor)
     ? DB.signInSupervisor(u, p)
     : Promise.reject(new Error('no auth'));
   attempt.then(function(){
-    try{ sessionStorage.setItem('mal3ab_admin','1'); }catch(err){}
+    /* النجاح: onAuthStateChanged هيتنادى (بالمستخدم الجديد) وهيعيد
+       التوجيه — بس بنروح لجدول المشرف فورًا برده عشان ما نستناش. */
     location.hash = '#/admin'; router();
   }).catch(function(err){
     // رسالة الخطأ الحقيقية بدل رسالة عامة واحدة — عشان المشرف يعرف السبب:
-    // كلمة سر غلط، ولا محاولات كتير فقفل مؤقت، ولا مفيش نت، ولا التطبيق لسه بيجهز.
+    // اسم مستخدم غلط، ولا كلمة سر غلط، ولا محاولات كتير فقفل مؤقت،
+    // ولا مفيش نت، ولا التطبيق لسه بيجهز.
     var code = (err && err.code) || (err && err.message) || '';
     var txt = 'بيانات الدخول غلط — اتأكد من اسم المستخدم وكلمة السر.';
-    if(code === 'auth/too-many-requests') txt = 'محاولات دخول كتير ورا بعض — الدخول مقفول مؤقتًا من Firebase. استنى شوية وجرّب تاني.';
+    if(code === 'bad username') txt = 'اسم المستخدم غير صحيح — اكتب «بلال» أو «جلال».';
+    else if(code === 'auth/too-many-requests') txt = 'محاولات دخول كتير ورا بعض — الدخول مقفول مؤقتًا من Firebase. استنى شوية وجرّب تاني.';
     else if(code === 'auth/network-request-failed') txt = 'مفيش اتصال بالإنترنت — اتأكد من النت وجرّب تاني.';
     else if(code === 'auth/permission-denied-on-the-service') txt = 'الدخول مرفوض من إعدادات Firebase — بلّغ المهندس جلال بالكود اللي تحت.';
     else if(code === 'no auth') txt = 'التطبيق لسه بيجهز الاتصال — استنى ثواني وجرّب تاني.';
@@ -3530,7 +3496,8 @@ document.getElementById('login-form').addEventListener('submit', function(e){
   });
 });
 function doLogout(){
-  try{ sessionStorage.removeItem('mal3ab_admin'); sessionStorage.removeItem('mal3ab_engineer'); }catch(e){}
+  /* (v81) الخروج: signOut من Firebase — وonAuthStateChanged هيتنادى
+     (user=null) وهيعيد التوجيه لشاشة الدخول. مفيش sessionStorage. */
   if(DB && DB.signOutAdmin){ DB.signOutAdmin().catch(function(){}); }
   location.hash = '#/'; router();
 }

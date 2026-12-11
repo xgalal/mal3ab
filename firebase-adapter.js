@@ -15,14 +15,13 @@
                              { name, photo, formation: {def, mid, att},
                                players: [{id, name, nick, num, photo, role, starter, captain}] }
                              الجون دايمًا 1 ومش في التشكيلة.
-                             القراءة للكل، والكتابة للمهندس جلال بس (من
-                             إعداداته المحمية بالرقم السري) — لما قواعد
-                             الفرق تتنشر. لو القواعد لسه ما اتنشرتش،
-                             المستمع بيرجع فرق فاضية من غير ما يوقّع التطبيق.
+                             القراءة للكل، والكتابة للمهندس جلال بس (حسابه
+                             galal@mal3ab.app — الصلاحيات من الـ UID، مش
+                             من رقم سري في المتصفح).
 
    قواعد الحماية في Firestore Rules (مطبقة على مشروع mal3ab-1a409):
-     القراءة مفتوحة للكل (الجدول العام)، والكتابة للمشرف اللي داخل
-     بحساب Firebase Auth بس — مفيش كلمة سر في الكود خالص.
+     القراءة مفتوحة للكل (الجدول العام)، والكتابة حسب الـ UID:
+     الساعات والثابتة لبلال أو جلال، والإعدادات والفرق لجلال بس.
    ===================================================================== */
 import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {
@@ -44,6 +43,15 @@ var auth = null;
    والتطبيق بيحوّلها للإيميل الداخلي ده — الإيميل لوحده مش سر، وكلمة السر
    متخزنة في Firebase بس ومش موجودة في الكود خالص. */
 var SUPERVISOR_EMAIL = 'bilal@mal3ab.app';
+/* حساب المهندس جلال (v81): بيدخل باسم المستخدم «جلال» في الواجهة،
+   والتطبيق بيحوّلها للإيميل الداخلي ده. */
+var GALAL_EMAIL = 'galal@mal3ab.app';
+/* الصلاحيات بتتحدد من الـ UID بتاع المستخدم الحالي في Firebase Auth
+   (auth.currentUser.uid) — مش من اسم المستخدم ولا من sessionStorage.
+   الـ UID نفسه مش سر (بيظهر في القواعد وفي الكونسول)، لكنه هو اللي
+   بيفرّق بلال (مشرف) عن جلال (مهندس). */
+var BILAL_UID = 'c1Tel4CEiEadAMzsl9HpVwocuIo1';
+var GALAL_UID = '3MxQyUjafYcLZrp6xggFQMqG0OF2';
 var listeners = [];
 var cache = null;
 /* أجزاء الحالة (ساعات فردية + ثابتة + إعدادات + فرق) — المستمعات اللحظية
@@ -51,12 +59,27 @@ var cache = null;
    المحفوظة، فالكاش دايمًا مبني من أحدث أجزاء معروفة. */
 var parts = null;
 
-/* دخول المشرف: اسم المستخدم «بلال» في الواجهة بيتحوّل للإيميل الداخلي،
-   وكلمة السر بتتفحص في Firebase Auth — مش في الكود. */
+/* دخول المشرف/المهندس (v81): اسم المستخدم في الواجهة بيتحوّل للإيميل
+   الداخلي، وكلمة السر بتتفحص في Firebase Auth — مش في الكود.
+   «بلال» → bilal@mal3ab.app (مشرف)، «جلال» → galal@mal3ab.app (مهندس).
+   أي اسم تاني بيترفض بـ 'bad username' عشان الواجهة تعرض
+   «اسم المستخدم غير صحيح» بدل رسالة كلمة السر. */
 export function signInSupervisor(username, password) {
-  if (username !== 'بلال' || !auth) return Promise.reject(new Error('bad credentials'));
-  return signInWithEmailAndPassword(auth, SUPERVISOR_EMAIL, password);
+  if (!auth) return Promise.reject(new Error('no auth'));
+  var email = null;
+  if (username === 'بلال') email = SUPERVISOR_EMAIL;
+  else if (username === 'جلال') email = GALAL_EMAIL;
+  else return Promise.reject(new Error('bad username'));
+  return signInWithEmailAndPassword(auth, email, password);
 }
+/* الصلاحيات من الـ UID الحالي (v81) — المصدر الوحيد للصلاحيات في
+   التطبيق كله (الواجهة والمحول). */
+function currentUid(){
+  try{ return auth && auth.currentUser ? auth.currentUser.uid : null; }catch(e){ return null; }
+}
+function isBilal(){ return currentUid() === BILAL_UID; }
+function isGalal(){ return currentUid() === GALAL_UID; }
+function isStaff(){ return isBilal() || isGalal(); }
 export function signOutAdmin() {
   if (!auth) return Promise.resolve();
   return signOut(auth);
@@ -325,7 +348,13 @@ export async function initFirebase(config) {
     signInSupervisor: signInSupervisor,
     onAdminAuthChange: onAdminAuthChange,
     signOutAdmin: signOutAdmin,
-    countVisit: countVisit
+    countVisit: countVisit,
+    /* الصلاحيات من الـ UID الحالي (v81) — الواجهة بتسأل عنها للراوتر
+       وإظهار/إخفاء إعدادات المهندس. */
+    currentUid: currentUid,
+    isBilal: isBilal,
+    isGalal: isGalal,
+    isStaff: isStaff
   };
 
   /* حفظ تدريجي (diff) بدل مسح كل حاجة وإعادة كتابتها:
@@ -343,20 +372,33 @@ export async function initFirebase(config) {
      بيحدّثها باستمرار — من غير قراءة getDocs قبل الكتابة — فكتابة
      الساعة بتطلع للسيرفر على طول من غير رحلة قراءة إضافية. */
   async function saveAll(state) {
+    /* (v81) فصل الحفظ حسب الصلاحيات — من الـ UID الحالي، مش من الواجهة:
+       - جلال (المهندس): بيحفظ كل حاجة (ساعات + ثابتة + إعدادات + فرق).
+       - بلال (المشرف): بيحفظ الساعات والساعات الثابتة بس — لا إعدادات
+         ولا فرق ولا صورهم، حتى لو الـ state فيه بيانات ليهم. ده خط
+         دفاع تاني فوق الراوتر: حتى لو حد وصّل حالة معدّلة للـ save،
+         الكتابة الممنوعة مش هتطلع للسيرفر أصلًا.
+       - مش مسجّل دخول أو UID غير معروف: الحفظ بيترفض بخطأ صريح
+         (الواجهة بتعرضه — المرحلة 3 هتضيف إعادة المحاولة والرسائل). */
+    if(!isStaff()) throw new Error('permission-denied');
+    var galal = isGalal();
     /* (v71) ارفع أي صور base64 لـ Cloudinary الأول واستبدلها بروابط — عشان
-       الـ diff والكتابة يتعاملوا مع الروابط بس مش مع الصور نفسها. */
-    await uploadStatePhotos(state);
+       الـ diff والكتابة يتعاملوا مع الروابط بس مش مع الصور نفسها.
+       بلال ما بيعدّلش فرق ولا طاقم، فما بيرفعش صورهم أصلًا. */
+    if(galal) await uploadStatePhotos(state);
     var ops = [];
     // الإعدادات (بدمج الحقول — عشان حقل زي بصمة الرقم السري ما يتمسحش
     // لو جهاز تاني كان محمّل نسخة قديمة من الإعدادات وحفظ بعدها).
-    // بتتكتب بس لو اتغيرت عن آخر نسخة محفوظة.
-    var sj = JSON.stringify(state.settings);
-    if (sj !== lastSettingsJSON) {
-      ops.push(setDoc(doc(db, 'settings', 'main'), state.settings, { merge: true }).then(function () { lastSettingsJSON = sj; }));
+    // بتتكتب بس لو اتغيرت عن آخر نسخة محفوظة — وبتتكتب لجلال بس.
+    if(galal){
+      var sj = JSON.stringify(state.settings);
+      if (sj !== lastSettingsJSON) {
+        ops.push(setDoc(doc(db, 'settings', 'main'), state.settings, { merge: true }).then(function () { lastSettingsJSON = sj; }));
+      }
     }
     ops.push(saveSlotsDiff(state));
     ops.push(saveFixedDiff(state));
-    ops.push(saveTeamsDiff(state));
+    if(galal) ops.push(saveTeamsDiff(state));
     await Promise.all(ops);
   }
 
