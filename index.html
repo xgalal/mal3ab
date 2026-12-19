@@ -211,6 +211,9 @@ footer .visits-pill{background:#f0f0f0; border:1px solid #ddd; color:#666;}
 .team-head{display:flex; align-items:center; gap:14px; background:var(--card); border:1.5px solid var(--line); border-radius:20px; padding:16px; box-shadow:0 8px 22px rgba(15,15,20,.06); margin-top:14px; cursor:pointer;}
 .team-head .who{flex:1; line-height:1.6;}
 .team-head .who b{font-size:19px; color:#1a1a1a; display:block;}
+.formation-pick{display:flex; flex-wrap:wrap; gap:7px; margin:0 0 12px;}
+.formation-pick button{flex:1 1 30%; border:1.5px solid var(--line); background:#fff; color:var(--text); border-radius:12px; padding:10px 4px; font-size:15px; font-weight:800; cursor:pointer; font-family:inherit;}
+.formation-pick button.on{background:linear-gradient(135deg,#FF2A3C,#C00510); border-color:transparent; color:#fff; box-shadow:0 8px 18px rgba(227,6,19,.35);}
 .bench-title{font-size:18px; font-weight:800; margin:20px 2px 2px;}
 /* ===== صفحة الفرقة — ملعب SVG نضيف (v59، ستايل البث التلفزيوني) =====
    الملعب SVG مسطّح بمقاسات ثابتة (عرض 300 وحدة وارتفاع 600 وحدة) —
@@ -880,6 +883,7 @@ header img.logo{animation:logoFloat 3.5s ease-in-out infinite;}
       <div id="team2-players" style="display:none; margin-top:18px;">
         <h3 id="team2-players-title" style="font-size:17px; font-weight:800; margin-bottom:6px;">لاعبو الفرقة</h3>
         <p class="hint" style="margin-bottom:10px;">اسحب أي لاعب من الملعب للدكة أو العكس — واللي يتسحب على لاعب تاني يبدّل معاه. دوس على اللاعب عشان تشوف تفاصيله.</p>
+        <div class="formation-pick" id="formation-pick"></div>
         <div class="pitch pitch-admin" id="team2-pitch"></div>
         <div id="team2-captain"></div>
         <h3 class="bench-title">الدكة</h3>
@@ -2241,26 +2245,71 @@ var ROW_TO_Y = [12, 12, 25, 42, 58, 75, 92]; /* سطر v67 (0 قدام) ← ار
    - السحب بينشّن لأقرب دايرة (مش أي نقطة حرة) فالوضع محدد ومضمون:
      مفيش تقليب ولا إضافة مش مضمونة — اللاعب بيروح للدايرة اللي
      أقرب لنقطة الإفلات، ولو الدايرة مشغولة بيبدّل مع اللي فيها. */
-var PITCH_SPOTS = (function(){
+/* (v95) الدواير 11 بس — على قد التشكيل المختار بالظبط (حارس + 10).
+   كل تشكيل من FORMATIONS بيولّد دوايره: الخطوط بتتوزع بمسافات متساوية
+   من خط الهجوم (y=12) لخط الدفاع (y=75) والحارس y=92، وجوه كل خط
+   اللاعبين بيتوزعوا على العرض بمسافات مظبوطة ومتناظرة حوالين النص. */
+var FORMATION_KEYS = ['4-4-2', '4-3-3', '4-2-3-1', '4-1-4-1', '3-5-2', '3-4-3', '5-3-2', '3-4-2-1', '3-2-4-1', '4-1-2-1-2'];
+var LINE_XS = { 1: [50], 2: [35, 65], 3: [18, 50, 82], 4: [14, 38, 62, 86], 5: [11, 30.5, 50, 69.5, 89] };
+var LINE_ROW = { att: 1, cam: 2, mid: 3, cdm: 4, def: 5, gk: 6 };
+function teamFormationKey(t){
+  return (t && typeof t.formation === 'string' && FORMATIONS[t.formation]) ? t.formation : DEFAULT_FORMATION;
+}
+function spotsForTeam(t){
+  /* الدواير من التشكيل المختار (أو الافتراضي) — التشكيلات القديمة
+     {def,mid,att} ما تعملش دواير أقل من 11. */
+  var lines = FORMATIONS[teamFormationKey(t)].lines;
+  var outfield = lines.filter(function(l){ return l.zone !== 'gk'; });
   var spots = [];
-  function rowSpots(row, xs){
-    xs.forEach(function(x){ spots.push({ x: x, y: ROW_TO_Y[row], row: row }); });
-  }
-  rowSpots(1, [15, 50, 85]);       /* هجوم */
-  rowSpots(2, [25, 50, 75]);       /* صانع لعب */
-  rowSpots(3, [12, 37, 63, 88]);   /* وسط */
-  rowSpots(4, [30, 70]);           /* ارتكاز */
-  rowSpots(5, [12, 37, 63, 88]);   /* دفاع */
-  rowSpots(6, [50]);               /* حارس */
+  lines.forEach(function(line){
+    var y;
+    if(line.zone === 'gk') y = 92;
+    else {
+      var idx = outfield.indexOf(line);
+      y = outfield.length > 1 ? 12 + idx * (63 / (outfield.length - 1)) : 42;
+    }
+    var xs = LINE_XS[line.positions.length] || LINE_XS[3];
+    line.positions.forEach(function(pos, i){
+      /* المراكز مرتبة من اليمين للشمال — أول مركز ياخد أكبر x */
+      spots.push({ x: xs[xs.length - 1 - i], y: Math.round(y * 10) / 10, pos: pos, zone: line.zone, row: LINE_ROW[lineFromPos(pos)] || 3 });
+    });
+  });
   return spots;
-})();
-function nearestSpot(x, y){
+}
+function nearestSpot(x, y, team){
   var best = null, bd = Infinity;
-  PITCH_SPOTS.forEach(function(s){
+  spotsForTeam(team).forEach(function(s){
     var d = Math.hypot(s.x - x, s.y - y);
     if(d < bd){ bd = d; best = s; }
   });
   return best;
+}
+/* تطبيق تشكيل على فرقة: الأساسيين بيتوزعوا على دواير التشكيل الـ11
+   (الحارس على دايرة الحارس، وكل لاعب على أقرب دايرة فاضية لمكانه)،
+   والزيادة عن 11 بتنزل دكة. مركز كل لاعب بيبقى مركز الدايرة اللي خدها. */
+function applyFormation(t, key){
+  if(!FORMATIONS[key]) return;
+  t.formation = key;
+  var spots = spotsForTeam(t).slice();
+  var starters = (t.players || []).filter(function(p){ return p.starter; });
+  starters.sort(function(a, b){
+    var ga = playerPos(a) === 'GK' ? 0 : 1, gb = playerPos(b) === 'GK' ? 0 : 1;
+    return ga - gb;
+  });
+  starters.forEach(function(p, i){
+    if(i >= spots.length){ p.starter = false; return; }
+    var xy = playerXY(t, p), best = null, bd = Infinity;
+    spots.forEach(function(sp){
+      if(sp.taken) return;
+      if(playerPos(p) === 'GK' && sp.pos !== 'GK') return;
+      if(playerPos(p) !== 'GK' && sp.pos === 'GK' && starters.length <= 11 && i < 10) return;
+      var d = Math.hypot(sp.x - xy.x, sp.y - xy.y);
+      if(d < bd){ bd = d; best = sp; }
+    });
+    if(!best) best = spots.filter(function(sp){ return !sp.taken; })[0];
+    best.taken = true;
+    p.x = best.x; p.y = best.y; p.pos = best.pos; p.role = zoneOfPos(best.pos);
+  });
 }
 function spotOccupied(team, spot){
   return (team.players || []).some(function(q){
@@ -2269,7 +2318,7 @@ function spotOccupied(team, spot){
 }
 function freeSpotInRow(team, row){
   var found = null;
-  PITCH_SPOTS.forEach(function(s){
+  spotsForTeam(team).forEach(function(s){
     if(s.row === row && !spotOccupied(team, s) && !found) found = s;
   });
   return found;
@@ -2280,12 +2329,12 @@ function freeSpotForPlayer(team, pos){
   if(s) return s;
   /* الخط مليان — أول دايرة فاضية في أي خط (الأقرب للخط المطلوب الأول). */
   var best = null;
-  PITCH_SPOTS.forEach(function(sp){
+  spotsForTeam(team).forEach(function(sp){
     if(!spotOccupied(team, sp)){
       if(!best || Math.abs(sp.row - row) < Math.abs(best.row - row)) best = sp;
     }
   });
-  return best || { x: 50, y: 42 };
+  return best; /* null لو الـ11 دايرة مليانين — الأساسيين 11 بس */
 }
 function migrateTeamXY(t){
   migrateTeamRows(t); /* الأول: فرقة قديمة من غير row تاخد سطورها */
@@ -2676,7 +2725,7 @@ function pitchSvgHtml(){
    شريحتين متداخلين وإن كل الشرايح جوه الملعب. */
 function pitchSpotsHtml(t){
   var html = '';
-  PITCH_SPOTS.forEach(function(s){
+  spotsForTeam(t).forEach(function(s){
     if(!spotOccupied(t, s)){
       html += '<div class="pitch-spot-empty" style="left:' + s.x + '%;top:' + s.y + '%"></div>';
     }
@@ -3094,6 +3143,22 @@ function renderTeam2Pitch(t){
   /* (v75) الدواير الفاضية بتترسم قبل اللاعبين (خلفهم) عشان جلال
      يشوف كل المراكز المتاحة في لوحة تحكمه. */
   pitch.innerHTML = pitchSvgHtml() + pitchSpotsHtml(t) + pitchPlayersHtml(t, starters, plan);
+  /* (v95) أزرار اختيار التشكيل: دوسة على أي تشكيل بتظبط الدواير الـ11
+     والأساسيين عليه فورًا وبتحفظ. */
+  var fp = document.getElementById('formation-pick');
+  if(fp){
+    var curKey = teamFormationKey(t);
+    fp.innerHTML = FORMATION_KEYS.map(function(k){
+      return '<button type="button" data-formation="' + k + '"' + (k === curKey ? ' class="on"' : '') + '>' + k + '</button>';
+    }).join('');
+    fp.querySelectorAll('button').forEach(function(b){
+      b.addEventListener('click', function(){
+        applyFormation(t, b.dataset.formation);
+        saveTeamsState();
+        renderTeamsAdmin();
+      });
+    });
+  }
   var capBox = document.getElementById('team2-captain');
   if(capBox) capBox.innerHTML = captainOf(t) ? captainShowcaseHtml(t, captainShown[t.id] === true) : '';
   if(!bench.length){
@@ -3243,7 +3308,8 @@ function resolveDropTarget(x, y){
     var r = pitch ? pitch.getBoundingClientRect() : null;
     if(r && r.width > 0 && r.height > 0){
       var c = clampXY((x - r.left) / r.width * 100, (y - r.top) / r.height * 100);
-      var s = nearestSpot(c.x, c.y);
+      var dragTeam = null; getTeams().forEach(function(x){ if(dragState && x.id === dragState.teamId) dragTeam = x; });
+      var s = nearestSpot(c.x, c.y, dragTeam);
       return { type: 'point', x: s.x, y: s.y };
     }
     return null;
@@ -3540,7 +3606,7 @@ document.getElementById('backup-export-btn').addEventListener('click', function(
   var stamp = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + '-' + pad(now.getHours()) + pad(now.getMinutes());
   var data = {
     app: 'mal3ab',
-    version: 'v94',
+    version: 'v95',
     exportedAt: now.toISOString(),
     slots: state.slots || {},
     fixed_teams: state.fixedWeekly || [],
@@ -3661,6 +3727,7 @@ document.getElementById('player-add-btn').addEventListener('click', function(){
        مركزه (مثلًا مدافع جديد في خط الدفاع) — الدايرة بتتنشأ ليه
        في الخط الصح بمجرد ما يضيفه. */
     xy = playerStarter ? freeSpotForPlayer(team, pos) : { x: 50, y: 42 };
+    if(playerStarter && !xy){ alert('الأساسيين 11 بس على قد التشكيل — نزّل لاعب للدكة الأول.'); return; }
   }
   var rec = { id: editingPlayerId || newTeamId('p'), name: name, nick: nick, num: num, photo: playerPhotoData || '', pos: pos, role: role, x: xy.x, y: xy.y, starter: playerStarter, captain: playerCaptain, injured: playerInjured, rating: playerRating, phone: phone };
   team.players = team.players || [];
